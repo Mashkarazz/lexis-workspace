@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /login/
+Disallow: /signup/
+Disallow: /onboarding/
+Disallow: /app/
+Disallow: /api/
 
 Sitemap: https://lexis-workspace.netlify.app/sitemap.xml

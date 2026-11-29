@@ -6,6 +6,42 @@
   --violet: #9086f4;
 }
 
+.seo-page-links, .article-related {
+  max-width: 1180px;
+  margin: 0 auto 88px;
+  padding: 0 28px;
+}
+.seo-page-links small, .article-related small {
+  display: block;
+  margin-bottom: 14px;
+  color: #7d8da5;
+  font-size: 11px;
+  letter-spacing: .13em;
+}
+.seo-page-links div, .article-related div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.seo-page-links button, .article-related button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border: 1px solid rgba(126, 155, 176, .28);
+  border-radius: 999px;
+  color: #dbe7ef;
+  background: rgba(21, 31, 43, .48);
+  font: 600 13px/1.2 Manrope, Arial, sans-serif;
+}
+.seo-page-links button:hover, .article-related button:hover {
+  border-color: #8be2dc;
+  color: #8be2dc;
+}
+@media (max-width: 700px) {
+  .seo-page-links, .article-related { margin-bottom: 54px; padding: 0 18px; }
+}
+
 body {
   overflow-x: hidden;
 }
@@ -10367,3 +10403,15 @@ footer {
     font-size: 10px;
   }
 }
+html[lang="en"] .footer-cta > small::before { content: "CONTENT IS A MOVEMENT OF THOUGHT"; }
+html[lang="en"] .footer-cta > small { font-size: 0; }
+html[lang="en"] .footer-cta > small::before { font-size: 11px; }
+html[lang="en"] .public-product .art-kicker::after { content: "ONE WORKSPACE"; }
+html[lang="en"] .public-product .product-map > div:nth-child(1)::before { content: "01 / INTENT"; }
+html[lang="en"] .public-product .product-map > div:nth-child(2)::before { content: "02 / EVIDENCE"; }
+html[lang="en"] .public-product .product-map > div:nth-child(3)::before { content: "03 / STRUCTURE"; }
+html[lang="en"] .public-product .product-map > div:nth-child(4)::before { content: "04 / DECISION"; }
+html[lang="en"] .public-product .product-map > div:nth-child(1)::after { content: "IN SYSTEM"; }
+html[lang="en"] .public-product .product-map > div:nth-child(2)::after { content: "VERIFIED"; }
+html[lang="en"] .public-product .product-map > div:nth-child(3)::after { content: "ASSEMBLED"; }
+html[lang="en"] .public-product .product-map > div:nth-child(4)::after { content: "READY"; }
