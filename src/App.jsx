@@ -187,7 +187,7 @@ function SeoMeta({ page }) {
     canonical.setAttribute("href", url);
     document.documentElement.lang = lang === "en" ? "en" : "ru";
     const alternatePages = ["home", "product", "how", "quality", "pricing", "journal", "privacy", "terms", "payments"];
-    if (alternatePages.includes(page)) {
+    if (alternatePages.includes(page) || article) {
       ["ru", "en"].forEach((alternateLang) => {
         let alternate = document.head.querySelector(`link[rel="alternate"][hreflang="${alternateLang}"]`);
         if (!alternate) {
@@ -225,7 +225,7 @@ function SeoMeta({ page }) {
             headline: articles[articleIndex].title,
             description: articles[articleIndex].lead,
             url,
-            inLanguage: "ru-RU",
+            inLanguage: lang === "en" ? "en-US" : "ru-RU",
             datePublished: "2026-11-18",
             dateModified: "2026-11-29",
             author: { "@type": "Organization", name: "Askwise Editorial" },
@@ -248,7 +248,7 @@ function SeoMeta({ page }) {
           name: "Askwise",
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web",
-          inLanguage: "ru-RU",
+          inLanguage: lang === "en" ? "en-US" : "ru-RU",
           description: base.description,
           url,
         }] : [])];
@@ -1409,7 +1409,9 @@ function AppShell({ go }) {
     [loadError, setLoadError] = useState(
       pipelineLiveEnabled
         ? ""
-        : "Защищённое подключение к конвейеру ещё не включено. Данные не отображаются, чтобы кабинет не показывал предположения.",
+        : en
+          ? "The secure workflow connection is not enabled yet. Data is hidden so the workspace does not show assumptions."
+          : "Защищённое подключение к конвейеру ещё не включено. Данные не отображаются, чтобы кабинет не показывал предположения.",
     ),
     [loading, setLoading] = useState(pipelineLiveEnabled),
     [queue, setQueue] = useState([]),
@@ -1473,7 +1475,7 @@ function AppShell({ go }) {
             go("login");
             return;
           }
-          setLoadError("Не удалось обновить данные конвейера.");
+          setLoadError(en ? "Could not refresh workflow data." : "Не удалось обновить данные конвейера.");
         }
       } finally {
         refreshing = false;
@@ -1503,7 +1505,7 @@ function AppShell({ go }) {
       unsubscribe();
       clearInterval(fallback);
     };
-  }, [go]);
+  }, [go, en]);
   const menu = [
     ["overview", LayoutDashboard, en ? "Overview" : "Обзор"],
     ["requests", FileText, en ? "Requests" : "Заявки"],
@@ -1536,7 +1538,7 @@ function AppShell({ go }) {
       }
       return row;
     } catch (e) {
-      throw new Error(e.message || "Не удалось создать заявку.");
+      throw new Error(e.message || (en ? "Could not create the request." : "Не удалось создать заявку."));
     }
   };
   const addTopic = async (topic) => {
@@ -1562,10 +1564,10 @@ function AppShell({ go }) {
     const brief = {
       inputType: "planned_topic",
       title: topic.h1 || topic.question,
-      cluster: topic.cluster || "Без кластера",
+      cluster: topic.cluster || (en ? "Unclustered" : "Без кластера"),
       materialKind: topic.kind === "compare" ? "compare" : "guide",
-      goal: topic.intent || "Создать полезный материал для аудитории.",
-      knownFacts: "Тема из контент-плана: " + topic.slug,
+      goal: topic.intent || (en ? "Create a useful resource for the audience." : "Создать полезный материал для аудитории."),
+      knownFacts: (en ? "Topic from the content plan: " : "Тема из контент-плана: ") + topic.slug,
       forbiddenMentions: topic.boundary || "",
       internalLinks: topic.url || "",
     };
@@ -1579,8 +1581,8 @@ function AppShell({ go }) {
       cluster: topic.cluster,
       materialKind: topic.kind || "guide",
       goal: topic.intent,
-      knownFacts: "Тема создана в персональном контент-плане Askwise.",
-      forbiddenMentions: "Учитывать ограничения из стратегии компании.",
+      knownFacts: en ? "Topic created in the Askwise personal content plan." : "Тема создана в персональном контент-плане Askwise.",
+      forbiddenMentions: en ? "Follow the company strategy constraints." : "Учитывать ограничения из стратегии компании.",
       internalLinks: "/",
     }, { navigate: false });
     if (pipelineLiveEnabled) {
@@ -1590,18 +1592,18 @@ function AppShell({ go }) {
     return row;
   };
   const allRequests = pipelineLiveEnabled ? liveRequests : requests;
-  const initials = (user?.name || "Гость").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-  const workspaceName = workspace?.name || user?.company || "Рабочее пространство";
+  const initials = (user?.name || (en ? "Guest" : "Гость")).split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const workspaceName = workspace?.name || user?.company || (en ? "Workspace" : "Рабочее пространство");
   const logout = async () => {
     if (pipelineLiveEnabled) await pipelineApi.logout();
     go("login");
   };
   const title = create
-    ? "Новый материал"
+    ? (en ? "New material" : "Новый материал")
     : selected
       ? selected.title
       : tab === "overview"
-        ? "Доброе утро, Мария."
+        ? (en ? "Good morning, Maria." : "Доброе утро, Мария.")
         : menu.find((x) => x[0] === tab)?.[2];
   return (
     <main className="app-shell">
@@ -1631,15 +1633,15 @@ function AppShell({ go }) {
             </button>
             {profileOpen && <div className="profile-menu">
               <div><b>{user.name}</b><small>{user.email}</small></div>
-              <button onClick={() => { setTab("workspace"); setProfileOpen(false); }}><Users size={14} /> Компания и команда</button>
-              <button onClick={() => { setTab("subscription"); setProfileOpen(false); }}><ShieldCheck size={14} /> Подписка и лимиты</button>
-              <button onClick={logout}><LogOut size={14} /> Выйти</button>
+              <button onClick={() => { setTab("workspace"); setProfileOpen(false); }}><Users size={14} /> {en ? "Company & team" : "Компания и команда"}</button>
+              <button onClick={() => { setTab("subscription"); setProfileOpen(false); }}><ShieldCheck size={14} /> {en ? "Subscription & limits" : "Подписка и лимиты"}</button>
+              <button onClick={logout}><LogOut size={14} /> {en ? "Sign out" : "Выйти"}</button>
             </div>}
           </div>}
           <button>
-            <Globe2 size={16} /> Русский
+            <Globe2 size={16} /> {en ? "English" : "Русский"}
           </button>
-          <button onClick={() => go("home")}>← На сайт</button>
+          <button onClick={() => go("home")}>← {en ? "Website" : "На сайт"}</button>
         </div>
       </aside>
       <section className="dashboard">
@@ -1651,13 +1653,13 @@ function AppShell({ go }) {
               <small className={"live-connection " + liveState}>
                 <i />
                 {liveState === "online"
-                  ? "ДАННЫЕ В РЕАЛЬНОМ ВРЕМЕНИ"
+                  ? (en ? "REAL-TIME DATA" : "ДАННЫЕ В РЕАЛЬНОМ ВРЕМЕНИ")
                   : liveState === "reconnecting"
-                    ? "ПЕРЕПОДКЛЮЧАЕМСЯ · РЕЗЕРВНОЕ ОБНОВЛЕНИЕ"
-                    : "ПОДКЛЮЧАЕМ КОНВЕЙЕР"}
+                    ? (en ? "RECONNECTING · BACKUP REFRESH" : "ПЕРЕПОДКЛЮЧАЕМСЯ · РЕЗЕРВНОЕ ОБНОВЛЕНИЕ")
+                    : (en ? "CONNECTING WORKFLOW" : "ПОДКЛЮЧАЕМ КОНВЕЙЕР")}
                 {lastSync &&
                   " · " +
-                    lastSync.toLocaleTimeString("ru-RU", {
+                    lastSync.toLocaleTimeString(en ? "en-US" : "ru-RU", {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}
@@ -1666,7 +1668,7 @@ function AppShell({ go }) {
           </div>
           {!create && !selected && (
             <button className="cta" onClick={() => setCreate(true)}>
-              <Plus size={17} /> Создать материал
+              <Plus size={17} /> {en ? "Create material" : "Создать материал"}
             </button>
           )}
         </div>
@@ -1748,9 +1750,9 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
   useEffect(() => {
     if (!pipelineLiveEnabled || !isAdmin) return;
     let active = true;
-    pipelineApi.listTeam().then((data) => { if (active) setMembers(data.items || []); }).catch(() => { if (active) setNotice("Не удалось загрузить состав команды."); });
+    pipelineApi.listTeam().then((data) => { if (active) setMembers(data.items || []); }).catch(() => { if (active) setNotice(en ? "Could not load the team." : "Не удалось загрузить состав команды."); });
     return () => { active = false; };
-  }, [isAdmin]);
+  }, [isAdmin, en]);
   const saveName = async (event) => {
     event.preventDefault();
     if (!name.trim()) return;
@@ -1758,8 +1760,8 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
     try {
       const result = await pipelineApi.updateWorkspace(name.trim());
       setWorkspace(result.workspace);
-      setNotice("Название компании сохранено.");
-    } catch (error) { setNotice(error.message || "Не удалось сохранить название."); } finally { setBusy(false); }
+      setNotice(en ? "Company name saved." : "Название компании сохранено.");
+    } catch (error) { setNotice(error.message || (en ? "Could not save the name." : "Не удалось сохранить название.")); } finally { setBusy(false); }
   };
   const invite = async (event) => {
     event.preventDefault();
@@ -1769,8 +1771,8 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
       const result = await pipelineApi.inviteTeamMember(email.trim(), role);
       setEmail("");
       setInviteLink(`${window.location.origin}${window.location.pathname}#invite/${encodeURIComponent(result.invitation.token)}`);
-      setNotice(`Приглашение для ${result.invitation.email} готово. Передайте участнику ссылку ниже.`);
-    } catch (error) { setNotice(error.message || "Не удалось создать приглашение."); } finally { setBusy(false); }
+      setNotice(en ? `An invitation for ${result.invitation.email} is ready. Send the link below to the participant.` : `Приглашение для ${result.invitation.email} готово. Передайте участнику ссылку ниже.`);
+    } catch (error) { setNotice(error.message || (en ? "Could not create the invitation." : "Не удалось создать приглашение.")); } finally { setBusy(false); }
   };
   const roleLabel = en ? { admin: "Administrator", editor: "Editor", publisher: "Publisher", viewer: "Viewer" } : { admin: "Администратор", editor: "Редактор", publisher: "Публикатор", viewer: "Наблюдатель" };
   return (
@@ -1792,8 +1794,8 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
           <ul><li><Check size={14} /> {en ? "Can view only this company’s materials" : "Видит только материалы этой компании"}</li><li><Check size={14} /> {en ? "The queue and content plan are shared by the team" : "Очередь и контент‑план общие для команды"}</li><li><Check size={14} /> {en ? "Access is managed by the administrator" : "Доступы регулирует администратор"}</li></ul>
         </article>
         <article className="workspace-card team-card">
-          <div className="workspace-card-title"><div><small>КОМАНДА</small><h3>{isAdmin ? `${members.length || 1} участник${(members.length || 1) === 1 ? "" : "а"}` : "Участники пространства"}</h3></div><Users size={19} /></div>
-          {isAdmin ? <><div className="member-list">{members.map((member) => <div key={member.id}><span>{member.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><p><b>{member.name}</b><em>{roleLabel[member.role] || member.role} · {member.email}</em></p></div>)}</div><form onSubmit={invite} className="invite-form"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@company.ru" aria-label="E-mail участника" /><select value={role} onChange={(event) => setRole(event.target.value)} aria-label="Роль участника"><option value="editor">Редактор</option><option value="publisher">Публикатор</option><option value="viewer">Наблюдатель</option></select><button className="cta" disabled={busy}>Пригласить</button></form>{inviteLink && <label className="invite-link"><span>Ссылка-приглашение · действует 7 дней</span><input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} /></label>}</> : <p>Состав команды отображается у администратора. Обратитесь к нему, если нужно изменить вашу роль.</p>}
+          <div className="workspace-card-title"><div><small>{en ? "TEAM" : "КОМАНДА"}</small><h3>{isAdmin ? (en ? `${members.length || 1} member${(members.length || 1) === 1 ? "" : "s"}` : `${members.length || 1} участник${(members.length || 1) === 1 ? "" : "а"}`) : (en ? "Workspace members" : "Участники пространства")}</h3></div><Users size={19} /></div>
+          {isAdmin ? <><div className="member-list">{members.map((member) => <div key={member.id}><span>{member.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><p><b>{member.name}</b><em>{roleLabel[member.role] || member.role} · {member.email}</em></p></div>)}</div><form onSubmit={invite} className="invite-form"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@company.com" aria-label={en ? "Participant email" : "E-mail участника"} /><select value={role} onChange={(event) => setRole(event.target.value)} aria-label={en ? "Participant role" : "Роль участника"}><option value="editor">{en ? "Editor" : "Редактор"}</option><option value="publisher">{en ? "Publisher" : "Публикатор"}</option><option value="viewer">{en ? "Viewer" : "Наблюдатель"}</option></select><button className="cta" disabled={busy}>{en ? "Invite" : "Пригласить"}</button></form>{inviteLink && <label className="invite-link"><span>{en ? "Invitation link · valid for 7 days" : "Ссылка-приглашение · действует 7 дней"}</span><input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} /></label>}</> : <p>{en ? "The team list is visible to the administrator. Contact them if you need to change your role." : "Состав команды отображается у администратора. Обратитесь к нему, если нужно изменить вашу роль."}</p>}
         </article>
       </div>
     </section>
@@ -1801,12 +1803,14 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
 }
 
 function InvitationAcceptance({ token, go }) {
+  const { lang } = useLanguage();
+  const en = lang === "en";
   const [name, setName] = useState(""), [password, setPassword] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false);
   const submit = async (event) => {
     event.preventDefault(); setBusy(true); setError("");
-    try { await pipelineApi.acceptInvitation(token, name, password); go("login"); } catch (reason) { setError(reason.message || "Не удалось принять приглашение."); } finally { setBusy(false); }
+    try { await pipelineApi.acceptInvitation(token, name, password); go("login"); } catch (reason) { setError(reason.message || (en ? "Could not accept the invitation." : "Не удалось принять приглашение.")); } finally { setBusy(false); }
   };
-  return <main className="auth-page invitation-page"><div className="auth-top"><Logo go={go} /><small>ПРИГЛАШЕНИЕ В КОМАНДУ</small></div><section className="auth-card"><small>ASKWISE / WORKSPACE</small><h1>Присоединиться<br /><em>к компании.</em></h1><p>После создания пароля вы получите доступ только к материалам и очереди этой команды.</p><form onSubmit={submit}><label>Ваше имя<input required value={name} onChange={(event) => setName(event.target.value)} /></label><label>Пароль<input required minLength={12} type="password" value={password} onChange={(event) => setPassword(event.target.value)} /><small>Не менее 12 символов</small></label>{error && <p className="auth-error">{error}</p>}<button className="cta" disabled={busy}>Присоединиться <ArrowRight /></button></form></section></main>;
+  return <main className="auth-page invitation-page"><div className="auth-top"><Logo go={go} /><small>{en ? "TEAM INVITATION" : "ПРИГЛАШЕНИЕ В КОМАНДУ"}</small></div><section className="auth-card"><small>ASKWISE / WORKSPACE</small><h1>{en ? <>Join the<br /><em>company.</em></> : <>Присоединиться<br /><em>к компании.</em></>}</h1><p>{en ? "After you create a password, you will get access only to this team’s materials and queue." : "После создания пароля вы получите доступ только к материалам и очереди этой команды."}</p><form onSubmit={submit}><label>{en ? "Your name" : "Ваше имя"}<input required value={name} onChange={(event) => setName(event.target.value)} /></label><label>{en ? "Password" : "Пароль"}<input required minLength={12} type="password" value={password} onChange={(event) => setPassword(event.target.value)} /><small>{en ? "At least 12 characters" : "Не менее 12 символов"}</small></label>{error && <p className="auth-error">{error}</p>}<button className="cta" disabled={busy}>{en ? "Join" : "Присоединиться"} <ArrowRight /></button></form></section></main>;
 }
 
 function SubscriptionStatus({ go, createdCount, user }) {
@@ -1850,26 +1854,26 @@ function SubscriptionStatus({ go, createdCount, user }) {
           <div className="plan-card-title"><b>{plan.name}</b><span>{plan.price} {en ? "/ month" : "/ месяц"}</span></div>
           <p>{plan.description}</p>
           <div className="period-line"><span><i /> {en ? "Available now" : "Доступно сейчас"}</span><b>{plan.limit} {en ? (plan.limit === 1 ? "article" : "articles") : (plan.limit === 1 ? "статья" : "статей")}</b></div>
-          <div className="period-line"><span><i /> Следующий шаг</span><b>{plan.name === "Знакомство" ? "Выбрать тариф после первой статьи" : "Продлить доступ"}</b></div>
+          <div className="period-line"><span><i /> {en ? "Next step" : "Следующий шаг"}</span><b>{selectedPlan === "explore" ? (en ? "Choose a plan after your first article" : "Выбрать тариф после первой статьи") : (en ? "Renew access" : "Продлить доступ")}</b></div>
           <button className="ghost" onClick={() => go("pricing")}>{en ? "View all plans" : "Посмотреть все тарифы"} <ArrowRight size={15} /></button>
         </article>
         <article className="subscription-card usage-card">
-          <small>СТАТЬИ В ЭТОМ МЕСЯЦЕ</small>
-          <div className="usage-numbers"><b>{used}</b><span>из {plan.limit}</span><em>{remaining} осталось</em></div>
-          <div className="usage-meter" aria-label={`Использовано ${used} из ${plan.limit} статей`}><i style={{ width: `${progress}%` }} /></div>
-          <div className="usage-caption"><span>Использовано {progress}%</span><span>Лимит обновится после продления</span></div>
-          <p>Лимит «Знакомства» проверяется перед созданием материала. После подключения оплаты лимиты тарифов будут активироваться по подтверждённым платежам.</p>
+          <small>{en ? "ARTICLES THIS MONTH" : "СТАТЬИ В ЭТОМ МЕСЯЦЕ"}</small>
+          <div className="usage-numbers"><b>{used}</b><span>{en ? `of ${plan.limit}` : `из ${plan.limit}`}</span><em>{en ? `${remaining} remaining` : `${remaining} осталось`}</em></div>
+          <div className="usage-meter" aria-label={en ? `${used} of ${plan.limit} articles used` : `Использовано ${used} из ${plan.limit} статей`}><i style={{ width: `${progress}%` }} /></div>
+          <div className="usage-caption"><span>{en ? `${progress}% used` : `Использовано ${progress}%`}</span><span>{en ? "Limit renews with access" : "Лимит обновится после продления"}</span></div>
+          <p>{en ? "The Explore limit is checked before a material is created. After payments are connected, plan limits will be activated by confirmed payments." : "Лимит «Знакомства» проверяется перед созданием материала. После подключения оплаты лимиты тарифов будут активироваться по подтверждённым платежам."}</p>
         </article>
       </div>
-      <section className="subscription-plans" aria-label="Демонстрация выбора тарифа">
-        <div><small>ТАРИФЫ</small><h3>Начните с одной статьи или выберите объём.</h3></div>
+      <section className="subscription-plans" aria-label={en ? "Plan selection preview" : "Демонстрация выбора тарифа"}>
+        <div><small>{en ? "PLANS" : "ТАРИФЫ"}</small><h3>{en ? "Start with one article or choose your volume." : "Начните с одной статьи или выберите объём."}</h3></div>
         <div className="subscription-plan-options">
-          {Object.entries(plans).map(([id, item]) => <button key={id} className={selectedPlan === id ? "selected" : ""} onClick={() => setSelectedPlan(id)}><span><b>{item.name}</b><em>{item.limit} статей / месяц</em></span><strong>{item.price}</strong>{selectedPlan === id && <Check size={17} />}</button>)}
+          {Object.entries(plans).map(([id, item]) => <button key={id} className={selectedPlan === id ? "selected" : ""} onClick={() => setSelectedPlan(id)}><span><b>{item.name}</b><em>{item.limit} {en ? "articles / month" : "статей / месяц"}</em></span><strong>{item.price}</strong>{selectedPlan === id && <Check size={17} />}</button>)}
         </div>
       </section>
       <section className="subscription-next">
-        <div><small>ЧТО ПОЯВИТСЯ ПОСЛЕ ПОДКЛЮЧЕНИЯ ОПЛАТЫ</small><b>Оплата через ЮKassa, активация доступа по webhook, история платежей и автоматический учёт статей.</b></div>
-        <button className="cta" onClick={() => go("pricing")}>К тарифам <ArrowRight /></button>
+        <div><small>{en ? "AFTER PAYMENTS ARE CONNECTED" : "ЧТО ПОЯВИТСЯ ПОСЛЕ ПОДКЛЮЧЕНИЯ ОПЛАТЫ"}</small><b>{en ? "YooKassa payments, webhook-based access activation, payment history, and automatic article accounting." : "Оплата через ЮKassa, активация доступа по webhook, история платежей и автоматический учёт статей."}</b></div>
+        <button className="cta" onClick={() => go("pricing")}>{en ? "View plans" : "К тарифам"} <ArrowRight /></button>
       </section>
     </section>
   );
@@ -2012,11 +2016,11 @@ function Overview({ setTab, requests, loading }) {
         <section className="control-panel work-panel">
           <div className="panel-head">
             <div>
-              <small>СЕЙЧАС В РАБОТЕ</small>
-              <h2>Маршрут статей</h2>
+              <small>{en ? "IN PROGRESS NOW" : "СЕЙЧАС В РАБОТЕ"}</small>
+              <h2>{en ? "Article workflow" : "Маршрут статей"}</h2>
             </div>
             <button onClick={() => setTab("requests")}>
-              Все статьи <ArrowRight size={15} />
+              {en ? "All articles" : "Все статьи"} <ArrowRight size={15} />
             </button>
           </div>
           {active.length ? (
@@ -2038,7 +2042,7 @@ function Overview({ setTab, requests, loading }) {
                       {row.id} ·{" "}
                       {agent?.name ||
                         statusLabels[row.rawStatus || row.status] ||
-                        "В работе"}
+                        (en ? "In progress" : "В работе")}
                     </small>
                     <b>{row.title}</b>
                     <p>
@@ -2050,14 +2054,14 @@ function Overview({ setTab, requests, loading }) {
               );
             })
           ) : (
-            <div className="control-empty">Нет активных статей.</div>
+            <div className="control-empty">{en ? "No active articles." : "Нет активных статей."}</div>
           )}
         </section>
         <section className="control-panel agent-activity">
           <div className="panel-head">
             <div>
-              <small>ИИ-АГЕНТЫ</small>
-              <h2>Кто сейчас занят</h2>
+              <small>{en ? "AI AGENTS" : "ИИ-АГЕНТЫ"}</small>
+              <h2>{en ? "Who is working now" : "Кто сейчас занят"}</h2>
             </div>
             <button onClick={() => setTab("agents")}>
               <ArrowUpRight size={16} />
@@ -2070,53 +2074,52 @@ function Overview({ setTab, requests, loading }) {
                 <b>{agent.name}</b>
                 <small>
                   {agent.items.length}{" "}
-                  {agent.items.length === 1 ? "материал" : "материала"}
+                  {en ? (agent.items.length === 1 ? "article" : "articles") : (agent.items.length === 1 ? "материал" : "материала")}
                 </small>
               </div>
             ))
           ) : (
-            <div className="control-empty">Агенты ждут новые темы.</div>
+            <div className="control-empty">{en ? "Agents are waiting for new topics." : "Агенты ждут новые темы."}</div>
           )}
         </section>
         <section className="control-panel week-panel">
           <div className="panel-head">
             <div>
-              <small>ПЛАН НА НЕДЕЛЮ</small>
-              <h2>Что пойдёт дальше</h2>
+              <small>{en ? "PLAN FOR THE WEEK" : "ПЛАН НА НЕДЕЛЮ"}</small>
+              <h2>{en ? "What comes next" : "Что пойдёт дальше"}</h2>
             </div>
             <button onClick={() => setTab("plan")}>
-              Контент-план <ArrowRight size={15} />
+              {en ? "Content plan" : "Контент-план"} <ArrowRight size={15} />
             </button>
           </div>
           <ol>
             <li>
               <span>01</span>
-              <b>Проверить темы по спросу</b>
-              <small>Контент-план</small>
+              <b>{en ? "Review topics by demand" : "Проверить темы по спросу"}</b>
+              <small>{en ? "Content plan" : "Контент-план"}</small>
             </li>
             <li>
               <span>02</span>
-              <b>Запустить первую волну</b>
-              <small>Очередь</small>
+              <b>{en ? "Start the first wave" : "Запустить первую волну"}</b>
+              <small>{en ? "Queue" : "Очередь"}</small>
             </li>
             <li>
               <span>03</span>
-              <b>Проверить материалы перед выпуском</b>
-              <small>Качество</small>
+              <b>{en ? "Review materials before release" : "Проверить материалы перед выпуском"}</b>
+              <small>{en ? "Quality" : "Качество"}</small>
             </li>
           </ol>
         </section>
       </div>
       <section className="control-next">
         <div>
-          <small>СЛЕДУЮЩИЙ ШАГ</small>
+          <small>{en ? "NEXT STEP" : "СЛЕДУЮЩИЙ ШАГ"}</small>
           <b>
-            Добавьте тему из контент-плана — конвейер создаст заявку и
-            зафиксирует маршрут статьи.
+            {en ? "Add a topic from the content plan — the workflow will create a request and record its route." : <>Добавьте тему из контент-плана — конвейер создаст заявку и зафиксирует маршрут статьи.</>}
           </b>
         </div>
         <button className="cta" onClick={() => setTab("plan")}>
-          Открыть контент-план <ArrowRight />
+          {en ? "Open content plan" : "Открыть контент-план"} <ArrowRight />
         </button>
       </section>
     </section>
@@ -2635,7 +2638,7 @@ function ProductionQueue({ queue, refreshQueue }) {
       await work();
       await refreshQueue?.();
     } catch (e) {
-      setError(e.message || "Не удалось обновить очередь.");
+      setError(e.message || (en ? "Could not update the queue." : "Не удалось обновить очередь."));
     } finally {
       setBusy("");
     }
@@ -2657,7 +2660,7 @@ function ProductionQueue({ queue, refreshQueue }) {
       </div>
       {pipelineLiveEnabled && (
         <div className={error ? "api-state error" : "api-state"}>
-          {error || "Реальная очередь конвейера"}
+          {error || (en ? "Live workflow queue" : "Реальная очередь конвейера")}
         </div>
       )}
       <div className="queue-status">
@@ -2717,7 +2720,7 @@ function ProductionQueue({ queue, refreshQueue }) {
                       act("pause-" + item.requestId, () =>
                         pipelineApi.updateQueue(item.requestId, {
                           status: "blocked",
-                          note: "Приостановлено редактором.",
+                          note: en ? "Paused by editor." : "Приостановлено редактором.",
                         }),
                       )
                     }
@@ -2733,7 +2736,7 @@ function ProductionQueue({ queue, refreshQueue }) {
                       act("resume-" + item.requestId, () =>
                         pipelineApi.updateQueue(item.requestId, {
                           status: "pending",
-                          note: "Возобновлено редактором.",
+                          note: en ? "Resumed by editor." : "Возобновлено редактором.",
                         }),
                       )
                     }
@@ -2806,14 +2809,14 @@ function Requests({ created, create, open, loading, error }) {
       {pipelineLiveEnabled && (
         <div className={error ? "api-state error" : "api-state"}>
           {loading
-            ? "Подключаемся к защищённому конвейеру…"
-            : error || "Защищённое подключение к конвейеру активно"}
+            ? (en ? "Connecting to secure workflow…" : "Подключаемся к защищённому конвейеру…")
+            : error || (en ? "Secure workflow connection is active" : "Защищённое подключение к конвейеру активно")}
         </div>
       )}
       <div className="status-filters">
         {[
           ...(en ? ["All", "Checking facts", "Writing draft"] : ["Все", "Проверяем факты", "Пишем черновик"]),
-          "AI‑ревью",
+          en ? "AI review" : "AI‑ревью",
           ...(en ? ["Blocked", "Brief created"] : ["Заблокировано", "Бриф создан"]),
         ].map((x) => (
           <button
@@ -5812,7 +5815,7 @@ export default function App() {
         <div className="footer-links">
           <button onClick={() => go("product")}>{lang === "en" ? "Product" : "Продукт"}</button>
           <button onClick={() => go("journal")}>{lang === "en" ? "Journal" : "Журнал"}</button>
-          <button>Telegram</button>
+          <a href="https://t.me/askwisee" target="_blank" rel="noreferrer">Telegram</a>
         </div>
         <div className="footer-legal" aria-label={lang === "en" ? "Legal information" : "Юридическая информация"}>
           <button onClick={() => go("privacy")}>{lang === "en" ? "Privacy" : "Конфиденциальность"}</button>

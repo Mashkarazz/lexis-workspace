@@ -38,6 +38,39 @@
   border-color: #8be2dc;
   color: #8be2dc;
 }
+/* Keyboard navigation remains visible across the public site. */
+header button:focus-visible,
+.public-page button:focus-visible,
+.journal-article button:focus-visible,
+footer button:focus-visible,
+footer a:focus-visible {
+  outline: 2px solid #9df5ed;
+  outline-offset: 3px;
+}
+/* Shared cross-page navigation: label and destinations form one centred row. */
+.seo-page-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.seo-page-links small {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.seo-page-links div {
+  justify-content: center;
+  align-items: center;
+}
+.seo-page-links button {
+  justify-content: center;
+}
+@media (max-width: 900px) {
+  .seo-page-links {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
 @media (max-width: 700px) {
   .seo-page-links, .article-related { margin-bottom: 54px; padding: 0 18px; }
 }
@@ -4693,6 +4726,27 @@ footer button:hover {
   font-size: 11px;
   font-weight: 700;
 }
+/* Keep both actions in the landing-page plan pair identical in size and type. */
+.plans .plan-cards article .cta,
+.plans .coming-plan .ghost {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 48px;
+  padding: 0 21px;
+  border-radius: 3px;
+  font: 800 13px/normal Manrope, Arial, sans-serif;
+}
+.plans .coming-plan .ghost svg {
+  display: block;
+  flex: 0 0 auto;
+}
+.plans .coming-plan .ghost {
+  margin-top: auto;
+}
 .footer-cta {
   position: relative;
   display: grid;
@@ -4755,7 +4809,8 @@ footer {
   grid-template-columns: 1fr 1.6fr 1fr auto;
   gap: 32px;
 }
-footer .footer-links button {
+footer .footer-links button,
+footer .footer-links a {
   padding: 0;
   border: 0;
   background: none;
@@ -4763,7 +4818,8 @@ footer .footer-links button {
   font-size: 12px;
   transition: color 0.2s;
 }
-footer .footer-links button:hover {
+footer .footer-links button:hover,
+footer .footer-links a:hover {
   color: var(--aqua);
 }
 @media (max-width: 1180px) {
@@ -4916,7 +4972,8 @@ footer {
   justify-self: start !important;
   gap: 20px !important;
 }
-.footer-links button {
+.footer-links button,
+.footer-links a {
   font-size: 12px !important;
 }
 footer > small {
@@ -5017,13 +5074,6 @@ footer > small {
   position: relative;
   color: #b8b4d0;
 }
-.plans .coming-plan > span {
-  position: relative;
-  color: #d0cbff;
-}
-.plans .coming-plan > span svg {
-  color: #aaa2f7;
-}
 .plans .coming-plan:hover {
   border-color: #aba1f4;
   box-shadow:
@@ -5035,40 +5085,8 @@ footer > small {
   content: none;
 }
 
-/* Align the secondary launch notice with the primary plan button. */
-.plans .coming-plan > span {
-  box-sizing: border-box;
-  min-height: 48px;
-  margin-top: 15px;
-  justify-content: center;
-  border: 1px solid #8f86d6;
-  background: #30294d;
-  color: #ddd9ff;
-}
-.plans .coming-plan > span svg {
-  margin-left: 3px;
-}
 .plans .coming-plan p {
   margin-bottom: auto;
-}
-
-.plans .plan-cards article .cta,
-.plans .coming-plan > span {
-  width: auto;
-  height: 48px;
-  min-height: 48px;
-  margin-top: 15px;
-}
-.plans .plan-cards article .cta {
-  padding: 0 21px;
-}
-.plans .coming-plan > span {
-  align-self: flex-start;
-  padding: 0 17px;
-}
-
-.plans .coming-plan > span {
-  border-radius: 3px;
 }
 
 /* Product route labels use the same sans-serif family as the rest of the page. */
@@ -7637,10 +7655,12 @@ footer {
   font-style: normal !important;
   color: #a7bbc0;
 }
-.footer-links button {
+.footer-links button,
+.footer-links a {
   color: #a8b9be !important;
 }
-.footer-links button:hover {
+.footer-links button:hover,
+.footer-links a:hover {
   color: var(--aqua) !important;
 }
 
@@ -8228,7 +8248,8 @@ footer {
     flex-wrap: wrap;
     gap: 7px !important;
   }
-  .footer-links button {
+  .footer-links button,
+  .footer-links a {
     padding: 9px 10px !important;
     border: 1px solid #ffffff12 !important;
     border-radius: 9px !important;
@@ -10104,6 +10125,32 @@ h2 span:last-child,
 .public-pricing .deep-grid article:nth-child(2):hover {
   transform: translateY(-6px);
 }
+
+/* Landing pricing pair: these are the two actual buttons in the home-page cards. */
+.plans .plan-cards > article > button.cta,
+.plans .plan-cards > article.coming-plan > button.ghost {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  margin-top: auto;
+  padding: 0 21px;
+  border-radius: 10px;
+  font: 800 13px/1 Manrope, Arial, sans-serif;
+}
+.plans .plan-cards > article.coming-plan > button.ghost svg {
+  display: block;
+  flex: 0 0 auto;
+}
+
+/* Product hero: match the rounded public CTA treatment. */
+.public-product .page-hero > button.cta {
+  border-radius: 10px;
+}
 /* Quality: preserve the visual language, but keep the three principles on one baseline. */
 .public-quality .deep-grid {
   align-items: stretch;
@@ -10254,10 +10301,12 @@ footer {
   font-style: normal !important;
   color: #a7bbc0;
 }
-.footer-links button {
+.footer-links button,
+.footer-links a {
   color: #a8b9be !important;
 }
-.footer-links button:hover {
+.footer-links button:hover,
+.footer-links a:hover {
   color: var(--aqua) !important;
 }
 /* Clear quality checkpoint: readable labels and sans-serif type. */
