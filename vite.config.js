@@ -3,6 +3,9 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative asset paths work both on GitHub Pages (a project subpath) and
+  // on the future custom domain at the site root.
+  base: './',
   plugins: [react()],
   server: {
     proxy: {
