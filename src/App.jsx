@@ -109,6 +109,18 @@ const journalSlugs = [
 const siteOrigin = import.meta.env.VITE_SITE_URL || "https://askwise.ru";
 const LanguageContext = createContext({ lang: "ru", setLang: () => {} });
 const useLanguage = () => useContext(LanguageContext);
+const savedLanguage = () => {
+  try {
+    return window.localStorage.getItem("askwise-language");
+  } catch {
+    return null;
+  }
+};
+const persistLanguage = (language) => {
+  try {
+    window.localStorage.setItem("askwise-language", language);
+  } catch {}
+};
 
 const seoPagesEn = {
   home: { title: "Askwise — AI-powered SEO content workflow for business", description: "Askwise helps businesses research topics, build content plans, and produce SEO articles with fact checking and quality control." },
@@ -5690,7 +5702,7 @@ function Onboarding({ go }) {
 export default function App() {
   const initialLocation = pageFromLocation();
   const [page, setPage] = useState(initialLocation.page),
-    [lang, setLangState] = useState(() => localStorage.getItem("askwise-language") || initialLocation.lang),
+    [lang, setLangState] = useState(() => savedLanguage() || initialLocation.lang),
     [menu, setMenu] = useState(false),
     [accessChecked, setAccessChecked] = useState(!pipelineLiveEnabled);
   useEffect(() => {
@@ -5727,7 +5739,7 @@ export default function App() {
     scrollTo({ top: 0, behavior: "smooth" });
   };
   const setLang = (nextLang) => {
-    localStorage.setItem("askwise-language", nextLang);
+    persistLanguage(nextLang);
     setLangState(nextLang);
     go(page, nextLang);
   };
