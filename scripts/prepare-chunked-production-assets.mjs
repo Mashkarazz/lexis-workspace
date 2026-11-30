@@ -4,7 +4,7 @@ import { basename, join } from "node:path";
 const dist = join(process.cwd(), "dist");
 const pagePath = join(dist, "index.html");
 const chunkDirectory = join(dist, "askwise-chunks");
-const maxChunkSize = 12 * 1024;
+const maxChunkSize = 2 * 1024;
 let html = await readFile(pagePath, "utf8");
 
 const style = html.match(/<link rel="stylesheet" crossorigin href="([^"]+)">/);
@@ -56,7 +56,12 @@ const loader = `<script>
       for (const part of parts) { output.set(part, offset); offset += part.length; }
       return output;
     };
-    Promise.all([Promise.all(cssChunks.map(getBytes)), Promise.all(jsChunks.map(getBytes))])
+    const loadSequentially = async (urls) => {
+      const parts = [];
+      for (const url of urls) parts.push(await getBytes(url));
+      return parts;
+    };
+    Promise.all([loadSequentially(cssChunks), loadSequentially(jsChunks)])
       .then(([css, js]) => {
         const style = document.createElement("style");
         style.textContent = new TextDecoder().decode(join(css));
