@@ -24,6 +24,13 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      window.addEventListener('error', function (event) {
+        var root = document.getElementById('root');
+        if (!root || root.dataset.started) return;
+        root.innerHTML = '<main style="min-height:100vh;padding:48px 24px;background:#0b0d13;color:#edf4f4;font-family:Arial,sans-serif"><section style="max-width:640px;margin:0 auto;padding:28px;border:1px solid #405363;border-radius:12px;background:#121c27"><p style="color:#8ce4de;font-size:12px;letter-spacing:.08em">ASKWISE · ДИАГНОСТИКА ЗАПУСКА</p><h1 style="margin:12px 0;font-size:30px">Сайт не смог загрузить интерфейс.</h1><p style="line-height:1.6;color:#b8cbd0">Техническая информация ниже поможет сразу исправить проблему.</p><pre style="overflow:auto;margin-top:20px;padding:14px;background:#0b0d13;color:#ffc1ce;white-space:pre-wrap">' + String(event.message || 'Ошибка загрузки JavaScript') + '</pre><button type="button" onclick="location.reload()" style="margin-top:18px;padding:11px 16px;border:0;border-radius:8px;background:#8ce4de;color:#10202a;font-weight:700;cursor:pointer">Обновить страницу</button></section></main>';
+      }, true);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
