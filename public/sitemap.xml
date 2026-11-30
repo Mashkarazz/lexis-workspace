@@ -1,75 +1,75 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://lexis-workspace.netlify.app/</loc>
+    <loc>https://askwise.ru/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/product/</loc>
+    <loc>https://askwise.ru/product/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/how-it-works/</loc>
+    <loc>https://askwise.ru/how-it-works/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/quality/</loc>
+    <loc>https://askwise.ru/quality/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/pricing/</loc>
+    <loc>https://askwise.ru/pricing/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/journal/</loc>
+    <loc>https://askwise.ru/journal/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/journal/fakt-ne-ssylka-a-otvetstvennost/</loc>
+    <loc>https://askwise.ru/journal/fakt-ne-ssylka-a-otvetstvennost/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/journal/kontent-plan-kak-vybirat-temy/</loc>
+    <loc>https://askwise.ru/journal/kontent-plan-kak-vybirat-temy/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/journal/chto-proveryaet-ai-redakciya/</loc>
+    <loc>https://askwise.ru/journal/chto-proveryaet-ai-redakciya/</loc>
     <lastmod>2026-11-29</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/privacy/</loc>
+    <loc>https://askwise.ru/privacy/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/terms/</loc>
+    <loc>https://askwise.ru/terms/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://lexis-workspace.netlify.app/payments/</loc>
+    <loc>https://askwise.ru/payments/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
-  <url><loc>https://lexis-workspace.netlify.app/en/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/product/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/how-it-works/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/quality/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/pricing/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/journal/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/privacy/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/terms/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
-  <url><loc>https://lexis-workspace.netlify.app/en/payments/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
+  <url><loc>https://askwise.ru/en/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://askwise.ru/en/product/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://askwise.ru/en/how-it-works/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://askwise.ru/en/quality/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://askwise.ru/en/pricing/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://askwise.ru/en/journal/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://askwise.ru/en/privacy/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
+  <url><loc>https://askwise.ru/en/terms/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
+  <url><loc>https://askwise.ru/en/payments/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
 </urlset>

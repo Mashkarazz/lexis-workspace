@@ -106,7 +106,7 @@ const journalSlugs = [
   "kontent-plan-kak-vybirat-temy",
   "chto-proveryaet-ai-redakciya",
 ];
-const siteOrigin = import.meta.env.VITE_SITE_URL || "https://lexis-workspace.netlify.app";
+const siteOrigin = import.meta.env.VITE_SITE_URL || "https://askwise.ru";
 const LanguageContext = createContext({ lang: "ru", setLang: () => {} });
 const useLanguage = () => useContext(LanguageContext);
 
