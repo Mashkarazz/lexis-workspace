@@ -11,6 +11,20 @@
   margin: 0 auto 88px;
   padding: 0 28px;
 }
+/* Keep the related-page pills visually separate from the article's final CTA. */
+.article-related {
+  margin-top: 42px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.article-related > small {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.article-related > div {
+  align-items: center;
+}
 .seo-page-links small, .article-related small {
   display: block;
   margin-bottom: 14px;
@@ -73,6 +87,8 @@ footer a:focus-visible {
 }
 @media (max-width: 700px) {
   .seo-page-links, .article-related { margin-bottom: 54px; padding: 0 18px; }
+  .article-related { margin-top: 32px; align-items: flex-start; flex-direction: column; }
+  .article-related > small { margin-bottom: 14px; }
 }
 
 body {
