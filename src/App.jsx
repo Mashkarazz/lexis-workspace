@@ -2006,15 +2006,21 @@ function Overview({ setTab, requests, loading }) {
         </p>
       </div>
       <div className="control-stats">
-        <article>
+        <article className="control-stat-link" onClick={() => setTab("requests")}>
           <small>{en ? "IN PROGRESS" : "В РАБОТЕ"}</small>
           <b>{loading ? "—" : String(inWork).padStart(2, "0")}</b>
           <span>{en ? "materials in the workflow" : "материалов в конвейере"}</span>
+          <button onClick={() => setTab("requests")}>
+            {en ? "View articles" : "Открыть статьи"} <ArrowRight size={14} />
+          </button>
         </article>
-        <article>
+        <article className="control-stat-link" onClick={() => setTab("requests")}>
           <small>{en ? "READY TO PUBLISH" : "ГОТОВО К ВЫПУСКУ"}</small>
           <b>{loading ? "—" : String(ready).padStart(2, "0")}</b>
           <span>{en ? "passed every check" : "прошли все проверки"}</span>
+          <button onClick={() => setTab("requests")}>
+            {en ? "View articles" : "Открыть статьи"} <ArrowRight size={14} />
+          </button>
         </article>
         <article>
           <small>{en ? "PUBLISHED" : "ОПУБЛИКОВАНО"}</small>
@@ -5432,8 +5438,10 @@ function Auth({ mode, go }) {
       }
     } catch (e) {
       setError(
-        e.message ||
-          en ? "Could not sign in. Check your details and the local API connection." : "Не удалось войти. Проверьте данные и подключение к локальному API.",
+        e.status === 401
+          ? (en ? "Incorrect e-mail or password." : "Неверный e-mail или пароль.")
+          : e.message ||
+            (en ? "Could not sign in. Check the API connection." : "Не удалось войти. Проверьте подключение к API."),
       );
     } finally {
       setLoading(false);
@@ -5523,6 +5531,9 @@ function Auth({ mode, go }) {
         ) : (
           <>
             <label>
+              {!signup && final && (
+                <span className="auth-account">{en ? "Signing in as" : "Вход для"}: <b>{data.email}</b></span>
+              )}
               <span>
                 {field[0] === "password"
                   ? (en ? "Password" : "Пароль")

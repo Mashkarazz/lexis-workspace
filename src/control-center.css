@@ -58,6 +58,14 @@
   background: linear-gradient(145deg, #152431, #101923);
   border: 1px solid #36515c;
 }
+.control-stats .control-stat-link {
+  cursor: pointer;
+}
+.control-stats .control-stat-link:hover,
+.control-stats .control-stat-link:focus-within {
+  border-color: #67ded5;
+  transform: translateY(-1px);
+}
 .control-stats article:nth-child(2) {
   border-color: #554f83;
   background: linear-gradient(145deg, #1d1c35, #121825);
