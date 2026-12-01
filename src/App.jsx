@@ -284,13 +284,25 @@ const legacyPagePaths = {
   payments: "/payments/",
 };
 const internalPages = ["login", "signup", "onboarding", "app"];
+const appTabs = new Set(["overview", "requests", "plan", "queue", "published", "agents", "reports", "subscription", "workspace"]);
+function appLocation() {
+  const value = decodeURIComponent(window.location.hash.slice(1));
+  const [route, query = ""] = value.split("?");
+  const match = route.match(/^app(?:\/([^/]+))?(?:\/([^/]+))?$/);
+  const tab = match?.[1];
+  return {
+    tab: tab && appTabs.has(tab) ? tab : "overview",
+    requestId: tab === "requests" ? match?.[2] || "" : "",
+    filter: new URLSearchParams(query).get("filter") || "",
+  };
+}
 function pageFromLocation() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
   const language = path === "/en" || path.startsWith("/en/") ? "en" : "ru";
   const localizedPath = language === "en" ? (path.replace(/^\/en/, "") || "/") : path;
   const hash = decodeURIComponent(window.location.hash.slice(1));
-  if (internalPages.includes(hash) || /^invite\/.+/.test(hash) || /^reset-password\/.+/.test(hash))
-    return { page: hash, lang: language };
+  if (internalPages.includes(hash) || /^app(?:\/|$)/.test(hash) || /^invite\/.+/.test(hash) || /^reset-password\/.+/.test(hash))
+    return { page: hash.startsWith("app") ? "app" : hash, lang: language };
   const match = Object.entries(publicPaths).find(([, url]) =>
     localizedPath === (url.replace(/\/+$/, "") || "/"),
   );
@@ -1414,7 +1426,8 @@ const requestRow = (r) => ({
 function AppShell({ go }) {
   const { lang } = useLanguage();
   const en = lang === "en";
-  const [tab, setTab] = useState("overview"),
+  const initialAppLocation = appLocation();
+  const [tab, setTab] = useState(initialAppLocation.tab),
     [create, setCreate] = useState(false),
     [requests, setRequests] = useState([]),
     [liveRequests, setLiveRequests] = useState([]),
@@ -1436,7 +1449,28 @@ function AppShell({ go }) {
     [user, setUser] = useState(null),
     [workspace, setWorkspace] = useState(null),
     [profileOpen, setProfileOpen] = useState(false);
+  const navigate = (nextTab = "overview", requestId = "", filter = "") => {
+    const safeTab = appTabs.has(nextTab) ? nextTab : "overview";
+    const suffix = filter ? `?filter=${encodeURIComponent(filter)}` : "";
+    window.history.pushState({}, "", `#app/${safeTab}${requestId ? `/${encodeURIComponent(requestId)}` : ""}${suffix}`);
+    setCreate(false);
+    setSelected(null);
+    setTab(safeTab);
+  };
   const previousStatuses = useRef(new Map());
+  useEffect(() => {
+    const syncRoute = () => {
+      const route = appLocation();
+      setTab(route.tab);
+      if (!route.requestId) setSelected(null);
+    };
+    addEventListener("hashchange", syncRoute);
+    addEventListener("popstate", syncRoute);
+    return () => {
+      removeEventListener("hashchange", syncRoute);
+      removeEventListener("popstate", syncRoute);
+    };
+  }, []);
   useEffect(() => {
     if (!pipelineLiveEnabled) return;
     let active = true;
@@ -1470,6 +1504,11 @@ function AppShell({ go }) {
             rows.map((row) => [row.id, row.rawStatus]),
           );
           setLiveRequests(rows);
+          const route = appLocation();
+          if (route.requestId) {
+            const requested = rows.find((row) => row.id === route.requestId);
+            if (requested) setSelected(requested);
+          }
           if (changed) {
             setNotification(
               `${changed.title}: ${statusLabels[changed.rawStatus] || changed.rawStatus}.`,
@@ -1626,11 +1665,7 @@ function AppShell({ go }) {
           <button
             className={tab === id && !create && !selected ? "selected" : ""}
             key={id}
-            onClick={() => {
-              setCreate(false);
-              setSelected(null);
-              setTab(id);
-            }}
+            onClick={() => navigate(id)}
           >
             <I size={16} />
             {label}
@@ -1645,8 +1680,8 @@ function AppShell({ go }) {
             </button>
             {profileOpen && <div className="profile-menu">
               <div><b>{user.name}</b><small>{user.email}</small></div>
-              <button onClick={() => { setTab("workspace"); setProfileOpen(false); }}><Users size={14} /> {en ? "Company & team" : "Компания и команда"}</button>
-              <button onClick={() => { setTab("subscription"); setProfileOpen(false); }}><ShieldCheck size={14} /> {en ? "Subscription & limits" : "Подписка и лимиты"}</button>
+              <button onClick={() => { navigate("workspace"); setProfileOpen(false); }}><Users size={14} /> {en ? "Company & team" : "Компания и команда"}</button>
+              <button onClick={() => { navigate("subscription"); setProfileOpen(false); }}><ShieldCheck size={14} /> {en ? "Subscription & limits" : "Подписка и лимиты"}</button>
               <button onClick={logout}><LogOut size={14} /> {en ? "Sign out" : "Выйти"}</button>
             </div>}
           </div>}
@@ -1689,7 +1724,7 @@ function AppShell({ go }) {
         ) : selected ? (
           <RequestDetail request={selected} back={() => setSelected(null)} />
         ) : tab === "overview" ? (
-          <Overview setTab={setTab} requests={allRequests} loading={loading} />
+          <Overview setTab={navigate} requests={allRequests} loading={loading} />
         ) : tab === "plan" ? (
           <ContentPlan add={addTopic} addGenerated={addGeneratedPlanItem} queue={queue.map((item) => item.slug)} />
         ) : tab === "queue" ? (
@@ -1702,11 +1737,16 @@ function AppShell({ go }) {
           />
         ) : tab === "requests" ? (
           <Requests
+            key={appLocation().filter || "all"}
             created={allRequests}
             create={() => setCreate(true)}
-            open={setSelected}
+            open={(row) => {
+              setSelected(row);
+              window.history.pushState({}, "", `#app/requests/${encodeURIComponent(row.id)}`);
+            }}
             loading={loading}
             error={loadError}
+            initialFilter={appLocation().filter}
           />
         ) : tab === "published" ? (
           <PublicationTracker
@@ -2006,7 +2046,7 @@ function Overview({ setTab, requests, loading }) {
         </p>
       </div>
       <div className="control-stats">
-        <article className="control-stat-link" onClick={() => setTab("requests")}>
+        <article className="control-stat-link" onClick={() => setTab("requests", "", "in-progress")}>
           <small>{en ? "IN PROGRESS" : "В РАБОТЕ"}</small>
           <b>{loading ? "—" : String(inWork).padStart(2, "0")}</b>
           <span>{en ? "materials in the workflow" : "материалов в конвейере"}</span>
@@ -2014,7 +2054,7 @@ function Overview({ setTab, requests, loading }) {
             {en ? "View articles" : "Открыть статьи"} <ArrowRight size={14} />
           </button>
         </article>
-        <article className="control-stat-link" onClick={() => setTab("requests")}>
+        <article className="control-stat-link" onClick={() => setTab("requests", "", "ready")}>
           <small>{en ? "READY TO PUBLISH" : "ГОТОВО К ВЫПУСКУ"}</small>
           <b>{loading ? "—" : String(ready).padStart(2, "0")}</b>
           <span>{en ? "passed every check" : "прошли все проверки"}</span>
@@ -2795,15 +2835,18 @@ function ProductionQueue({ queue, refreshQueue }) {
     </section>
   );
 }
-function Requests({ created, create, open, loading, error }) {
+function Requests({ created, create, open, loading, error, initialFilter }) {
   const { lang } = useLanguage();
   const en = lang === "en";
   const [query, setQuery] = useState(""),
-    [filter, setFilter] = useState(en ? "All" : "Все");
+    [filter, setFilter] = useState(initialFilter || (en ? "All" : "Все"));
   const source = created;
   const rows = source.filter(
     (x) =>
-      (filter === (en ? "All" : "Все") || x.status === filter) &&
+      (filter === (en ? "All" : "Все") ||
+        (filter === "in-progress" && !["published", "monitoring", "approved", "blocked"].includes(x.rawStatus || "")) ||
+        (filter === "ready" && (x.rawStatus || "") === "approved") ||
+        x.status === filter) &&
       x.title.toLowerCase().includes(query.toLowerCase()),
   );
   return (
@@ -2817,7 +2860,7 @@ function Requests({ created, create, open, loading, error }) {
             placeholder={en ? "Find a request" : "Найти заявку"}
           />
         </div>
-        <button className="ghost filter-trigger">
+        <button className="ghost filter-trigger" onClick={() => setFilter(en ? "All" : "Все")}>
           <Filter size={15} /> {en ? "Filters" : "Фильтры"}
         </button>
         <button className="cta" onClick={create}>
@@ -5466,7 +5509,9 @@ function Auth({ mode, go }) {
       const result = await pipelineApi.requestPasswordReset(recoveryEmail);
       setRecoveryNotice(result.resetUrl
         ? (en ? "Your reset link is ready. Open it to set a new password." : "Ссылка подготовлена. Откройте её, чтобы задать новый пароль.")
-        : result.message || (en ? "If this account exists, a reset link has been sent." : "Если аккаунт существует, ссылка для смены пароля уже отправлена."));
+        : result.deliveryConfigured
+          ? result.message || (en ? "If this account exists, a reset link has been sent." : "Если аккаунт существует, ссылка для смены пароля уже отправлена.")
+          : result.message || (en ? "Password recovery by email is temporarily unavailable. Contact your workspace administrator." : "Восстановление пароля по e-mail временно недоступно. Обратитесь к администратору рабочего пространства."));
       if (result.resetUrl) window.location.hash = result.resetUrl.split("#")[1];
     } catch (reason) {
       setError(reason.message || (en ? "Could not request a password reset." : "Не удалось запросить смену пароля."));
@@ -5492,7 +5537,7 @@ function Auth({ mode, go }) {
           {signup
             ? (en ? "Create an account: the Explore plan gives you one article to experience the workflow and evaluate Askwise." : "Создайте аккаунт: тариф «Знакомство» даст одну статью, чтобы пройти путь материала и оценить Askwise.")
             : pipelineLiveEnabled
-              ? (en ? "Sign in to your secure local Askwise workspace." : "Войдите в защищённое локальное пространство Askwise.")
+              ? (en ? "Sign in to your secure Askwise workspace." : "Войдите в защищённое рабочее пространство Askwise.")
               : (en ? "Sign in to explore the workspace demo." : "Войдите, чтобы посмотреть демонстрацию рабочего пространства.")}
         </p>
         {!signup && !pipelineLiveEnabled && (
@@ -5511,7 +5556,7 @@ function Auth({ mode, go }) {
           <div className="auth-recovery" role="status">
             <strong>{en ? "Password recovery" : "Восстановление пароля"}</strong>
             <p>
-              {en ? "Enter your email. If the account exists, we will prepare a secure password-reset link." : "Укажите e-mail. Если аккаунт существует, мы подготовим ссылку для безопасной смены пароля."}
+              {en ? "Enter your email. We will send a secure reset link when email recovery is available for this workspace." : "Укажите e-mail. Мы отправим безопасную ссылку, когда восстановление по e-mail будет подключено для этого рабочего пространства."}
             </p>
             <label>
               <span>Email</span>
@@ -5522,8 +5567,10 @@ function Auth({ mode, go }) {
             </button>
             {recoveryNotice && <p className="auth-notice">{recoveryNotice}</p>}
             {error && <p className="auth-error" role="alert">{error}</p>}
-            <p className="auth-recovery-hint">{en ? "Local check: you can also open an isolated workspace without exposing credentials." : "Локальная проверка: можно также открыть изолированный кабинет без показа реквизитов."}</p>
-            <button className="auth-text" disabled={loading} onClick={useLocalTestAccount}>{en ? "Open test workspace" : "Открыть тестовый кабинет"}</button>
+            {!pipelineLiveEnabled && <>
+              <p className="auth-recovery-hint">{en ? "Local check: you can also open an isolated workspace without exposing credentials." : "Локальная проверка: можно также открыть изолированный кабинет без показа реквизитов."}</p>
+              <button className="auth-text" disabled={loading} onClick={useLocalTestAccount}>{en ? "Open test workspace" : "Открыть тестовый кабинет"}</button>
+            </>}
             <button className="auth-text" onClick={() => setForgotPassword(false)}>
               {en ? "Back to sign in" : "Вернуться ко входу"}
             </button>
