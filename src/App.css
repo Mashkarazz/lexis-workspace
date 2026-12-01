@@ -10480,3 +10480,142 @@ html[lang="en"] .public-product .product-map > div:nth-child(1)::after { content
 html[lang="en"] .public-product .product-map > div:nth-child(2)::after { content: "VERIFIED"; }
 html[lang="en"] .public-product .product-map > div:nth-child(3)::after { content: "ASSEMBLED"; }
 html[lang="en"] .public-product .product-map > div:nth-child(4)::after { content: "READY"; }
+
+/* Mobile layout consolidation: public pages and journal use one reading gutter
+   and a stable type scale instead of inheriting competing older breakpoints. */
+@media (max-width: 700px) {
+  :root { --mobile-gutter: 20px; }
+
+  body { overflow-x: hidden; }
+  header { height: 68px; padding-inline: var(--mobile-gutter); }
+  header:after { left: var(--mobile-gutter); right: var(--mobile-gutter); }
+  .mobile-menu { left: var(--mobile-gutter); right: var(--mobile-gutter); }
+
+  /* Landing page: keep the hero readable and let its decorative orbit stay secondary. */
+  .hero { min-height: 610px; padding: 56px var(--mobile-gutter) 64px; }
+  .herocopy h1 { font-size: clamp(40px, 12vw, 48px); letter-spacing: -2.8px; line-height: 1; }
+  .herocopy > p { max-width: 34rem; font-size: 16px; line-height: 1.62; }
+  .actions { flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+  .orbital { top: 305px; right: -145px; transform: scale(.58); transform-origin: top right; }
+  .intro { padding: 62px var(--mobile-gutter) 54px; }
+  .intro p { font-size: 24px; line-height: 1.35; }
+  .flow, .plans { margin-left: var(--mobile-gutter); margin-right: var(--mobile-gutter); }
+  .flow { padding: 26px 20px; }
+  .studio, .demo, .quote { padding-left: var(--mobile-gutter); padding-right: var(--mobile-gutter); }
+  .section-head h2, .studio h2, .plans h2 { font-size: 36px; letter-spacing: -2px; line-height: 1.04; }
+
+  /* One consistent page frame for product, process, quality, pricing and journal. */
+  .page-hero { min-height: 0; padding: 64px var(--mobile-gutter) 38px; }
+  .page-hero h1 { font-size: clamp(38px, 11vw, 46px); letter-spacing: -2.7px; line-height: 1.02; }
+  .page-hero p { max-width: 36rem; font-size: 16px; line-height: 1.62; }
+  .page-hero:after { width: 130px; height: 130px; top: 78px; right: -38px; }
+  .page-art, .feature-detail, .checks, .pricing-cards, .journal-grid, .page-deep-dive {
+    margin-left: var(--mobile-gutter);
+    margin-right: var(--mobile-gutter);
+  }
+  .page-art { margin-bottom: 42px; }
+  .product-art, .how-art, .quality-art, .pricing-art { padding: 22px; }
+  .feature-detail { margin-top: 0; padding: 24px 20px; background: linear-gradient(100deg, #102833, #101723); }
+  .checks { margin-bottom: 58px; }
+  .public-product .feature-grid { margin: 20px var(--mobile-gutter) 0; gap: 14px; }
+  .public-product .feature-grid .feature-card,
+  .public-product .feature-grid .feature-card:first-child { min-height: 216px; padding: 22px; }
+  .public-product .feature-grid .feature-card h3,
+  .public-product .feature-grid .feature-card:first-child h3 { margin-top: 34px; font-size: 25px; line-height: 1.08; }
+  .public-product .feature-grid .feature-card p { font-size: 14px; line-height: 1.58; }
+  .pricing-intro { margin-left: var(--mobile-gutter); margin-right: var(--mobile-gutter); }
+  .public-pricing .pricing-cards { margin-left: var(--mobile-gutter); margin-right: var(--mobile-gutter); }
+  .public-pricing .pricing-cards article { padding: 24px 20px; }
+  .public-pricing .pricing-cards h2 { white-space: normal; font-size: 27px; }
+  .journal-grid { gap: 14px; margin-bottom: 58px; }
+  .journal-grid article { min-height: 0; padding: 22px; }
+  .journal-grid h3 { font-size: 22px; line-height: 1.13; }
+  .page-deep-dive { margin-bottom: 58px; padding-top: 40px; }
+  .deep-head h2 { font-size: 31px; line-height: 1.08; }
+  .deep-grid article { padding: 20px; }
+  .page-cta { padding: 22px; gap: 18px; }
+  .page-cta b { font-size: 16px; line-height: 1.4; }
+  .page-cta .cta { width: 100%; }
+
+  /* Article reading mode: comfortable measure and text that does not look shrunken. */
+  .journal-article { padding: 20px var(--mobile-gutter) 64px; }
+  .article-hero { padding: 36px 0 30px; }
+  .article-hero h1 { font-size: clamp(36px, 10.5vw, 44px); letter-spacing: -2.4px; line-height: 1.05; }
+  .article-hero p { font-size: 16px; line-height: 1.65; }
+  .journal-paper { padding: 28px 20px; }
+  .journal-paper h2 { font-size: 24px; line-height: 1.18; }
+  .journal-paper p { font-size: 16px; line-height: 1.72; }
+  .journal-paper blockquote { font-size: 22px; line-height: 1.38; }
+  .article-end { margin-top: 16px; padding: 22px 20px; gap: 14px; }
+  .article-end > b { font-size: 16px; }
+  .article-end .cta { width: 100%; white-space: normal; }
+  .article-related { margin-top: 30px; padding-inline: 0; }
+
+  footer { margin-left: var(--mobile-gutter); margin-right: var(--mobile-gutter); }
+}
+
+@media (max-width: 380px) {
+  :root { --mobile-gutter: 16px; }
+  .hero { min-height: 590px; }
+  .herocopy h1 { font-size: 39px; }
+  .page-hero h1 { font-size: 37px; }
+  .article-hero h1 { font-size: 35px; }
+  .journal-paper { padding: 25px 18px; }
+}
+
+/* Product page: visual module is desktop-only; compact cards need room for copy. */
+@media (max-width: 900px) {
+  .public-product .page-hero {
+    padding-left: max(20px, env(safe-area-inset-left));
+    padding-right: max(20px, env(safe-area-inset-right));
+  }
+  .public-product .agent-pulse {
+    display: none;
+  }
+  .public-product .feature-grid {
+    margin: 26px 20px 32px;
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    gap: 14px;
+  }
+  .public-product .feature-grid .feature-card,
+  .public-product .feature-grid .feature-card:first-child {
+    min-height: 0;
+    padding: 22px;
+  }
+  .public-product .feature-grid .feature-card h3,
+  .public-product .feature-grid .feature-card:first-child h3 {
+    max-width: calc(100% - 48px);
+    margin-top: 31px;
+    font-size: 20px;
+    line-height: 1.12;
+    letter-spacing: -0.8px;
+  }
+  .public-product .feature-grid .feature-card p {
+    max-width: none;
+    margin-bottom: 0;
+    font-size: 14px;
+    line-height: 1.58;
+  }
+  .public-product .feature-grid article:nth-child(1):after,
+  .public-product .feature-grid article:nth-child(2):after,
+  .public-product .feature-grid article:nth-child(3):after {
+    display: none;
+  }
+  .public-product .feature-detail {
+    margin-top: 0;
+  }
+}
+
+/* The completion marker is decorative and competes with the fourth process card. */
+.public-product .product-map > div:nth-child(4):after,
+html[lang="en"] .public-product .product-map > div:nth-child(4):after {
+  content: none;
+  display: none;
+}
+@media (max-width: 900px) {
+  .public-product .product-map > div:nth-child(4) b {
+    font-size: 20px;
+    line-height: 1.12;
+  }
+}
