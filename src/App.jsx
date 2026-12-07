@@ -6,6 +6,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  CircleHelp,
   Clock3,
   FileCheck2,
   FileText,
@@ -31,6 +33,7 @@ import "./quality-refresh.css";
 import "./publication-tracker.css";
 import "./control-center.css";
 import { pipelineApi, pipelineLiveEnabled } from "./pipeline-api";
+import askwiseLogo from "./assets/askwise-logo-cropped.png";
 
 const stages = [
   ["brief", "Бриф"],
@@ -45,7 +48,7 @@ const stages = [
 const pages = {
   product: {
     eyebrow: "01 — ПРОДУКТ",
-    title: "ИИ-конвейер|статей для|роста сайта.",
+    title: "ИИ-конвейер статей|для роста сайта.",
     lead: "Askwise помогает выпускать статьи сериями: команда ИИ-агентов исследует темы, работает с фактами, строит структуру, пишет материал и проверяет его перед публикацией. Вы видите весь процесс в одном кабинете.",
     cards: [
       [
@@ -64,7 +67,7 @@ const pages = {
   },
   how: {
     eyebrow: "02 — КАК ЭТО РАБОТАЕТ",
-    title: "От задачи бизнеса|к потоку статей.",
+    title: "От задачи бизнеса|к потоку статей.",
     lead: "Команда ИИ-агентов ведёт каждый материал по понятному маршруту: от темы и фактов до проверки. Вы видите текущий этап, результат и следующий шаг.",
   },
   quality: {
@@ -84,7 +87,7 @@ const pages = {
   },
 };
 const pagesEn = {
-  product: { eyebrow: "01 — PRODUCT", title: "AI workflow|for SEO content|that grows your site.", lead: "Askwise helps you publish articles in series: an AI team researches topics, works with evidence, builds structure, writes the draft, and reviews it before publication. You see the entire process in one workspace.", cards: [["Topics with evidence", "Demand research shows what your audience is looking for, the questions they ask, and where your site can give a useful answer."], ["A plan instead of chaos", "Topics become a content plan: every article has a purpose, a place in the series, and links to related materials."], ["A team, not one prompt", "Specialised AI agents create and review articles in stages, so you can publish consistently without losing quality."]] },
+  product: { eyebrow: "01 — PRODUCT", title: "AI workflow for SEO content|that grows your site.", lead: "Askwise helps you publish articles in series: an AI team researches topics, works with evidence, builds structure, writes the draft, and reviews it before publication. You see the entire process in one workspace.", cards: [["Topics with evidence", "Demand research shows what your audience is looking for, the questions they ask, and where your site can give a useful answer."], ["A plan instead of chaos", "Topics become a content plan: every article has a purpose, a place in the series, and links to related materials."], ["A team, not one prompt", "Specialised AI agents create and review articles in stages, so you can publish consistently without losing quality."]] },
   how: { eyebrow: "02 — HOW IT WORKS", title: "From a business goal|to a flow of articles.", lead: "An AI team takes each article through a clear path: from topic and evidence to review. You see the current stage, the outcome, and the next step." },
   quality: { eyebrow: "03 — QUALITY", title: "Useful to people.|Clear to search.", lead: "Publishing regularly should not reduce quality. That is why the AI team checks facts, clarity, structure, search logic, and publication readiness." },
   pricing: { eyebrow: "04 — PRICING", title: "Pay for the volume|of finished articles.", lead: "Pricing depends on how many articles you need to publish every month. Start with your first workflow and see how the system works for your niche." },
@@ -121,6 +124,9 @@ const persistLanguage = (language) => {
     window.localStorage.setItem("askwise-language", language);
   } catch {}
 };
+const isDemoWorkspace = () => {
+  try { return window.sessionStorage.getItem("askwise-demo-workspace") === "true"; } catch { return false; }
+};
 
 const seoPagesEn = {
   home: { title: "Askwise — AI-powered SEO content workflow for business", description: "Askwise helps businesses research topics, build content plans, and produce SEO articles with fact checking and quality control." },
@@ -135,8 +141,8 @@ const seoPagesEn = {
 };
 const seoPages = {
   home: {
-    title: "Askwise — ИИ-конвейер SEO-статей для бизнеса",
-    description: "Askwise помогает бизнесу исследовать темы, собирать контент-план и выпускать SEO-статьи с контролем фактов и качества.",
+    title: "Askwise — SEO-контент для сайта: от спроса до готовой статьи",
+    description: "Askwise изучает нишу и сайт, собирает контент-план и готовит SEO-статьи с проверкой фактов, структуры и поисковой логики.",
   },
   product: {
     title: "ИИ-конвейер для создания SEO-статей — Askwise",
@@ -332,11 +338,7 @@ const split = (t) => (
 function Logo({ go }) {
   return (
     <button className="logo" onClick={() => go("home")}>
-      <span className="logo-mark">
-        <i />
-        <i />
-        <i />
-      </span>
+      <img className="logo-mark" src={askwiseLogo} alt="" />
       Askwise<span className="logo-dot">.</span>
     </button>
   );
@@ -351,15 +353,23 @@ function LanguageSwitcher() {
 }
 function Header({ go, setMenu }) {
   const { lang } = useLanguage();
+  const currentPage = pageFromLocation().page;
   const nav = lang === "ru"
-    ? ["Продукт", "Как это работает", "Качество", "Тарифы", "Журнал"]
-    : ["Product", "How it works", "Quality", "Pricing", "Journal"];
-  const pagesByLanguage = ["product", "how", "quality", "pricing", "journal"];
+    ? [["Как это работает", "process"], ["Что вы получите", "benefits"], ["Контроль качества", "quality"], ["Тарифы", "pricing"]]
+    : [["How it works", "process"], ["What you get", "benefits"], ["Quality control", "quality"], ["Pricing", "pricing"]];
+  const goToSection = (id) => {
+    if (window.location.pathname.replace(/\/+$/, "") === (lang === "en" ? "/en" : "")) {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      go("home");
+      window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 50);
+    }
+  };
   return (
     <header>
       <Logo go={go} />
       <nav>
-        {nav.map((label, index) => <button key={label} onClick={() => go(pagesByLanguage[index])}>{label}</button>)}
+        {nav.map(([label, id], index) => <button key={id} onClick={() => currentPage === "home" ? goToSection(id) : go(["how", "product", "quality", "pricing"][index])}>{label}</button>)}
       </nav>
       <div className="head-actions">
         <LanguageSwitcher />
@@ -367,7 +377,7 @@ function Header({ go, setMenu }) {
           {lang === "ru" ? "Войти" : "Sign in"}
         </button>
         <button className="mini cta" onClick={() => go("signup")}>
-          {lang === "ru" ? "Попробовать бесплатно" : "Try for free"} <ArrowRight size={14} />
+          {lang === "ru" ? "Получить 10 статей бесплатно" : "Get 10 articles free"} <ArrowRight size={14} />
         </button>
       </div>
       <button className="hamb" onClick={() => setMenu((x) => !x)}>
@@ -402,8 +412,87 @@ function StatusFlow({ compact = false }) {
 function Landing({ go }) {
   const { lang } = useLanguage();
   const en = lang === "en";
-  return (
-    <>
+  const [readingProgress, setReadingProgress] = useState(0);
+  const t = en ? {
+    label: "AI EDITORIAL WORKFLOW FOR SEO", hero: "SEO content for your site — from search demand to ready-to-review articles", lead: "Askwise learns your niche and website, builds a content plan, and prepares SEO articles with fact, structure, and search-intent checks. You make the final approval before anything is published.", benefits: ["A plan for your site", "Articles grounded in evidence and SEO logic", "Your approval before publishing"], cta: "Get 10 articles free", example: "See an example result", micro: "7 days of access · 10 articles · no card required", processLabel: "HOW IT WORKS", process: "From your website to a ready-to-review article — in one clear workflow", processLead: "Askwise handles the repeatable editorial work. You can see every stage and step in whenever your context or decision is needed.", steps: [["Add your site and goal", "Tell us what your business does and who the content is for."], ["Get topics and a content plan", "Each topic connects search demand with your product and site structure."], ["Review a prepared article", "The AI editorial workflow researches the topic, builds the logic, and prepares the draft."], ["Approve before publishing", "Check the outcome and comments, then make the final decision."]], getLabel: "YOUR CONTENT SYSTEM", get: "Not a pile of drafts — a content system you can manage", value: [["A plan for your website", "Topics reflect your niche, product, audience, and search demand."], ["Connected SEO articles", "Materials work as a series, not as a random publishing list."], ["A visible workflow", "See research, structure, drafting, review, and comments for every topic."], ["Quality checks", "Facts, clarity, SEO fields, and internal links are checked before release."], ["Your final word", "Askwise never publishes on its own; the decision stays with you or your team."], ["Your brand context", "Include your products, audience, voice, competitors, and editorial rules."]], compare: "Do more than write a draft. Understand what to write — and why.", quality: "Quality is checked before release — not after something goes wrong", audience: "For teams that need content regularly — without chaos in topics and drafts", pricing: "Try 10 articles first. Then choose the pace that fits.", faq: "Frequently asked questions", final: "Start with 10 free articles — see the whole workflow in your niche" } : {
+    label: "ИИ-РЕДАКЦИЯ ДЛЯ SEO-КОНТЕНТА", hero: "SEO-контент для вашего сайта — от анализа спроса до готовых статей", lead: "Askwise изучает вашу нишу и сайт, собирает контент-план и готовит SEO-статьи с проверкой фактов, структуры и поисковой логики. Вы утверждаете результат перед публикацией.", benefits: ["Контент-план под ваш сайт", "Статьи с фактами и SEO-логикой", "Контроль перед публикацией"], cta: "Получить 10 статей бесплатно", example: "Посмотреть пример результата", micro: "7 дней доступа · 10 статей · без привязки карты", processLabel: "КАК ЭТО РАБОТАЕТ", process: "От адреса сайта до готовой статьи — в понятном процессе", processLead: "Askwise берёт на себя повторяющиеся редакционные этапы. Вы видите ход работы и подключаетесь там, где нужен ваш контекст или решение.", steps: [["Добавляете сайт и задачу", "Расскажите, чем занимается бизнес и для кого вы пишете."], ["Получаете темы и контент-план", "Темы связываются со спросом, продуктом и структурой сайта."], ["Получаете подготовленный материал", "ИИ-редакция исследует тему, выстраивает логику и готовит статью."], ["Утверждаете перед публикацией", "Проверяете результат, комментарии и принимаете финальное решение."]], getLabel: "ВАША КОНТЕНТ-СИСТЕМА", get: "Не набор черновиков, а управляемую контент-систему", value: [["Контент-план для вашего сайта", "Темы учитывают нишу, продукт, аудиторию и поисковый спрос."], ["Связанные SEO-статьи", "Материалы работают как серия, а не как случайный список публикаций."], ["Прозрачный процесс", "Видно исследование, структуру, текст, проверку и комментарии."], ["Контроль качества", "Факты, ясность, SEO-поля и внутренние ссылки проверяются до публикации."], ["Ваше финальное слово", "Askwise не публикует материалы самостоятельно — решение остаётся за вами."], ["Контекст бренда", "Учитывайте продукты, аудиторию, стиль, конкурентов и редакционные ограничения."]], compare: "Не просто написать текст. Сначала понять, что и зачем писать.", quality: "Качество проверяется до публикации, а не после проблем", audience: "Для тех, кому нужен контент регулярно — без хаоса в темах и черновиках", pricing: "Сначала попробуйте 10 статей. Затем выберите нужный темп.", faq: "Частые вопросы", final: "Начните с 10 бесплатных статей — увидите весь процесс на своей нише" };
+  t.cta = en ? "Get it free" : "Получить бесплатно";
+  if (!en) t.quality = <><span>Качество проверяется</span><span className="quality-title-accent">до публикации</span><span>а не после проблем</span></>;
+  const scroll = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const checks = en ? ["Facts and sources", "Logic and structure", "SEO and site connections", "Clarity and brand rules"] : ["Факты и источники", "Логика и структура", "SEO и связи со страницами сайта", "Ясность и правила бренда"];
+  const faqs = en ? [["How is Askwise different from article generators?", "A generator writes from a prompt. Askwise supports the full path from your site and content plan to a checked article you approve."], ["What is included in the first free article?", "Topic preparation, structure, draft, SEO fields, and checks before your approval."], ["How long does it take to prepare an article?", "The timing depends on the topic and the context you provide. You can see each stage in the workspace instead of waiting for an unexplained final draft."], ["Can I set the tone and brand rules?", "Yes. Add your products, audience, preferred terminology, examples, restrictions, and editorial guidelines. They stay visible throughout the workflow."], ["Can Askwise publish without me?", "No. Publication is a separate decision made by you or your team."], ["Can I ask for changes before approval?", "Yes. Review the material, comments, and source notes, then return it for a focused revision before you approve it."], ["Do I need an existing content plan?", "No. Askwise can start with your website and business goal, then prepare connected topics and a content plan."], ["What happens after the free article?", "You can choose a plan for ongoing work or return later. There are no automatic charges."]] : [["Чем Askwise отличается от генераторов статей?", "Генератор создаёт текст по запросу. Askwise помогает выстроить весь путь: от сайта и контент-плана до статьи, проверок и утверждения."], ["Что входит в первую бесплатную статью?", "Подготовка темы, структура, текст, SEO-поля и проверки перед вашим утверждением."], ["Сколько времени занимает подготовка статьи?", "Срок зависит от темы и контекста, который вы добавите. В кабинете виден каждый этап, поэтому вы не ждёте необъяснимый финальный черновик."], ["Можно ли задать тон и правила бренда?", "Да. Добавьте продукты, аудиторию, предпочтительные термины, примеры, ограничения и редакционные правила. Они остаются видимыми на всём маршруте материала."], ["Может ли Askwise опубликовать статью без меня?", "Нет. Публикация — отдельное решение пользователя или его команды."], ["Можно ли попросить доработки перед утверждением?", "Да. Посмотрите материал, комментарии и основания, затем верните его на адресную доработку перед утверждением."], ["Нужен ли готовый контент-план?", "Нет. Можно начать с сайта и цели бизнеса: Askwise подготовит связанные темы и контент-план."], ["Что будет после бесплатной статьи?", "Вы сможете выбрать тариф для регулярной работы или вернуться позже. Автоматического списания нет."]];
+  useEffect(() => {
+    const updateProgress = () => {
+      const available = document.documentElement.scrollHeight - window.innerHeight;
+      setReadingProgress(available > 0 ? Math.min(100, Math.max(0, (window.scrollY / available) * 100)) : 0);
+    };
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+  return <main className="new-landing">
+    <div className="landing-progress" aria-hidden="true"><i style={{ width: `${readingProgress}%` }}/></div>
+    <section className="landing-hero landing-hero-centered"><div className="hero-glow hero-glow-one"/><div className="hero-glow hero-glow-two"/><div className="landing-copy reveal"><small>{t.label}</small><h1 className={en ? "" : "landing-title-ru"}>{en ? t.hero : <><span>SEO-заголовок для вашего сайта</span><span>от анализа спроса до готовых статей</span></>}</h1><p>{t.lead}</p><ul className="hero-trust">{t.benefits.map(x => <li key={x}><Check size={16}/>{x}</li>)}</ul><div className="hero-actions-area"><div className="hero-primary-action"><button className="cta" onClick={() => go("signup")}>{t.cta}<ArrowRight /></button><em>{t.micro}</em></div><button className="landing-link" onClick={() => scroll("example")}>{t.example}<ArrowDownIcon /></button></div></div></section>
+    <section className="landing-section landing-process reveal" id="process"><small>{t.processLabel}</small><h2 className={en ? "" : "process-title-ru"}>{en ? t.process : <><span>От адреса сайта до готовой —</span><span>статьи в понятном процессе</span></>}</h2><p className="section-lead">{t.processLead}</p><div className="step-grid">{t.steps.map(([title, text], i) => <article key={title} style={{ "--step": i }}><b>0{i + 1}</b><span>{i === 3 ? <FileCheck2/> : i === 2 ? <FileText/> : i === 1 ? <Layers3/> : <Globe2/>}</span><h3>{title}</h3><p>{text}</p></article>)}</div><SecondaryLink go={go} page="how" label={en ? "Explore the detailed process" : "Подробнее о процессе"}/></section>
+    <section className="landing-section value-section reveal" id="benefits"><small>{t.getLabel}</small><h2 className={en ? "" : "value-title-ru"}>{en ? t.get : <><span>Не набор черновиков,</span><span>а управляемая контент-система</span></>}</h2><div className="value-grid">{t.value.map(([title,text],i) => <article key={title} style={{ "--card": i }}><b>0{i+1}</b><h3>{title}</h3><p>{text}</p></article>)}</div><SecondaryLink go={go} page="product" label={en ? "Explore the product" : "Подробнее о продукте"}/></section>
+    <section className="landing-section comparison reveal"><div className="comparison-head"><small>{en ? "THE DIFFERENCE" : "В ЧЁМ РАЗНИЦА"}</small><h2 className={en ? "" : "comparison-title-ru"}>{en ? t.compare : <><span>Не просто написать текст.</span><span>Сначала понять,</span><span>что и зачем писать.</span></>}</h2></div><div className="compare-grid"><article className="generator-card"><div className="compare-card-top"><small>{en ? "AN ORDINARY GENERATOR" : "ОБЫЧНЫЙ ГЕНЕРАТОР"}</small><span>{en ? "One prompt" : "Один запрос"}</span></div><div className="draft-sheet"><small>{en ? "TOPIC" : "ТЕМА"}</small><b>{en ? "A draft appears" : "Появляется черновик"}</b><i/><i/><i/></div><p>{en ? "Takes a topic, creates a draft, but does not know your site structure or show the reasoning behind the result." : "Получает тему и создаёт черновик, но не знает структуру сайта и не показывает логику решения."}</p></article><article className="askwise-card"><div className="compare-card-top"><small>ASKWISE</small><span>{en ? "A connected system" : "Связанная система"}</span></div><div className="askwise-route" aria-label={en ? "Askwise workflow" : "Маршрут Askwise"}>{[["01", en ? "Site" : "Сайт", en ? "Context" : "Контекст"], ["02", en ? "Demand" : "Спрос", en ? "Reason" : "Основание"], ["03", en ? "Plan" : "План", en ? "Direction" : "Направление"], ["04", en ? "Review" : "Проверка", en ? "Decision" : "Решение"]].map(([number, title, detail]) => <div key={number}><b>{number}</b><strong>{title}</strong><span>{detail}</span></div>)}</div><p>{en ? "A connected route: site context, search demand, a plan, and review before the final decision." : "Связанный маршрут: контекст сайта, поисковый спрос, план и проверка перед финальным решением."}</p></article></div></section>
+    <section className="landing-section proof-section reveal"><div className="proof-intro"><small>{en ? "PRODUCT PROOF" : "КАК ВЫГЛЯДИТ РЕЗУЛЬТАТ"}</small><h2 className={en ? "" : "proof-title-ru"}>{en ? "One workspace keeps the editorial decision visible" : <><span>Один рабочий экран, где видно</span><span>почему материал готов</span></>}</h2><p>{en ? "The result is not just a draft. It keeps the topic, structure, source notes and review comments together until your final approval." : "Это не просто черновик. Тема, структура, основания и комментарии к проверке остаются рядом до вашего финального утверждения."}</p></div><div className="proof-workspace" aria-label={en ? "Article workflow example" : "Пример рабочего пространства статьи"}><header><div><span className="proof-dot"/><small>{en ? "ARTICLE IN REVIEW" : "СТАТЬЯ НА ПРОВЕРКЕ"}</small></div><b><Check size={15}/>{en ? "Ready for approval" : "Готово к утверждению"}</b></header><div className="proof-layout"><aside className="proof-sidebar"><small>{en ? "CONTENT PLAN" : "КОНТЕНТ-ПЛАН"}</small><strong>{en ? "CRM for sales teams" : "CRM для отдела продаж"}</strong><button type="button" className="proof-topic active"><span>01</span>{en ? "Choosing a CRM" : "Как выбрать CRM"}<Check size={14}/></button><button type="button" className="proof-topic"><span>02</span>{en ? "CRM implementation" : "Внедрение CRM"}</button><button type="button" className="proof-topic"><span>03</span>{en ? "Sales automation" : "Автоматизация продаж"}</button></aside><article className="proof-article"><small>{en ? "ARTICLE STRUCTURE" : "СТРУКТУРА СТАТЬИ"}</small><h3>{en ? "How to choose a CRM for a sales team" : "Как выбрать CRM для отдела продаж"}</h3><div className="proof-meta"><span>{en ? "Intent: comparison" : "Интент: сравнение"}</span><span>{en ? "Priority: high" : "Приоритет: высокий"}</span></div><ol><li>{en ? "Describe the sales process" : "Определить процесс продаж"}</li><li>{en ? "Compare the right requirements" : "Сравнить нужные требования"}</li><li>{en ? "Plan implementation" : "Спланировать внедрение"}</li></ol><div className="proof-link"><ArrowUpRight size={15}/>{en ? "Linked: CRM implementation service" : "Связано: услуга внедрения CRM"}</div></article><aside className="proof-review"><small>{en ? "AI REVIEW" : "AI-РЕВЬЮ"}</small><div><Check size={16}/><span>{en ? "Sources checked" : "Источники проверены"}</span></div><div><Check size={16}/><span>{en ? "SEO fields filled" : "SEO-поля заполнены"}</span></div><div><Check size={16}/><span>{en ? "Internal link added" : "Внутренняя ссылка добавлена"}</span></div><p>{en ? "Final publication remains your decision." : "Финальное решение о публикации остаётся за вами."}</p></aside></div></div></section>
+    <section className="landing-section quality-section" id="quality"><small className="quality-eyebrow">{en ? "CHECKS BEFORE PUBLISHING" : "ПРОВЕРКА ДО ПУБЛИКАЦИИ"}</small><div className="quality-intro"><h2>{t.quality}</h2><SecondaryLink go={go} page="quality" label={en ? "How quality control works" : "Как устроен контроль качества"}/></div><div className="quality-grid">{checks.map((x,i)=><article key={x}><ShieldCheck/><h3>{x}</h3><p>{en ? ["Important claims need clear support.", "The article answers a reader’s question.", "Search logic and internal links are reviewed.", "Voice and sensitive wording stay in check."][i] : ["Важные утверждения должны иметь понятное основание.", "Статья отвечает на вопрос читателя, а не повторяет ключевые слова.", "Проверяются поисковая логика и внутренние ссылки.", "Учитываются тональность и чувствительные формулировки."][i]}</p></article>)}</div><div className="review-note"><small>{en ? "EXAMPLE REVIEW" : "ПРИМЕР AI-РЕВЬЮ"}</small><p>“{en ? "This claim needs a source" : "Утверждение требует источника"}”</p><p>“{en ? "Add a link to the service page" : "Добавьте ссылку на страницу услуги"}”</p><b>{en ? "Publication is a separate human decision." : "Публикация — отдельное решение человека."}</b></div></section>
+    <section className="landing-section workflow-example" id="example"><small>{en ? "INSIDE THE WORKFLOW" : "ВНУТРИ РАБОЧЕГО ПРОЦЕССА"}</small><h2>{en ? "See what happens before an article reaches your website" : "Посмотрите, что происходит до появления статьи на сайте"}</h2><WorkflowExample en={en}/></section>
+    <section className="landing-section audience"><small>{en ? "WHO IT IS FOR" : "КОМУ ПОДХОДИТ"}</small><h2>{en ? t.audience : <><span>Для тех, кому нужен контент регулярно -</span><span>без хаоса в темах и черновиках</span></>}</h2><div className="audience-grid">{(en ? [["Site and business owners", "Start a structured SEO content program without building an in-house editorial team."], ["Marketing teams", "Reduce manual work across topic selection, briefs, review, and approval."], ["Agencies", "Run multiple content directions through a transparent, repeatable process."]] : [["Владельцам сайтов и бизнеса", "Чтобы начать системный SEO-контент без собственной редакции."], ["Маркетинговым командам", "Чтобы сократить ручную работу с темами, брифами, проверкой и согласованием."], ["Агентствам", "Чтобы вести несколько направлений в прозрачном и повторяемом процессе."]]).map(([h,p])=><article key={h}><Users/><h3>{h}</h3><p>{p}</p></article>)}</div></section>
+    <section className="landing-section landing-pricing" id="pricing"><small>{en ? "START WITH TEN ARTICLES" : "НАЧНИТЕ С ДЕСЯТИ СТАТЕЙ"}</small><h2 className={en ? "" : "pricing-title-ru"}>{en ? t.pricing : <><span>Сначала попробуйте 10 статей.</span><span>Затем выберите нужный темп.</span></>}</h2><p className="section-lead">{en ? "Take up to 10 articles through the full cycle in your niche. Then choose a regular volume." : "Пройдите до 10 статей на своей нише: от контекста сайта и темы до материалов с проверками. После этого выберите объём регулярной работы."}</p><article className="free-plan"><small>{en ? "EXPLORE" : "ЗНАКОМСТВО"}</small><strong>{en ? "Free" : "0 ₽"}</strong><p>{en ? "10 articles · 7 days of access · no card required" : "10 статей · 7 дней доступа · без привязки карты"}</p><button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight/></button></article><SecondaryLink go={go} page="pricing" label={en ? "Compare all plans" : "Сравнить все тарифы"}/><p className="pricing-note">{en ? "Every article includes topic preparation, structure, draft, SEO fields, quality checks, and readiness for your approval." : "В каждую статью входят подготовка темы, структура, текст, SEO-поля, проверки качества и готовность к вашему утверждению."}</p></section>
+    <section className="landing-section faq"><small>FAQ</small><h2>{t.faq}</h2>{faqs.map(([q,a])=><details key={q}><summary>{q}<ChevronRight size={18}/></summary><p>{a}</p></details>)}</section>
+    <section className="final-cta"><div className="final-cta-orbit" aria-hidden="true"><i/><i/><i/><i/><i/><i/><b>✦</b><span/><span/><span/></div><small>ASKWISE</small><h2>{en ? t.final : <><span>Начните с 10 бесплатных статей</span><span>— увидите весь процесс на своей нише</span></>}</h2><p>{en ? "Start with your site and goal, then move through topic selection, the article, and review before publication." : "Сначала сайт и задача, затем тема, статья и проверка перед публикацией."}</p><button className="cta" onClick={() => go("signup")}>{t.cta}<ArrowRight/></button><em>{t.micro}</em></section>
+  </main>;
+}
+function ArrowDownIcon() { return <ArrowRight size={16} style={{ transform: "rotate(90deg)" }} />; }
+function SecondaryLink({ go, page, label }) { return <button className="secondary-page-link" onClick={() => go(page)}><span>{label}</span><ArrowRight size={16}/></button>; }
+function ProductPreview({ en }) {
+  const [step, setStep] = useState(3);
+  const labels = en ? ["Site", "Plan", "Article", "Review"] : ["Сайт", "План", "Статья", "Проверка"];
+  const content = en ? [
+    ["Site: example.com", "A B2B site for sales teams", "Context added"],
+    ["Content plan", "CRM selection · implementation · sales process", "3 connected topics"],
+    ["How to choose a CRM for a sales team", "Structure, source notes and a service-page link", "Draft prepared"],
+    ["Review", "Facts · structure · SEO fields · internal links", "Ready for your approval"],
+  ] : [
+    ["Сайт: example.ru", "B2B-сайт для отдела продаж", "Контекст добавлен"],
+    ["Контент-план", "Выбор CRM · внедрение · процессы продаж", "3 связанные темы"],
+    ["Как выбрать CRM для отдела продаж", "Структура, основания и ссылка на услугу", "Черновик подготовлен"],
+    ["Проверка", "Факты · структура · SEO-поля · внутренние ссылки", "Готово к вашему утверждению"],
+  ];
+  const [title, text, status] = content[step];
+  return <aside className="product-preview">
+    <div className="preview-top"><span className="status-dot"/> <small>{en ? "ASKWISE WORKFLOW" : "ПРОЦЕСС ASKWISE"}</small><span className="preview-count">{step + 1}/4</span></div>
+    <div className="preview-tabs" role="tablist" aria-label={en ? "Workflow steps" : "Этапы процесса"}>{labels.map((label, index) => <button key={label} role="tab" aria-selected={step === index} className={step === index ? "active" : ""} onClick={() => setStep(index)}>{label}</button>)}</div>
+    <div className="preview-content" key={step}><small>{labels[step].toUpperCase()}</small><h3>{title}</h3><p>{text}</p><div className="preview-status">{step === 3 ? <Check/> : step === 2 ? <FileText/> : step === 1 ? <Layers3/> : <Globe2/>}<span>{status}</span></div>{step === 1 && <ul><li><Check size={14}/>{en ? "Search intent" : "Поисковый спрос"}</li><li><Check size={14}/>{en ? "Product connection" : "Связь с продуктом"}</li></ul>}{step === 2 && <ul><li><Check size={14}/>{en ? "Reader question" : "Вопрос читателя"}</li><li><Check size={14}/>{en ? "Internal link" : "Внутренняя ссылка"}</li></ul>}{step === 3 && <ul>{(en ? ["Facts", "Structure", "SEO fields", "Internal links"] : ["Факты", "Структура", "SEO-поля", "Внутренние ссылки"]).map(x=><li key={x}><Check size={14}/>{x}</li>)}</ul>}</div><div className="preview-progress"><i style={{ width: ((step + 1) * 25) + "%" }} /></div>
+  </aside>;
+}
+function WorkflowExample({ en }) {
+  const [tab,setTab]=useState(0);
+  const labels=en?["Content plan","Article","Review"]:["Контент-план","Статья","Проверка"];
+  const data = en ? [
+    ["THEMATIC CLUSTER","CRM for sales teams","Compare options","High priority",["Demand mapped","Product linked","3 related topics"],"Linked to CRM implementation"],
+    ["ARTICLE STRUCTURE","How to choose a CRM for a sales team","Comparison guide","Ready to draft",["Sales process","Requirements","Implementation plan"],"Sources and internal link added"],
+    ["REVIEW CHECKLIST","Ready for approval","4 checks complete","Decision needed",["Sources checked","SEO fields filled","Internal link added"],"Publication remains your decision"]
+  ] : [
+      ["ТЕМАТИЧЕСКИЙ КЛАСТЕР","CRM для отдела продаж","Интент: сравнение","Приоритет: высокий",["Спрос подтверждён","Связь с продуктом","3 связанные темы"],"Связано с услугой внедрения CRM"],
+      ["СТРУКТУРА СТАТЬИ","Как выбрать CRM для отдела продаж","Формат: сравнение","Готово к тексту",["Процесс продаж","Критерии выбора","План внедрения"],"Основания и внутренняя ссылка добавлены"],
+      ["ЧЕК-ЛИСТ ПРОВЕРКИ","Готово к утверждению","4 проверки завершены","Нужно решение",["Источники проверены","SEO-поля заполнены","Внутренняя ссылка добавлена"],"Публикация остаётся вашим решением"]
+  ];
+  const [eyebrow,title,meta,status,items,footer]=data[tab];
+  return <div className="workflow-demo"><div role="tablist">{labels.map((x,i)=><button role="tab" aria-selected={tab===i} className={tab===i?"active":""} onClick={()=>setTab(i)} key={x}>{x}</button>)}</div><div className="demo-panel"><div className="demo-main"><small>{eyebrow}</small><h3>{title}</h3><div className="demo-meta"><span>{meta}</span><span>{status}</span></div><div className="demo-checks">{items.map((item,index)=><p key={item}><b>0{index+1}</b>{item}</p>)}</div><em>{footer}</em></div><aside><small>{en?"MATERIAL STATUS":"СТАТУС МАТЕРИАЛА"}</small><b>{tab===2?(en?"Review complete":"Проверка пройдена"):(en?"In progress":"В работе")}</b><i/><p>{en?"All context stays visible in one workspace.":"Весь контекст остаётся рядом в рабочем пространстве."}</p></aside></div></div>;
+}
+/* legacy landing retained below temporarily during the redesign */
+// oxlint-disable-next-line no-unused-vars
+function LegacyLandingArchive({ go: _go }) {
+  const { lang } = useLanguage();
+  const en = lang === "en";
+  return <>
       <section className="hero">
         <div className="herocopy reveal">
           <div className="eyebrow">
@@ -413,7 +502,7 @@ function Landing({ go }) {
           <p>{en ? "Askwise helps you publish articles in series. A team of AI agents researches topics, works with evidence, builds structure, writes the draft, and checks it before publication. You see the whole process in one workspace." : "Askwise помогает выпускать статьи сериями: команда ИИ-агентов исследует темы, работает с фактами, строит структуру, пишет материал и проверяет его перед публикацией. Вы видите весь процесс в одном кабинете."}</p>
           <div className="actions">
             <button className="cta" onClick={() => go("signup")}>
-              {en ? "Launch your first article workflow" : "Запустить первый поток статей"} <ArrowRight />
+              {en ? "Start 10 free articles" : "Начать 10 бесплатных статей"} <ArrowRight />
             </button>
             <button
               className="watch"
@@ -447,7 +536,7 @@ function Landing({ go }) {
               <i />
               <b>03</b>
             </div>
-            <div>
+            <div key={activeFeature} className="feature-detail-content">
               Search demand.
               <br />
               <em>Useful articles.</em>
@@ -599,8 +688,7 @@ function Landing({ go }) {
           </article>
         </div>
       </section>
-    </>
-  );
+    </>;
 }
 function RequestPreview({ go }) {
   const { lang } = useLanguage();
@@ -635,105 +723,9 @@ function RequestPreview({ go }) {
 function PageArt({ kind }) {
   const { lang } = useLanguage();
   const en = lang === "en";
-  if (kind === "product")
-    return (
-      <section className="page-art product-art reveal">
-        <div className="art-kicker">{en ? "HOW THE AI EDITORIAL TEAM WORKS / 04 ROLES" : "КАК РАБОТАЕТ ИИ-РЕДАКЦИЯ / 04 РОЛИ"}</div>
-        <div className="product-map">
-          {(en ? ["Research the topic", "Build the structure", "Prepare the draft", "Check quality"] : [
-            "Исследуем тему",
-            "Строим структуру",
-            "Готовим текст",
-            "Проверяем качество",
-          ]).map((x, i) => (
-            <div key={x}>
-              <span>0{i + 1}</span>
-              <b>{x}</b>
-              <i />
-            </div>
-          ))}
-        </div>
-        <p>{en ? "Every agent owns a stage and hands its result to the next one — turning a content plan into a series of manageable materials." : "Каждый агент отвечает за свой этап и передаёт результат следующему — так контент-план превращается в серию управляемых материалов."}</p>
-      </section>
-    );
-  if (kind === "how")
-    return (
-      <section className="page-art how-art reveal">
-        <div className="art-kicker">{en ? "MATERIAL ROUTE / STEP BY STEP" : "МАРШРУТ МАТЕРИАЛА / ПОШАГОВО"}</div>
-        <div className="route-line">
-          {(en ? ["Demand", "Topics", "Plan", "Article", "Review"] : ["Спрос", "Темы", "План", "Статья", "Проверка"]).map((x, i) => (
-            <div key={x}>
-              <span>{String(i + 1).padStart(2, "0")}</span>
-              <b>{x}</b>
-            </div>
-          ))}
-        </div>
-        <p>{en ? "Every stage has a clear outcome, so an article moves forward after review, not by guesswork." : "На каждом этапе есть понятный результат — поэтому статья движется дальше не «на глаз», а после проверки."}</p>
-      </section>
-    );
-  if (kind === "quality")
-    return (
-      <section className="page-art quality-art reveal">
-        <div className="art-kicker">{en ? "PRE-PUBLICATION CONTROL" : "КОНТРОЛЬ ПЕРЕД ПУБЛИКАЦИЕЙ"}</div>
-        <div className="quality-radar">
-          <i />
-          <i />
-          <i />
-          <b>
-            <strong>4</strong>
-            <small>{en ? "checks before release" : "проверки перед выпуском"}</small>
-          </b>
-        </div>
-        <div>
-          <span>{en ? "Facts" : "Факты"}</span>
-          <span>{en ? "Structure" : "Структура"}</span>
-          <span>SEO</span>
-          <span>{en ? "Usefulness" : "Польза"}</span>
-        </div>
-      </section>
-    );
-  if (kind === "pricing")
-    return (
-      <section className="page-art pricing-art reveal">
-        <div>
-          <small>{en ? "TRIAL PERIOD" : "ТЕСТОВЫЙ ПЕРИОД"}</small>
-          <b>07</b>
-          <span>
-            {en ? "days to complete" : "дней, чтобы пройти"}
-            <br />
-            {en ? "your first workflow cycle." : "первый цикл работы."}
-          </span>
-        </div>
-        <aside>
-          <div className="pricing-signal">
-            <i />
-            <i />
-            <i />
-          </div>
-          <p>
-            {en ? "Volume is based on" : "Объём — по числу"}
-            <br />
-            <em>{en ? "articles per month." : "статей в месяц."}</em>
-          </p>
-        </aside>
-      </section>
-    );
-  return (
-    <section className="page-art journal-art reveal">
-      <div className="art-kicker">ИЗ РЕДАКЦИИ ASKWISE</div>
-      <div className="journal-line">
-        <span>Спрос</span>
-        <i />
-        <span>Польза</span>
-        <i />
-        <span>Результат</span>
-      </div>
-      <p>
-        Короткие заметки о том, как планировать контент и делать материалы
-        полезными для людей и поиска.
-      </p>
-    </section>
-  );
+  const data = kind === "product" ? (en ? ["WORKSPACE PREVIEW", "A visible editorial system — not another black box.", ["Content plan", "Article queue", "Review history"]] : ["ПРЕВЬЮ РАБОЧЕГО ПРОСТРАНСТВА", "Понятная редакционная система, а не ещё один чёрный ящик.", ["Контент-план", "Очередь статей", "История проверок"]]) : kind === "how" ? (en ? ["HOW THE MATERIAL MOVES", "Every stage leaves a visible result.", ["Your context", "Askwise prepares", "You approve"]] : ["КАК ДВИГАЕТСЯ МАТЕРИАЛ", "Каждый этап оставляет понятный результат.", ["Ваш контекст", "Askwise готовит", "Вы утверждаете"]]) : kind === "quality" ? (en ? ["CHECKS BEFORE RELEASE", "Clear signals for the next editorial decision.", ["Needs attention", "Checked", "Ready to approve"]] : ["ПРОВЕРКА ПЕРЕД ВЫПУСКОМ", "Понятные сигналы для следующего редакционного решения.", ["Нужно внимание", "Проверено", "Готово к утверждению"]]) : kind === "pricing" ? (en ? ["START SAFELY", "Try up to 10 articles before choosing a pace.", ["10 articles", "7 days", "No card"]] : ["БЕЗОПАСНЫЙ СТАРТ", "Сначала попробуйте до 10 статей, затем выберите темп.", ["10 статей", "7 дней", "Без карты"]]) : (en ? ["ASKWISE JOURNAL", "Editorial practice for useful, reviewable content.", ["Facts", "Content plan", "AI review"]] : ["ЖУРНАЛ ASKWISE", "Редакционная практика о полезном и проверяемом контенте.", ["Факты", "Контент-план", "AI-ревью"]]);
+  const pricingTitle = en ? <>Try up to<br/><span>10 articles</span> before choosing a pace.</> : <>Сначала попробуйте до<br/><span>10 статей</span>, затем выберите темп.</>;
+  return <section className={"public-art public-art-" + kind + " reveal"}><div><small>{data[0]}</small><h2>{kind === "pricing" ? pricingTitle : data[1]}</h2></div><div className="public-art-pills">{data[2].map((item, index) => <span key={item}><b>{String(index + 1).padStart(2, "0")}</b>{item}</span>)}</div></section>;
 }
 const journalArticles = [
   {
@@ -936,11 +928,13 @@ function PublicPage({ kind, go }) {
   const en = lang === "en";
   let p = (en ? pagesEn : pages)[kind];
   const [activeFeature, setActiveFeature] = useState(0);
+  const featureDetailRef = useRef(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [pricingAudience, setPricingAudience] = useState("site");
   const featureDetails = [
     {
       label: "SEO-АНАЛИЗ НИШИ",
-      title: "Статьи начинаются не с нейросети, а с понимания ниши.",
+      title: "Статьи начинаются не с нейросети,\nа с понимания ниши.",
       text: "Перед запуском потока Askwise помогает определить, что ищет аудитория, какие проблемы она пытается решить и какие темы уже раскрывают конкуренты. Так ИИ-команда получает не случайные идеи, а осмысленный план работы.",
       steps: [
         "Что ищет аудитория",
@@ -960,7 +954,7 @@ function PublicPage({ kind, go }) {
     },
     {
       label: "КОНТРОЛЬ КАЧЕСТВА",
-      title: "Объём растёт, а качество остаётся под контролем.",
+      title: "Объём растёт, а качество остаётся\nпод контролем.",
       text: "Агенты качества проверяют факты, ясность, структуру, обязательные элементы и внутренние ссылки. Если что-то не готово, замечание возвращается на нужный этап — проблема не теряется в готовом тексте.",
       steps: [
         "Факты и источники",
@@ -974,6 +968,17 @@ function PublicPage({ kind, go }) {
     { label: "CONTENT PLAN", title: "Every topic gets its place in the system.", text: "Before drafting begins, you can see which reader question the material answers, which search intent it serves, and where it takes the reader next. The content plan becomes a clear queue for the AI team.", steps: ["Reader question", "Answer plan and SEO fields", "Links to related pages"] },
     { label: "QUALITY CONTROL", title: "Volume grows while quality stays under control.", text: "Quality agents check facts, clarity, structure, required elements, and internal links. If something is not ready, feedback returns to the right stage instead of getting lost in a finished draft.", steps: ["Facts and sources", "Clarity and format", "Pre-publication check"] },
   ];
+  const featureOutcomes = en
+    ? [
+        "Your site answers questions people actually ask",
+        "Every article has a role in the larger series",
+        "Quality is reviewed before anything goes live",
+      ]
+    : [
+        "Сайт отвечает на вопросы, которые действительно задают",
+        "У каждой статьи есть роль в общей серии",
+        "Качество проверяется до выхода материала",
+      ];
   const details = {
     product: {
       label: "ЕДИНАЯ СИСТЕМА ПРОИЗВОДСТВА",
@@ -1055,7 +1060,19 @@ function PublicPage({ kind, go }) {
   }[kind];
   const detail = (en ? featureDetailsEn : featureDetails)[activeFeature];
   const pageDetails = en ? detailsEn : details;
-  const selectFeature = (i) => setActiveFeature(i);
+  const selectFeature = (i) => {
+    setActiveFeature(i);
+    // The selected card changes the panel below it. Bring that result into view
+    // so the interaction does not depend on the user noticing content below a tall grid.
+    window.requestAnimationFrame(() => {
+      featureDetailRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "auto"
+          : "smooth",
+        block: "center",
+      });
+    });
+  };
   const onFeatureKey = (event, i) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -1065,29 +1082,63 @@ function PublicPage({ kind, go }) {
   return (
     <main className={"public-page public-" + kind}>
       <section className="page-hero reveal">
-        <small>{p.eyebrow}</small>
-        <h1>{split(p.title)}</h1>
+        {kind === "product" ? (
+          <div className="product-hero-eyebrow"><small>{p.eyebrow}</small></div>
+        ) : <small>{p.eyebrow}</small>}
+        <h1>{kind === "product" ? (en ? <><span>AI workflow for SEO content</span><span>that grows your site.</span></> : <><span>ИИ-конвейер статей</span><span>для роста сайта.</span></>) : kind === "journal" && !en ? <><span>Как создавать контент,</span><span>который находят.</span></> : split(p.title)}</h1>
         <p>{p.lead}</p>
-        {kind === "how" ? (
-          <StatusFlow />
-        ) : (
-          <button className="cta" onClick={() => go("app")}>
-            {en ? "Explore Askwise" : "Посмотреть Askwise"} <ArrowRight />
-          </button>
-        )}
-        {kind === "product" && (
-          <div className="agent-pulse" aria-hidden="true">
-            <div className="agent-pulse-grid" />
-            <div className="agent-pulse-route">
-              <span>01</span><i /><span>02</span><i /><span>03</span><i /><span>04</span>
-            </div>
-            <div className="agent-pulse-copy">
-              <small>AI EDITORIAL FLOW</small>
-              <b>{en ? "Research → draft → review" : "Исследование → текст → проверка"}</b>
-            </div>
+        <button className="cta" onClick={() => go("signup")}>
+          {en ? "Get 10 articles free" : "Получить 10 статей бесплатно"} <ArrowRight />
+        </button>
+        {kind === "product" && <aside className="product-hero-flow" aria-label={en ? "Askwise editorial workflow" : "Редакционный поток Askwise"}>
+          <div className="product-hero-flow-top"><span className="product-hero-flow-dot"/><small>{en ? "ASKWISE FLOW" : "ПОТОК ASKWISE"}</small><b>{en ? "LIVE" : "В РАБОТЕ"}</b></div>
+          <div className="product-hero-flow-route">
+            {(en ? [["01", "Demand"], ["02", "Structure"], ["03", "Article"]] : [["01", "Спрос"], ["02", "Структура"], ["03", "Статья"]]).map(([number, label], index) => <div key={label} className={index === 2 ? "active" : ""}><i>{number}</i><span>{label}</span>{index < 2 && <em/>}</div>)}
           </div>
-        )}
+          <div className="product-hero-flow-card"><span>{en ? "NEXT MATERIAL" : "СЛЕДУЮЩИЙ МАТЕРИАЛ"}</span><b>{en ? "How to choose CRM for a sales team" : "Как выбрать CRM для отдела продаж"}</b><small><i/> {en ? "Research and structure are ready" : "Исследование и структура готовы"}</small></div>
+        </aside>}
+        {kind === "quality" && <aside className="quality-hero-scan" aria-label={en ? "Quality review preview" : "Превью контроля качества"}>
+          <div className="quality-hero-scan-top"><span/><small>{en ? "QUALITY REVIEW" : "КОНТРОЛЬ КАЧЕСТВА"}</small><b>{en ? "LIVE" : "В РАБОТЕ"}</b></div>
+          <div className="quality-scan-orbit"><i/><i/><i/><em/></div>
+          <div className="quality-scan-center"><ShieldCheck size={25}/><b>{en ? "Review" : "Проверка"}</b><small>{en ? "in progress" : "в процессе"}</small></div>
+          <div className="quality-scan-signals">
+            {(en ? [["Facts", "Checked"], ["Structure", "Checked"], ["Reader", "Needs review"]] : [["Факты", "Проверено"], ["Структура", "Проверено"], ["Читатель", "Нужно внимание"]]).map(([label,status], index) => <span key={label} className={index === 2 ? "attention" : ""}><i>{index === 2 ? "!" : "✓"}</i><b>{label}</b><small>{status}</small></span>)}
+          </div>
+        </aside>}
+        {kind === "journal" && <aside className="journal-hero-cover" aria-label={en ? "Decorative Askwise journal illustration" : "Декоративная иллюстрация журнала Askwise"}>
+          <div className="journal-object journal-object-back"/>
+          <div className="journal-object journal-object-middle"/>
+          <div className="journal-object journal-object-front">
+            <em/><em/><em/><em/><em/><em/>
+            <div className="journal-note-row done"><i/><span/></div>
+            <div className="journal-note-row"><i/><span/></div>
+            <div className="journal-note-row done"><i/><span/></div>
+            <div className="journal-note-row"><i/><span/></div>
+            <div className="journal-note-row done"><i/><span/></div>
+          </div>
+          <div className="journal-cover-pages"><span/><span/><span/></div>
+        </aside>}
+        {kind === "pricing" && <aside className="pricing-hero-meter" aria-label={en ? "Monthly volume preview" : "Превью объёма материалов"}>
+          <div className="pricing-hero-meter-top"><small>{en ? "MONTHLY VOLUME" : "ОБЪЁМ В МЕСЯЦ"}</small><span>{en ? "Flexible" : "Гибко"}</span></div>
+          <div className="pricing-hero-meter-value"><b>10</b><em>{en ? "articles to start" : "статей для старта"}</em></div>
+          <div className="pricing-hero-meter-bars"><i/><i/><i/><i/></div>
+          <p>{en ? "Start safely, then choose the pace that works for your team." : "Начните безопасно, затем выберите темп для вашей команды."}</p>
+          <footer><span className="pricing-hero-safe-icon">✓</span><span className="pricing-hero-safe-copy">{en ? "No card required" : "Без привязки карты"}</span><ArrowRight size={16}/></footer>
+        </aside>}
+        {kind === "how" && <>
+          <div className="hero-route" aria-label={en ? "Simple workflow" : "Короткий маршрут"}>{(en ? ["Context", "Plan", "Article", "Approval"] : ["Контекст", "План", "Статья", "Утверждение"]).map((label, index) => <span key={label}><b>0{index + 1}</b>{label}</span>)}</div>
+          <aside className="how-hero-board" aria-label={en ? "Article workflow preview" : "Превью процесса подготовки статьи"}>
+            <div className="how-hero-board-top"><span/><small>{en ? "ARTICLE WORKFLOW" : "МАРШРУТ МАТЕРИАЛА"}</small><b>{en ? "IN PROGRESS" : "В РАБОТЕ"}</b></div>
+            <h2>{en ? "How to choose a CRM" : "Как выбрать CRM для отдела продаж"}</h2>
+            <p>{en ? "A visible route from demand research to your decision." : "Понятный путь от анализа спроса до вашего решения."}</p>
+            <div className="how-hero-board-steps">{(en ? ["Demand", "Structure", "Review"] : ["Спрос", "Структура", "Проверка"]).map((label, index) => <span key={label} className={index === 2 ? "current" : ""}><i>{index < 2 ? "✓" : "03"}</i>{label}</span>)}</div>
+            <footer><span>{en ? "Next: your approval" : "Далее: ваше утверждение"}</span><ArrowRight size={16}/></footer>
+          </aside>
+        </>}
       </section>
+      {kind === "product" && <ProductDetailModules en={en} go={go} />}
+      {kind === "how" && <HowDetailModules en={en} go={go} />}
+      {kind === "quality" && <QualityDetailModules en={en} go={go} />}
       <PageArt kind={kind} />
       {kind === "product" && (
         <>
@@ -1109,6 +1160,10 @@ function PublicPage({ kind, go }) {
                 <span>0{i + 1}</span>
                 <h3>{h}</h3>
                 <p>{d}</p>
+                <div className="feature-card-outcome">
+                  <small>{en ? "Result" : "Результат"}</small>
+                  <strong>{featureOutcomes[i]}</strong>
+                </div>
                 <ArrowUpRight aria-hidden="true" />
               </article>
             ))}
@@ -1116,6 +1171,7 @@ function PublicPage({ kind, go }) {
           <section
             className="feature-detail reveal shown"
             id="feature-detail"
+            ref={featureDetailRef}
             aria-live="polite"
           >
             <div>
@@ -1136,6 +1192,14 @@ function PublicPage({ kind, go }) {
       )}
       {kind === "quality" && (
         <section className="checks reveal">
+          <header className="checks-header">
+            <div>
+              <small>{en ? "READY FOR RELEASE" : "ГОТОВНОСТЬ К ВЫПУСКУ"}</small>
+              <h3>{en ? "Five checks before publication" : "Пять проверок перед публикацией"}</h3>
+            </div>
+            <span>{en ? "5 of 5" : "5 из 5"}</span>
+          </header>
+          <div className="checks-list">
           {(en ? [
             "Topic is supported by demand research",
             "Facts and sources are checked",
@@ -1153,6 +1217,7 @@ function PublicPage({ kind, go }) {
               <Check /> {x}
             </div>
           ))}
+          </div>
         </section>
       )}
       {kind === "pricing" && (
@@ -1161,32 +1226,36 @@ function PublicPage({ kind, go }) {
             <span>{en ? "EVERY PLAN INCLUDES NICHE SEO RESEARCH" : "ВСЕ ТАРИФЫ ВКЛЮЧАЮТ SEO-АНАЛИЗ НИШИ"}</span>
             <p>{en ? "Topics, a content plan, AI-team work, quality control, and a workspace. The limit renews monthly after access is renewed." : "Темы, контент-план, работа команды ИИ-агентов, контроль качества и личный кабинет. Лимит обновляется каждый месяц после продления."}</p>
           </section>
+          <div className="pricing-audience" role="group" aria-label={en ? "Choose a scenario" : "Выберите сценарий"}>
+            {(en ? [["site", "One site"], ["team", "Team"], ["agency", "Agency"]] : [["site", "Один сайт"], ["team", "Команда"], ["agency", "Агентство"]]).map(([id, label]) => <button key={id} className={pricingAudience === id ? "active" : ""} onClick={() => setPricingAudience(id)}>{label}</button>)}
+          </div>
           <section className="pricing-cards reveal" aria-label={en ? "Askwise plans" : "Тарифы Askwise"}>
             {(en ? [
-              { id: "explore", name: "Explore", price: "Free", volume: "1 free article", text: "Create a first material, experience the full route, and see whether Askwise works for you.", points: ["One article from brief to result", "Workspace access", "No card required"] },
+              { id: "explore", name: "Explore", price: "Free", volume: "10 articles free", text: "Create up to 10 materials, experience the full route, and see whether Askwise works for you.", points: ["Up to 10 articles from brief to result", "Workspace access", "No card required"] },
               { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content for one website.", points: ["Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
               { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Queue priority", "Article statuses and history"], featured: true },
               { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Multiple content directions", "Extended team roles"] },
               { id: "custom", name: "Custom", price: "On request", volume: "from 300 articles per month", text: "For enterprise teams, agencies, and non-standard processes.", points: ["Multiple websites and projects", "Custom rules", "Integrations and support"], custom: true },
             ] : [
-              { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "1 статья без оплаты", text: "Чтобы создать первый материал, пройти весь путь и понять, подходит ли вам Askwise.", points: ["Одна статья от брифа до результата", "Доступ к личному кабинету", "Без привязки карты"] },
+              { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "Доступ к личному кабинету", "Без привязки карты"] },
               { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент для одного сайта.", points: ["SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
               { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "Приоритет в очереди", "Статусы и история статей"], featured: true },
               { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "Несколько контент-направлений", "Расширенные роли команды"] },
               { id: "custom", name: "Индивидуальный", price: "По запросу", volume: "от 300 статей в месяц", text: "Для корпоративных команд, агентств и нестандартных процессов.", points: ["Несколько сайтов и проектов", "Индивидуальные правила", "Интеграции и сопровождение"], custom: true },
-            ]).map((plan) => (
-              <article className={(plan.featured ? "featured " : "") + (plan.custom ? "custom-plan" : "")} key={plan.id}>
+            ]).map((plan) => {
+              const recommended = (pricingAudience === "site" && plan.id === "start") || (pricingAudience === "team" && plan.id === "growth") || (pricingAudience === "agency" && plan.id === "scale");
+              return <article className={`plan-${plan.id} ${plan.featured ? "featured " : ""}${plan.custom ? "custom-plan " : ""}${recommended ? "recommended" : ""}`} key={plan.id}>
                 {plan.featured && <b className="pricing-badge">{en ? "MOST POPULAR" : "ОСНОВНОЙ ВЫБОР"}</b>}
                 <small>{plan.name.toUpperCase()}</small>
-                <h2>{plan.price}<em>{plan.custom ? "" : (en ? " / month" : " / месяц")}</em></h2>
+                <h2>{plan.price}<em>{plan.custom ? "" : (en ? <>/<br />month</> : <><br />в месяц</>)}</em></h2>
                 <strong>{plan.volume}</strong>
                 <p>{plan.text}</p>
                 <ul>{plan.points.map((point) => <li key={point}><Check size={15} />{point}</li>)}</ul>
                 <button className={plan.featured ? "cta" : "ghost"} onClick={() => setSelectedPlan(plan)}>
                   {plan.custom ? (en ? "Discuss a plan" : "Обсудить тариф") : plan.id === "explore" ? (en ? "Start for free" : "Начать бесплатно") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={16} />
                 </button>
-              </article>
-            ))}
+              </article>;
+            })}
           </section>
           <p className="pricing-note reveal">{en ? "No recurring charges: you renew access yourself each month. Card and Faster Payments System payments through YooKassa will be available after the payment flow is launched." : "Без автосписаний: вы самостоятельно продлеваете доступ каждый месяц. Оплата картой и СБП через ЮKassa будет доступна после запуска платёжного контура."}</p>
           {selectedPlan && (
@@ -1195,10 +1264,10 @@ function PublicPage({ kind, go }) {
                 <button className="pricing-dialog-close" onClick={() => setSelectedPlan(null)} aria-label="Закрыть"><X size={18} /></button>
                 <small>ВЫБРАН ТАРИФ</small>
                 <h2 id="plan-dialog-title">{selectedPlan.name}</h2>
-                <p>{selectedPlan.custom ? "Оставьте заявку — подготовим тариф под ваш объём и процессы." : selectedPlan.id === "explore" ? "Создайте аккаунт и выпустите одну статью без оплаты и без привязки карты." : `${selectedPlan.price} в месяц · ${selectedPlan.volume}.`}</p>
+                <p>{selectedPlan.custom ? "Оставьте заявку — подготовим тариф под ваш объём и процессы." : selectedPlan.id === "explore" ? "Создайте аккаунт и выпустите до 10 статей без оплаты и без привязки карты." : `${selectedPlan.price} в месяц · ${selectedPlan.volume}.`}</p>
                 {selectedPlan.id !== "explore" && <div className="payment-preview"><span>ЮKassa</span><b>Карты · СБП</b><em>Подключаем оплату</em></div>}
                 <button className="cta" onClick={() => go("signup")}>Продолжить к заявке <ArrowRight /></button>
-                <p className="dialog-note">{selectedPlan.id === "explore" ? "После первой статьи вы сможете выбрать платный тариф." : "Сейчас это предварительное оформление: доступ не будет списан автоматически."}</p>
+                <p className="dialog-note">{selectedPlan.id === "explore" ? "После бесплатных 10 статей вы сможете выбрать платный тариф." : "Сейчас это предварительное оформление: доступ не будет списан автоматически."}</p>
               </section>
             </div>
           )}
@@ -1235,7 +1304,7 @@ function PublicPage({ kind, go }) {
           <div>
             <small>ASKWISE WORKSPACE</small>
             <b>
-              {en ? "Launch your first series of materials and see how the system works with topics from your niche." : "Запустите первую серию материалов и посмотрите, как система работает на темах вашей ниши."}
+              {en ? "Launch your first series of materials and see how the system works with topics from your niche." : <>Запустите первую серию материалов и посмотрите, как система работает на темах<br/>вашей ниши.</>}
             </b>
           </div>
           <button className="cta" onClick={() => go("signup")}>
@@ -1256,6 +1325,24 @@ function PublicPage({ kind, go }) {
       )}
     </main>
   );
+}
+function ProductDetailModules({ en, go }) {
+  const [tab, setTab] = useState(0);
+  const labels = en ? ["Plan", "Queue", "Article", "Review"] : ["План", "Очередь", "Материал", "Проверка"];
+  const copy = en ? ["Topics connected to product pages and reader intent.", "Every article has a visible status and next step.", "Structure, source notes, and a place for internal links.", "Comments stay with the material until it is ready for approval."] : ["Темы связаны со страницами продукта и намерением читателя.", "У каждой статьи виден статус и следующий шаг.", "Структура, основания и место для внутренней ссылки.", "Замечания остаются с материалом до готовности к утверждению."];
+  useEffect(() => {
+    const interval = window.setInterval(() => setTab((current) => (current + 1) % labels.length), 4200);
+    return () => window.clearInterval(interval);
+  }, [labels.length]);
+  return <section className="detail-module product-detail-module"><div><small>{en ? "PRODUCT WORKSPACE" : "РАБОЧЕЕ ПРОСТРАНСТВО"}</small><h2>{en ? "A workspace that keeps the editorial context visible." : "Рабочее пространство, где редакционный контекст всегда виден."}</h2><p>{en ? "Askwise brings the plan, queue, material and review together so a team can see what is happening without reconstructing the story from messages." : "Askwise собирает план, очередь, материал и проверку в одном месте — команде не нужно восстанавливать историю из переписок."}</p><button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight/></button></div><div className="workspace-surface"><div role="tablist">{labels.map((label,i)=><button role="tab" aria-selected={tab===i} className={tab===i?"active":""} onClick={()=>setTab(i)} key={label}>{label}</button>)}</div><div key={tab} className="workspace-panel"><small>{en ? "PROJECT CONTEXT" : "КОНТЕКСТ ПРОЕКТА"}</small><h3>{labels[tab]}</h3><p>{copy[tab]}</p><span className="workspace-status">✓ {en ? "Ready for your approval" : "Готово к вашему утверждению"}</span><span className="workspace-sticker"><i>✓</i>{en ? "Checked" : "Проверено"}</span><span className="workspace-next">{en ? "Next step" : "Следующий шаг"}<ArrowRight size={13}/></span></div></div></section>;
+}
+function HowDetailModules({ en, go }) {
+  const stages = en ? [["Site context", "Your website, business goal, audience and constraints.", "Add context"], ["Demand and evidence", "Questions, sources and search demand are collected.", "Check direction"], ["Topics and plan", "Topics receive a role and a place in the content plan.", "Approve priorities"], ["Research and structure", "The material gets a reader path and grounded claims.", "Add comments"], ["Draft and checks", "Text, SEO fields and internal links are prepared and reviewed.", "Review feedback"], ["Approval", "You make the publishing decision when the material is ready.", "Make the final decision"]] : [["Контекст сайта", "Ваш сайт, задача бизнеса, аудитория и ограничения.", "Добавляете контекст"], ["Спрос и факты", "Собираются вопросы, источники и поисковый спрос.", "Проверяете направление"], ["Темы и план", "Темы получают роль и место в контент-плане.", "Утверждаете приоритеты"], ["Исследование и структура", "У материала появляется путь читателя и основания для утверждений.", "Добавляете комментарии"], ["Черновик и проверки", "Готовятся текст, SEO-поля и внутренние ссылки, затем проходит проверка.", "Проверяете замечания"], ["Утверждение", "Когда материал готов, решение о публикации принимаете вы.", "Принимаете финальное решение"]];
+  return <section className="timeline-module"><small>{en ? "THE DETAILED ROUTE" : "ПОДРОБНЫЙ МАРШРУТ"}</small><h2>{en ? "Each stage has a result — and a clear place for your decision." : "У каждого этапа есть результат — и понятное место для вашего решения."}</h2>{stages.map(([title,text,human],i)=><article key={title}><b>{String(i+1).padStart(2,"0")}</b><div><h3>{title}</h3><p>{text}</p></div><span>{human}</span></article>)}<aside><ShieldCheck/><div><h3>{en ? "You keep control" : "Вы сохраняете контроль"}</h3><p>{en ? "Topics, brand rules, comments and the final publishing decision remain with you or your team." : "Темы, правила бренда, комментарии и финальное решение о публикации остаются у вас или вашей команды."}</p></div><button onClick={()=>go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight size={16}/></button></aside></section>;
+}
+function QualityDetailModules({ en, go }) {
+  const notes = en ? ["This claim needs a source", "The conclusion goes beyond the evidence", "Add a link to the service page", "The reader’s question is not fully answered"] : ["Утверждение требует источника", "Вывод шире, чем позволяют данные", "Добавьте внутреннюю ссылку на страницу услуги", "Вопрос пользователя раскрыт не полностью"];
+  return <section className="quality-detail-module reveal"><div><small>{en ? "REVIEW EXAMPLES" : "ПРИМЕРЫ ЗАМЕЧАНИЙ"}</small><h2>{en ? "Specific feedback, not a vague quality score." : "Конкретные замечания, а не расплывчатая оценка качества."}</h2><p>{en ? "Checks surface a useful next action while the material is still in progress." : "Проверки показывают полезное следующее действие, пока материал ещё в работе."}</p><span className="quality-review-note">{en ? "Every note has an owner and next step" : "У каждого замечания есть владелец и следующий шаг"}</span></div><div className="review-stack"><header><span>{en ? "ARTICLE REVIEW" : "ПРОВЕРКА МАТЕРИАЛА"}</span><b>{en ? "4 useful signals" : "4 полезных сигнала"}</b></header>{notes.map((note,i)=><p key={note} className={i<2?"needs-attention":"is-checked"}><span>{i<2?"!":"✓"}</span><b>{note}</b><em>{i<2?(en?"Needs attention":"Нужно внимание"):(en?"Checked":"Проверено")}</em></p>)}</div><aside><ShieldCheck/><div><small>{en ? "FINAL DECISION" : "ФИНАЛЬНОЕ РЕШЕНИЕ"}</small><b>{en ? "AI helps review the work. A person makes legal, reputational, and publishing decisions." : "AI помогает проверять работу. Юридические, репутационные решения и публикацию утверждает человек."}</b></div><button className="cta" onClick={()=>go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight/></button></aside></section>;
 }
 const statusLabels = {
   brief_draft: "Бриф создан",
@@ -1280,6 +1367,12 @@ const ownerLabels = {
   structure: "структуру",
   writer: "текст",
   system: "администратору конвейера",
+};
+const revisionOwnerLabels = {
+  facts: "Агент проверки фактов",
+  structure: "Агент структуры",
+  writer: "Агент-автор",
+  system: "Оркестратор конвейера",
 };
 const nextStepFor = (status, revision) => {
   if (revision) {
@@ -1423,9 +1516,22 @@ const requestRow = (r) => ({
   rawStatus: r.status,
   raw: r,
 });
+const demoPlanTopics = [
+  { id: "demo-1", title: "Как выбрать CRM для отдела продаж", cluster: "CRM для B2B", intent: "Помочь руководителю сравнить варианты и перейти к внедрению CRM." },
+  { id: "demo-2", title: "Внедрение CRM: план без остановки продаж", cluster: "CRM для B2B", intent: "Снять опасения перед внедрением и показать последовательность работ." },
+  { id: "demo-3", title: "Как автоматизировать обработку лидов в B2B", cluster: "Продажи", intent: "Показать, где теряются заявки и как выстроить процесс." },
+  { id: "demo-4", title: "Какие отчёты CRM нужны руководителю продаж", cluster: "Аналитика", intent: "Ответить на вопрос о контроле воронки и команды." },
+  { id: "demo-5", title: "CRM и телефония: что даёт интеграция", cluster: "Интеграции", intent: "Связать продукт с прикладной задачей отдела продаж." },
+  { id: "demo-6", title: "Чек-лист: подготовка компании к внедрению CRM", cluster: "CRM для B2B", intent: "Дать читателю практический следующий шаг." },
+];
+const demoRequests = [
+  { id: "DEMO-02", title: "Как выбрать CRM для отдела продаж", status: "Готово к вашему утверждению", type: "Гайд", risk: "low", createdAt: "2026-12-03T10:30:00.000Z", rawStatus: "approved", raw: { status: "approved", brief: { inputType: "planned_topic", title: "Как выбрать CRM для отдела продаж" } } },
+  { id: "DEMO-01", title: "Внедрение CRM: план без остановки продаж", status: "Пишем черновик", type: "Гайд", risk: "low", createdAt: "2026-12-03T09:15:00.000Z", rawStatus: "writing", raw: { status: "writing", brief: { inputType: "planned_topic", title: "Внедрение CRM: план без остановки продаж" } } },
+];
 function AppShell({ go }) {
   const { lang } = useLanguage();
   const en = lang === "en";
+  const demoMode = isDemoWorkspace();
   const initialAppLocation = appLocation();
   const [tab, setTab] = useState(initialAppLocation.tab),
     [create, setCreate] = useState(false),
@@ -1438,17 +1544,22 @@ function AppShell({ go }) {
           ? "The secure workflow connection is not enabled yet. Data is hidden so the workspace does not show assumptions."
           : "Защищённое подключение к конвейеру ещё не включено. Данные не отображаются, чтобы кабинет не показывал предположения.",
     ),
-    [loading, setLoading] = useState(pipelineLiveEnabled),
+    [loading, setLoading] = useState(pipelineLiveEnabled && !demoMode),
     [queue, setQueue] = useState([]),
     [selected, setSelected] = useState(null),
     [liveState, setLiveState] = useState(
-      pipelineLiveEnabled ? "connecting" : "offline",
+      pipelineLiveEnabled && !demoMode ? "connecting" : "offline",
     ),
     [lastSync, setLastSync] = useState(null),
     [notification, setNotification] = useState(""),
     [user, setUser] = useState(null),
     [workspace, setWorkspace] = useState(null),
-    [profileOpen, setProfileOpen] = useState(false);
+    [profileOpen, setProfileOpen] = useState(false),
+    [tourOpen, setTourOpen] = useState(() => {
+      try { return !window.localStorage.getItem("askwise-tour-complete"); } catch { return true; }
+    }),
+    [tourStep, setTourStep] = useState(0),
+    [sectionGuideOpen, setSectionGuideOpen] = useState(false);
   const navigate = (nextTab = "overview", requestId = "", filter = "") => {
     const safeTab = appTabs.has(nextTab) ? nextTab : "overview";
     const suffix = filter ? `?filter=${encodeURIComponent(filter)}` : "";
@@ -1472,7 +1583,7 @@ function AppShell({ go }) {
     };
   }, []);
   useEffect(() => {
-    if (!pipelineLiveEnabled) return;
+    if (!pipelineLiveEnabled || demoMode) return;
     let active = true;
     let refreshing = false;
     const refresh = async () => {
@@ -1556,21 +1667,19 @@ function AppShell({ go }) {
       unsubscribe();
       clearInterval(fallback);
     };
-  }, [go, en]);
+  }, [go, en, demoMode]);
   const menu = [
-    ["overview", LayoutDashboard, en ? "Overview" : "Обзор"],
-    ["requests", FileText, en ? "Requests" : "Заявки"],
-    ["plan", Layers3, en ? "Content plan" : "Контент-план"],
+    ["overview", LayoutDashboard, en ? "Start here" : "Начать"],
+    ["plan", Layers3, en ? "Content plan" : "План контента"],
+    ["requests", FileText, en ? "Materials" : "Материалы"],
     ["queue", Clock3, en ? "Queue" : "Очередь"],
-    ["published", Globe2, en ? "Publications" : "Публикации"],
+    ["published", FileCheck2, en ? "Published" : "Публикации"],
     ["agents", Sparkles, en ? "AI agents" : "ИИ-агенты"],
-    ["reports", BarChart3, en ? "Analytics" : "Аналитика"],
-    ["subscription", ShieldCheck, en ? "Subscription" : "Подписка"],
-    ["workspace", Users, en ? "Company & team" : "Компания и команда"],
+    ["workspace", Users, en ? "Team & access" : "Команда и доступы"],
   ];
   const addRequest = async (brief, options = {}) => {
     try {
-      const result = pipelineLiveEnabled
+      const result = pipelineLiveEnabled && !demoMode
         ? await pipelineApi.createRequest(brief)
         : {
             item: {
@@ -1581,7 +1690,7 @@ function AppShell({ go }) {
             },
           };
       const row = requestRow(result.item);
-      if (pipelineLiveEnabled) setLiveRequests((x) => [row, ...x]);
+      if (pipelineLiveEnabled && !demoMode) setLiveRequests((x) => [row, ...x]);
       else setRequests((x) => [row, ...x]);
       if (options.navigate !== false) {
         setCreate(false);
@@ -1642,11 +1751,11 @@ function AppShell({ go }) {
     }
     return row;
   };
-  const allRequests = pipelineLiveEnabled ? liveRequests : requests;
+  const allRequests = pipelineLiveEnabled && !demoMode ? liveRequests : (demoMode ? [...demoRequests, ...requests] : requests);
   const initials = (user?.name || (en ? "Guest" : "Гость")).split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const workspaceName = workspace?.name || user?.company || (en ? "Workspace" : "Рабочее пространство");
   const logout = async () => {
-    if (pipelineLiveEnabled) await pipelineApi.logout();
+    if (pipelineLiveEnabled && !demoMode) await pipelineApi.logout();
     go("login");
   };
   const title = create
@@ -1654,8 +1763,22 @@ function AppShell({ go }) {
     : selected
       ? selected.title
       : tab === "overview"
-        ? (en ? "Good morning, Maria." : "Доброе утро, Мария.")
-        : menu.find((x) => x[0] === tab)?.[2];
+        ? (en ? "Workspace overview" : "Обзор рабочего пространства")
+        : menu.find((x) => x[0] === tab)?.[2] || (en ? "Materials" : "Материалы");
+  const guideBySection = {
+    overview: { title: en ? "Start in your workspace" : "Как начать работу", intro: en ? "Use this screen as your daily starting point: it shows the next useful action and where materials are moving." : "Это ваш ежедневный стартовый экран: здесь видно следующее полезное действие и движение материалов.", result: en ? "You will choose a first priority and see what Askwise does next." : "Вы выберете первый приоритет и увидите, что Askwise сделает дальше.", tip: en ? "Start with one topic — you do not need to set up the whole process at once." : "Начните с одной темы — не нужно настраивать весь процесс сразу.", action: () => navigate("plan"), actionLabel: en ? "Open content plan" : "Открыть план контента", steps: en ? ["Choose a topic in the content plan", "Follow the material route and review results", "Use the next-action card when a decision is needed"] : ["Выберите тему в контент-плане", "Следите за маршрутом материала и проверяйте результаты", "Используйте карточку следующего действия, когда требуется решение"] },
+    plan: { title: en ? "How the content plan works" : "Как работать с планом контента", intro: en ? "Plan topics before launching work so every material supports one shared direction." : "Сначала соберите темы в план: так каждый материал работает на общее направление.", result: en ? "You will have a focused queue of topics ready for production." : "У вас появится сфокусированная очередь тем, готовых к запуску.", tip: en ? "Prioritise the topics closest to the current business goal." : "Сначала ставьте в приоритет темы, ближайшие к текущей задаче бизнеса.", action: () => setCreate(true), actionLabel: en ? "Create a material" : "Создать материал", steps: en ? ["Review priority topics and their intent", "Choose a topic that is ready to launch", "Send it to the material workflow"] : ["Посмотрите приоритетные темы и их задачу", "Выберите тему, готовую к запуску", "Отправьте её в маршрут создания материала"] },
+    requests: { title: en ? "How to work with materials" : "Как работать с материалами", intro: en ? "Materials keep every stage, artifact and review in one visible place." : "В карточке материала собраны все этапы, результаты и проверки.", result: en ? "You will know what is ready and what decision is required from you." : "Вы поймёте, что уже готово и какое решение требуется от вас.", tip: en ? "Use the status first, then open the material only when you need detail." : "Сначала ориентируйтесь на статус, а карточку открывайте, когда нужны детали.", action: () => setCreate(true), actionLabel: en ? "Create a material" : "Создать материал", steps: en ? ["Open a material to see its current stage", "Use tabs to inspect the brief, facts, draft and review", "Run or approve the next available action"] : ["Откройте материал, чтобы увидеть его текущий этап", "Переходите по вкладкам: бриф, факты, черновик и проверка", "Запускайте или утверждайте доступное следующее действие"] },
+    queue: { title: en ? "How to manage the queue" : "Как работать с очередью", intro: en ? "The queue helps keep priorities visible before work starts." : "Очередь помогает держать приоритеты под контролем до запуска работы.", result: en ? "The team works on the most important materials in the right order." : "Команда работает над самыми важными материалами в нужном порядке.", tip: en ? "Change priority only when the business context has genuinely changed." : "Меняйте приоритет только когда действительно изменилась задача бизнеса.", action: () => navigate("plan"), actionLabel: en ? "Open content plan" : "Открыть план контента", steps: en ? ["Check what is waiting and what is already running", "Adjust the priority when business context changes", "Open a material when it needs review or a decision"] : ["Проверьте, что ожидает запуска и что уже в работе", "Меняйте приоритет при изменении задач бизнеса", "Открывайте материал, когда нужна проверка или решение"] },
+    published: { title: en ? "How to use publications" : "Как работать с публикациями", intro: en ? "This is a read-only record of released materials and their monitoring status." : "Это реестр выпущенных материалов и статусов их мониторинга.", result: en ? "You can quickly confirm what has been released and is being monitored." : "Вы быстро подтвердите, что уже выпущено и находится на мониторинге.", tip: en ? "Use this section to check results, not to edit the source material." : "Используйте этот раздел для контроля результата, а не для редактирования исходного материала.", action: () => navigate("requests"), actionLabel: en ? "Open materials" : "Открыть материалы", steps: en ? ["Review publication totals", "Open a published material when you need context", "Use monitoring statuses to keep track of released content"] : ["Смотрите общее число публикаций", "Открывайте опубликованный материал, когда нужен контекст", "Следите за статусами мониторинга выпущенного контента"] },
+    agents: { title: en ? "How AI agents work" : "Как работают ИИ-агенты", intro: en ? "The board shows ownership of each step, not a separate set of tools to manage." : "Доска показывает ответственность на каждом этапе, а не отдельный набор инструментов для управления.", result: en ? "You will understand which role is moving each material forward." : "Вы поймёте, какая роль сейчас двигает каждый материал вперёд.", tip: en ? "The board is for visibility; detailed work always stays in the material card." : "Доска нужна для прозрачности; детали работы всегда находятся в карточке материала.", action: () => navigate("requests"), actionLabel: en ? "Open materials" : "Открыть материалы", steps: en ? ["See which agent owns the current stage", "Open the related material for details", "Review the result before the next stage is confirmed"] : ["Смотрите, какой агент отвечает за текущий этап", "Открывайте связанный материал для деталей", "Проверяйте результат перед подтверждением следующего этапа"] },
+    workspace: { title: en ? "Team and access" : "Как управлять командой и доступами", intro: en ? "Keep company information and team permissions current here." : "Здесь поддерживаются в актуальном состоянии данные компании и доступы команды.", result: en ? "Everyone sees only the workspace and actions appropriate to their role." : "Каждый участник видит только своё рабочее пространство и доступные ему действия.", tip: en ? "Give the minimum role needed for a task; access can be expanded later." : "Назначайте минимально необходимую роль — расширить доступ можно позже.", action: () => setSectionGuideOpen(false), actionLabel: en ? "Review access" : "Проверить доступы", steps: en ? ["Update the company name when needed", "Check your current role and scope of access", "Invite teammates with the appropriate role"] : ["При необходимости обновите название компании", "Проверьте свою роль и уровень доступа", "Пригласите участников с подходящей ролью"] },
+  };
+  const activeGuide = create
+    ? { title: en ? "How to create a material" : "Как создать материал", intro: en ? "Choose the right starting point and Askwise will turn it into a structured brief." : "Выберите подходящую точку входа — Askwise соберёт из неё структурированный бриф.", result: en ? "You will create a clear brief that can move safely to the next stage." : "Вы создадите понятный бриф, который можно безопасно передать на следующий этап.", tip: en ? "Use a topic from the plan when the direction is already approved." : "Выбирайте тему из плана, если направление уже согласовано.", action: () => setSectionGuideOpen(false), actionLabel: en ? "Choose a starting point" : "Выбрать точку входа", steps: en ? ["Choose a topic from the plan, your own topic, or a news event", "Answer the short brief questions", "Review the brief before launching the next stage"] : ["Выберите тему из плана, свою тему или новостной повод", "Ответьте на короткие вопросы брифа", "Проверьте бриф перед запуском следующего этапа"] }
+    : selected
+      ? guideBySection.requests
+      : guideBySection[tab] || guideBySection.overview;
   return (
     <main className="app-shell">
       <aside className="app-nav">
@@ -1673,6 +1796,9 @@ function AppShell({ go }) {
           </button>
         ))}
         <div className="nav-bottom">
+          <button className="nav-tour" onClick={() => { navigate("overview"); setTourStep(0); setTourOpen(true); }}>
+            <Play size={15} /> <span>{en ? "Service tour" : "Экскурсия по сервису"}</span><ArrowRight size={14} />
+          </button>
           {user && <div className="profile-wrap">
             <button className="profile-trigger" onClick={() => setProfileOpen((open) => !open)} aria-expanded={profileOpen}>
               <span className="profile-avatar" aria-hidden="true">{initials}</span>
@@ -1680,23 +1806,24 @@ function AppShell({ go }) {
             </button>
             {profileOpen && <div className="profile-menu">
               <div><b>{user.name}</b><small>{user.email}</small></div>
-              <button onClick={() => { navigate("workspace"); setProfileOpen(false); }}><Users size={14} /> {en ? "Company & team" : "Компания и команда"}</button>
-              <button onClick={() => { navigate("subscription"); setProfileOpen(false); }}><ShieldCheck size={14} /> {en ? "Subscription & limits" : "Подписка и лимиты"}</button>
+              <button onClick={() => { navigate("workspace"); setProfileOpen(false); }}><Users size={14} /> {en ? "Team & access" : "Команда и доступы"}</button>
+              <button onClick={() => { navigate("subscription"); setProfileOpen(false); }}><ShieldCheck size={14} /> {en ? "Plan and limits" : "Тариф и лимиты"}</button>
               <button onClick={logout}><LogOut size={14} /> {en ? "Sign out" : "Выйти"}</button>
             </div>}
           </div>}
           <button>
             <Globe2 size={16} /> {en ? "English" : "Русский"}
           </button>
+          <a className="nav-support" href="https://t.me/romrss" target="_blank" rel="noreferrer">✦ {en ? "Need help?" : "Нужна помощь?"}</a>
           <button onClick={() => go("home")}>← {en ? "Website" : "На сайт"}</button>
         </div>
       </aside>
-      <section className="dashboard">
+      <section className={"dashboard" + (tab === "overview" && !create && !selected ? " dashboard-overview" : "")}>
         <div className="dash-head">
           <div>
             <small>ASKWISE / WORKSPACE</small>
             <h1>{title}</h1>
-            {pipelineLiveEnabled && (
+            {pipelineLiveEnabled && !demoMode && (
               <small className={"live-connection " + liveState}>
                 <i />
                 {liveState === "online"
@@ -1713,20 +1840,36 @@ function AppShell({ go }) {
               </small>
             )}
           </div>
-          {!create && !selected && (
-            <button className="cta" onClick={() => setCreate(true)}>
-              <Plus size={17} /> {en ? "Create material" : "Создать материал"}
-            </button>
-          )}
+          <div className="dash-actions">
+            <button className="section-guide-trigger" onClick={() => setSectionGuideOpen(true)}><CircleHelp size={16} /> {en ? "Section guide" : "Гайд по разделу"}</button>
+            {!create && !selected && (
+              <button className="cta" onClick={() => setCreate(true)}>
+                <Plus size={17} /> {en ? "Create material" : "Создать материал"}
+              </button>
+            )}
+          </div>
         </div>
+        {!create && !selected && (
+          <div className="workspace-context">
+            <div className="workspace-context-mark" aria-hidden="true"><LayoutDashboard size={17} /></div>
+            <div>
+              <small>{en ? "WORKING IN" : "ВЫ РАБОТАЕТЕ В"}</small>
+              <b>{workspaceName}</b>
+            </div>
+            <span className={demoMode ? "workspace-mode demo" : "workspace-mode"}>
+              <i /> {demoMode ? (en ? "DEMO MODE" : "ДЕМО-РЕЖИМ") : (en ? "LIVE WORKSPACE" : "РАБОЧЕЕ ПРОСТРАНСТВО")}
+            </span>
+            <p>{en ? "Plans, materials and approvals live here — this is your operational workspace, not a public page." : "Здесь живут планы, материалы и утверждения — это ваша рабочая среда, а не публичная страница сайта."}</p>
+          </div>
+        )}
         {create ? (
           <NewMaterial cancel={() => setCreate(false)} submit={addRequest} />
         ) : selected ? (
           <RequestDetail request={selected} back={() => setSelected(null)} />
         ) : tab === "overview" ? (
-          <Overview setTab={navigate} requests={allRequests} loading={loading} />
+          <Overview setTab={navigate} requests={allRequests} loading={loading} demoMode={demoMode} tourOpen={tourOpen} setTourOpen={setTourOpen} tourStep={tourStep} setTourStep={setTourStep} />
         ) : tab === "plan" ? (
-          <ContentPlan add={addTopic} addGenerated={addGeneratedPlanItem} queue={queue.map((item) => item.slug)} />
+          <ContentPlan add={addTopic} addGenerated={addGeneratedPlanItem} queue={queue.map((item) => item.slug)} demoMode={demoMode} />
         ) : tab === "queue" ? (
           <ProductionQueue
             queue={queue}
@@ -1747,6 +1890,7 @@ function AppShell({ go }) {
             loading={loading}
             error={loadError}
             initialFilter={appLocation().filter}
+            demoMode={demoMode}
           />
         ) : tab === "published" ? (
           <PublicationTracker
@@ -1783,8 +1927,48 @@ function AppShell({ go }) {
             </button>
           </div>
         )}
+        {sectionGuideOpen && <SectionGuide guide={activeGuide} close={() => setSectionGuideOpen(false)} en={en} />}
       </section>
     </main>
+  );
+}
+
+function SectionGuide({ guide, close, en }) {
+  return (
+    <div className="section-guide-layer" role="dialog" aria-modal="true" aria-labelledby="section-guide-title">
+      <section className="section-guide-card">
+        <button className="section-guide-close" onClick={close} aria-label={en ? "Close guide" : "Закрыть гайд"}>×</button>
+        <small>{en ? "ASKWISE GUIDE" : "ГАЙД ASKWISE"}</small>
+        <div className="section-guide-icon"><CircleHelp size={22} /></div>
+        <h2 id="section-guide-title">{guide.title}</h2>
+        <p>{guide.intro}</p>
+        <div className="section-guide-meta">
+          <span><b>{en ? "Result:" : "Результат:"}</b> {guide.result}</span>
+        </div>
+        <ol>
+          {guide.steps.map((step, index) => <li key={step}><span>{String(index + 1).padStart(2, "0")}</span><b>{step}</b></li>)}
+        </ol>
+        <aside className="section-guide-tip"><b>{en ? "What to remember" : "На что обратить внимание"}</b><span>{guide.tip}</span></aside>
+        <div className="section-guide-actions"><button className="ghost" onClick={close}>{en ? "Close" : "Закрыть"}</button><button className="cta" onClick={() => { guide.action?.(); close(); }}>{guide.actionLabel || (en ? "Got it" : "Понятно")} <ArrowRight /></button></div>
+      </section>
+    </div>
+  );
+}
+
+function RevisionOwnerSelect({ value, options, onChange }) {
+  const [open, setOpen] = useState(false);
+  const selected = revisionOwnerLabels[value] || value;
+  return (
+    <div className="revision-owner-select">
+      <button type="button" className={open ? "open" : ""} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)}>
+        <span>{selected}</span><ChevronDown size={16} />
+      </button>
+      {open && <div className="revision-owner-options" role="listbox">
+        {options.map((owner) => <button type="button" role="option" aria-selected={owner === value} className={owner === value ? "selected" : ""} key={owner} onClick={() => { onChange(owner); setOpen(false); }}>
+          <span>{revisionOwnerLabels[owner] || owner}</span>{owner === value && <Check size={14} />}
+        </button>)}
+      </div>}
+    </div>
   );
 }
 
@@ -1870,12 +2054,12 @@ function SubscriptionStatus({ go, createdCount, user }) {
   const en = lang === "en";
   const [selectedPlan, setSelectedPlan] = useState(user?.accessPlan || "explore");
   const plans = en ? {
-    explore: { name: "Explore", limit: 1, price: "Free", description: "One article to experience the workflow and evaluate Askwise." },
+    explore: { name: "Explore", limit: 10, price: "Free", description: "Up to 10 articles to experience the workflow and evaluate Askwise." },
     start: { name: "Start", limit: 30, price: "4,950 ₽", description: "For one site and your first regular workflow." },
     growth: { name: "Growth", limit: 50, price: "12,450 ₽", description: "For stable monthly content production." },
     scale: { name: "Scale", limit: 150, price: "24,950 ₽", description: "For multiple directions and a larger editorial workload." },
   } : {
-    explore: { name: "Знакомство", limit: 1, price: "Бесплатно", description: "Одна статья, чтобы пройти путь материала и оценить Askwise." },
+    explore: { name: "Знакомство", limit: 10, price: "Бесплатно", description: "До 10 статей, чтобы пройти путь материала и оценить Askwise." },
     start: { name: "Старт", limit: 30, price: "4 950 ₽", description: "Для одного сайта и первого регулярного потока." },
     growth: { name: "Рост", limit: 50, price: "12 450 ₽", description: "Для стабильного выпуска материалов каждый месяц." },
     scale: { name: "Масштаб", limit: 150, price: "24 950 ₽", description: "Для нескольких направлений и большой редакционной нагрузки." },
@@ -1898,7 +2082,7 @@ function SubscriptionStatus({ go, createdCount, user }) {
       </div>
       <section className="subscription-notice">
         <ShieldCheck size={18} />
-        <p><b>{en ? "The Explore plan includes one article." : "Тариф «Знакомство» включает одну статью."}</b> {en ? "After that, you can continue on a suitable paid plan. Payments will be connected as a separate secure stage." : "После неё вы сможете продолжить работу на подходящем платном тарифе. Оплата подключится отдельным безопасным этапом."}</p>
+        <p><b>{en ? "The Explore plan includes up to 10 articles." : "Тариф «Знакомство» включает до 10 статей."}</b> {en ? "After that, you can continue on a suitable paid plan. Payments will be connected as a separate secure stage." : "После этого вы сможете продолжить работу на подходящем платном тарифе. Оплата подключится отдельным безопасным этапом."}</p>
       </section>
       <div className="subscription-grid">
         <article className="subscription-card plan-card">
@@ -1906,7 +2090,7 @@ function SubscriptionStatus({ go, createdCount, user }) {
           <div className="plan-card-title"><b>{plan.name}</b><span>{plan.price} {en ? "/ month" : "/ месяц"}</span></div>
           <p>{plan.description}</p>
           <div className="period-line"><span><i /> {en ? "Available now" : "Доступно сейчас"}</span><b>{plan.limit} {en ? (plan.limit === 1 ? "article" : "articles") : (plan.limit === 1 ? "статья" : "статей")}</b></div>
-          <div className="period-line"><span><i /> {en ? "Next step" : "Следующий шаг"}</span><b>{selectedPlan === "explore" ? (en ? "Choose a plan after your first article" : "Выбрать тариф после первой статьи") : (en ? "Renew access" : "Продлить доступ")}</b></div>
+          <div className="period-line"><span><i /> {en ? "Next step" : "Следующий шаг"}</span><b>{selectedPlan === "explore" ? (en ? "Choose a plan after 10 articles" : "Выбрать тариф после 10 статей") : (en ? "Renew access" : "Продлить доступ")}</b></div>
           <button className="ghost" onClick={() => go("pricing")}>{en ? "View all plans" : "Посмотреть все тарифы"} <ArrowRight size={15} /></button>
         </article>
         <article className="subscription-card usage-card">
@@ -1918,7 +2102,7 @@ function SubscriptionStatus({ go, createdCount, user }) {
         </article>
       </div>
       <section className="subscription-plans" aria-label={en ? "Plan selection preview" : "Демонстрация выбора тарифа"}>
-        <div><small>{en ? "PLANS" : "ТАРИФЫ"}</small><h3>{en ? "Start with one article or choose your volume." : "Начните с одной статьи или выберите объём."}</h3></div>
+        <div><small>{en ? "PLANS" : "ТАРИФЫ"}</small><h3>{en ? "Start with up to 10 articles or choose your volume." : "Начните с 10 статей или выберите объём."}</h3></div>
         <div className="subscription-plan-options">
           {Object.entries(plans).map(([id, item]) => <button key={id} className={selectedPlan === id ? "selected" : ""} onClick={() => setSelectedPlan(id)}><span><b>{item.name}</b><em>{item.limit} {en ? "articles / month" : "статей / месяц"}</em></span><strong>{item.price}</strong>{selectedPlan === id && <Check size={17} />}</button>)}
         </div>
@@ -1998,7 +2182,7 @@ const activeAgentFor = (row) =>
   agentStages.find((agent) =>
     agent.statuses.includes(row.rawStatus || row.raw?.status),
   );
-function Overview({ setTab, requests, loading }) {
+function Overview({ setTab, requests, loading, demoMode, tourOpen, setTourOpen, tourStep, setTourStep }) {
   const { lang } = useLanguage();
   const en = lang === "en";
   const items = requests;
@@ -2030,21 +2214,49 @@ function Overview({ setTab, requests, loading }) {
       ),
     }))
     .filter((agent) => agent.items.length);
+  const tour = en ? [
+    ["Start with your site", "Add the site and business direction. Askwise uses this context to prepare a relevant plan.", "Next"],
+    ["Confirm your goal", "Tell us what the content should support: traffic, product understanding, or demand from search.", "Next"],
+    ["Receive a content plan", "The plan connects topics to demand, your site structure, and business goals.", "Next"],
+    ["Choose a topic", "Select one priority topic. Askwise will collect research, build the structure, and prepare the draft.", "Next"],
+    ["Review before release", "Open the finished material, check its logic and sources, then decide whether it is ready for publication.", "Finish tour"],
+  ] : [
+    ["Начните с сайта", "Добавьте сайт и задачу бизнеса. Askwise использует этот контекст, чтобы подготовить релевантный план.", "Дальше"],
+    ["Уточните цель", "Подскажите, что должен поддерживать контент: трафик, понимание продукта или спрос из поиска.", "Дальше"],
+    ["Получите контент-план", "План связывает темы со спросом, структурой сайта и задачами бизнеса.", "Дальше"],
+    ["Выберите тему", "Выберите приоритетную тему. Askwise соберёт исследование, структуру и подготовит черновик.", "Дальше"],
+    ["Проверьте перед выпуском", "Откройте готовый материал, проверьте его логику и источники, затем решите, готов ли он к публикации.", "Завершить экскурсию"],
+  ];
+  const finishTour = () => { try { window.localStorage.setItem("askwise-tour-complete", "true"); } catch {} setTourOpen(false); };
+  const advanceTour = () => {
+    if (tourStep === tour.length - 1) return finishTour();
+    setTourStep((current) => current + 1);
+  };
+  const nextAction = requests.some((item) => item.rawStatus === "approved")
+    ? { eyebrow: en ? "YOUR DECISION IS NEEDED" : "НУЖНО ВАШЕ РЕШЕНИЕ", title: en ? "One article is ready for your review." : "Одна статья готова к вашей проверке.", text: en ? "Open the material, review its structure and checks, then decide whether it is ready for publication." : "Откройте материал, посмотрите структуру и проверки, затем решите, готов ли он к публикации.", label: en ? "Review article" : "Проверить статью", action: () => setTab("requests", "", "ready") }
+    : { eyebrow: en ? "YOUR FIRST RESULT" : "ВАШ ПЕРВЫЙ РЕЗУЛЬТАТ", title: en ? "Choose one topic for the first article." : "Выберите одну тему для первой статьи.", text: en ? "Askwise will prepare the research, structure, and draft. You review the result before release." : "Askwise подготовит исследование, структуру и черновик. Перед выпуском вы проверите результат.", label: en ? "Choose a topic" : "Выбрать тему", action: () => setTab("plan") };
   return (
     <section className="control-center reveal shown">
       <div className="control-intro">
         <div>
-          <small>{en ? "CONTROL CENTER" : "ПАНЕЛЬ УПРАВЛЕНИЯ"}</small>
+          <small>{en ? "START HERE" : "НАЧНИТЕ ЗДЕСЬ"}</small>
           <h2>
-            {en ? "Content operations" : "Контент-производство"}
+            {en ? "Turn your site into" : "Превратите сайт в"}
             <br />
-            <em>{en ? "in one place." : "на одной панели."}</em>
+            <em>{en ? "a clear content plan." : "понятный план контента."}</em>
           </h2>
         </div>
         <p>
-          {en ? "Follow this week’s topics, active contributors, and publications. Every article follows one route — from demand research to a publication report." : "Следите за темами недели, текущими исполнителями и публикациями. Каждая статья проходит один маршрут — от спроса до отчёта о выходе на сайт."}
+          {en ? "Start with a topic linked to your business goal. Askwise will keep the research, draft, checks, and your decision in one visible route." : "Начните с темы, связанной с задачей бизнеса. Askwise соберёт исследование, черновик и проверки в один понятный маршрут — решение остаётся за вами."}
         </p>
       </div>
+      <section className="first-result-card">
+        <div><small>{nextAction.eyebrow}</small><h2>{nextAction.title}</h2><p>{nextAction.text}</p><button className="cta" onClick={nextAction.action}>{nextAction.label}<ArrowRight/></button></div>
+        <aside className="result-preview" aria-label={en ? "Example of an Askwise result" : "Пример результата Askwise"}>
+          <div className="result-preview-top"><span className="result-preview-mark"><FileText size={15}/></span><div><small>{en ? "ARTICLE PREVIEW" : "ПРИМЕР РЕЗУЛЬТАТА"}</small><b>{en ? "Ready for your review" : "Материал готов к проверке"}</b></div><span className="result-preview-check"><Check size={14}/></span></div>
+          <div className="result-preview-paper"><small>{en ? "GUIDE · 8 MIN READ" : "РУКОВОДСТВО · 8 МИН ЧТЕНИЯ"}</small><strong>{en ? "How to choose a solution for your business" : "Как выбрать решение для своей задачи"}</strong><span/><span/><span className="short"/><div><i><Check size={12}/></i>{en ? "Structure and sources checked" : "Структура и источники проверены"}</div></div>
+        </aside>
+      </section>
       <div className="control-stats">
         <article className="control-stat-link" onClick={() => setTab("requests", "", "in-progress")}>
           <small>{en ? "IN PROGRESS" : "В РАБОТЕ"}</small>
@@ -2070,6 +2282,10 @@ function Overview({ setTab, requests, loading }) {
           </button>
         </article>
       </div>
+      <section className="user-route" aria-labelledby="user-route-title">
+        <div className="user-route-head"><div><small>{en ? "YOUR ROUTE" : "ВАШ МАРШРУТ"}</small><h2 id="user-route-title">{en ? "From website to an article you approve" : "От сайта до статьи, которую вы утверждаете"}</h2></div></div>
+        <ol>{(en ? [["Add your website", "Settings"], ["Get a content plan", "Plan"], ["Choose a topic", "Askwise prepares"], ["Review the material", "Your decision"]] : [["Добавьте сайт", "Настройки"], ["Получите план контента", "План"], ["Выберите тему", "Askwise подготовит"], ["Проверьте материал", "Ваше решение"]]).map(([title, note], index) => <li key={title} className={index === 1 ? "active" : ""}><span>{String(index + 1).padStart(2, "0")}</span><div><b>{title}</b><small>{note}</small></div></li>)}</ol>
+      </section>
       <div className="control-grid">
         <section className="control-panel work-panel">
           <div className="panel-head">
@@ -2118,8 +2334,8 @@ function Overview({ setTab, requests, loading }) {
         <section className="control-panel agent-activity">
           <div className="panel-head">
             <div>
-              <small>{en ? "AI AGENTS" : "ИИ-АГЕНТЫ"}</small>
-              <h2>{en ? "Who is working now" : "Кто сейчас занят"}</h2>
+              <small>{en ? "HOW IT WORKS" : "КАК ЭТО РАБОТАЕТ"}</small>
+              <h2>{en ? "What Askwise checks" : "Что проверяет Askwise"}</h2>
             </div>
             <button onClick={() => setTab("agents")}>
               <ArrowUpRight size={16} />
@@ -2137,14 +2353,14 @@ function Overview({ setTab, requests, loading }) {
               </div>
             ))
           ) : (
-            <div className="control-empty">{en ? "Agents are waiting for new topics." : "Агенты ждут новые темы."}</div>
+            <div className="control-empty">{en ? "Add a topic to start the first visible workflow." : "Добавьте тему, чтобы запустить первый понятный маршрут."}</div>
           )}
         </section>
         <section className="control-panel week-panel">
           <div className="panel-head">
             <div>
-              <small>{en ? "PLAN FOR THE WEEK" : "ПЛАН НА НЕДЕЛЮ"}</small>
-              <h2>{en ? "What comes next" : "Что пойдёт дальше"}</h2>
+              <small>{en ? "YOUR ROUTE" : "ВАШ МАРШРУТ"}</small>
+              <h2>{en ? "Three simple steps" : "Три простых шага"}</h2>
             </div>
             <button onClick={() => setTab("plan")}>
               {en ? "Content plan" : "Контент-план"} <ArrowRight size={15} />
@@ -2153,18 +2369,18 @@ function Overview({ setTab, requests, loading }) {
           <ol>
             <li>
               <span>01</span>
-              <b>{en ? "Review topics by demand" : "Проверить темы по спросу"}</b>
-              <small>{en ? "Content plan" : "Контент-план"}</small>
+              <b>{en ? "Choose a useful topic" : "Выберите полезную тему"}</b>
+              <small>{en ? "Content plan" : "План контента"}</small>
             </li>
             <li>
               <span>02</span>
-              <b>{en ? "Start the first wave" : "Запустить первую волну"}</b>
-              <small>{en ? "Queue" : "Очередь"}</small>
+              <b>{en ? "Askwise prepares the material" : "Askwise подготовит материал"}</b>
+              <small>{en ? "Research, structure, draft" : "Исследование, структура, черновик"}</small>
             </li>
             <li>
               <span>03</span>
-              <b>{en ? "Review materials before release" : "Проверить материалы перед выпуском"}</b>
-              <small>{en ? "Quality" : "Качество"}</small>
+              <b>{en ? "Review and make the final decision" : "Проверьте и примите решение"}</b>
+              <small>{en ? "Your approval" : "Ваше утверждение"}</small>
             </li>
           </ol>
         </section>
@@ -2173,17 +2389,19 @@ function Overview({ setTab, requests, loading }) {
         <div>
           <small>{en ? "NEXT STEP" : "СЛЕДУЮЩИЙ ШАГ"}</small>
           <b>
-            {en ? "Add a topic from the content plan — the workflow will create a request and record its route." : <>Добавьте тему из контент-плана — конвейер создаст заявку и зафиксирует маршрут статьи.</>}
+            {en ? "Choose the first topic from your content plan. You will see every next step without needing to understand the internal workflow." : <>Выберите первую тему из плана контента. Вы увидите каждый следующий шаг — без необходимости разбираться во внутренней механике сервиса.</>}
           </b>
         </div>
         <button className="cta" onClick={() => setTab("plan")}>
-          {en ? "Open content plan" : "Открыть контент-план"} <ArrowRight />
+          {en ? "Choose first topic" : "Выбрать первую тему"} <ArrowRight />
         </button>
       </section>
+      {demoMode && <p className="demo-caption">{en ? "Demo workspace: content is illustrative and no changes are sent to a website." : "Демо-кабинет: материалы показаны для примера и не публикуются на сайте."}</p>}
+      {tourOpen && <div className="tour-layer" role="dialog" aria-modal="true" aria-labelledby="tour-title"><section className="tour-card"><button className="tour-close" aria-label={en ? "Close tour" : "Закрыть экскурсию"} onClick={finishTour}>×</button><small>{en ? `SERVICE TOUR · ${tourStep + 1}/${tour.length}` : `ЭКСКУРСИЯ ПО СЕРВИСУ · ${tourStep + 1}/${tour.length}`}</small><div className="tour-icon">{tourStep === 0 ? <Globe2/> : tourStep === 1 ? <Layers3/> : <FileCheck2/>}</div><h2 id="tour-title">{tour[tourStep][0]}</h2><p>{tour[tourStep][1]}</p><div><button className="ghost" onClick={finishTour}>{en ? "Skip" : "Пропустить"}</button><button className="cta" onClick={advanceTour}>{tour[tourStep][2]} <ArrowRight/></button></div></section></div>}
     </section>
   );
 }
-function AgentsBoard({ requests, loading }) {
+function AgentsBoard({ requests, loading: _loading }) {
   const { lang } = useLanguage();
   const en = lang === "en";
   const items = requests;
@@ -2191,19 +2409,19 @@ function AgentsBoard({ requests, loading }) {
     <section className="agents-page reveal shown">
       <div className="agents-head">
         <div>
-          <small>{en ? "WORKFLOW MAP" : "КАРТА КОНВЕЙЕРА"}</small>
+          <small>{en ? "HOW ASKWISE PREPARES A MATERIAL" : "КАК ASKWISE ГОТОВИТ МАТЕРИАЛ"}</small>
           <h2>
-            {en ? "AI agents" : "ИИ-агенты"}
+            {en ? "A visible preparation" : "Понятная подготовка"}
             <br />
-            <em>{en ? "and their responsibilities." : "и их зона ответственности."}</em>
+            <em>{en ? "before your review." : "до вашей проверки."}</em>
           </h2>
           <p>
-            {en ? "Agents do not write in isolation: each receives the previous stage’s result and returns material for revision when a check is not passed." : "Агенты не пишут текст изолированно: каждый получает результат предыдущего этапа и возвращает материал на доработку, если проверка не пройдена."}
+            {en ? "Askwise does the research, builds the structure, prepares the draft, and checks it. You see the result and make the final decision." : "Askwise исследует тему, собирает структуру, готовит черновик и проверяет его. Вы видите результат и принимаете финальное решение."}
           </p>
         </div>
-        <span className="topic-status">
-          {loading ? (en ? "UPDATING" : "ОБНОВЛЯЕМ") : (en ? "STATUS ONLINE" : "СОСТОЯНИЕ ОНЛАЙН")}
-        </span>
+      </div>
+      <div className="workflow-legend" aria-label={en ? "Workflow stages" : "Этапы подготовки"}>
+        <span><i/> {en ? "Research" : "Исследование"}</span><span><i/> {en ? "Creation" : "Подготовка"}</span><span><i/> {en ? "Review & release" : "Проверка и выпуск"}</span>
       </div>
       <div className="agent-board">
         {agentStages.map((agent, index) => {
@@ -2217,9 +2435,9 @@ function AgentsBoard({ requests, loading }) {
               ),
           );
           return (
-            <article className={isActive ? "active" : ""} key={agent.id}>
+            <article className={`phase-${Math.floor(index / 2) + 1}${isActive ? " active" : ""}`} key={agent.id}>
               <div className="agent-top">
-                <span>{String(index + 1).padStart(2, "0")}</span>
+                <span><em>{String(index + 1).padStart(2, "0")}</em>{index < 2 ? (en ? "DISCOVER" : "ИССЛЕДОВАНИЕ") : index < 5 ? (en ? "BUILD" : "ПОДГОТОВКА") : (en ? "CHECK" : "ПРОВЕРКА")}</span>
                 <i className={isActive ? "online" : ""} />
               </div>
               <h3>{agent.name}</h3>
@@ -2231,13 +2449,14 @@ function AgentsBoard({ requests, loading }) {
                     ? (en ? "material at this stage" : "материал на этапе")
                     : (en ? "materials at this stage" : "материалов на этапе")}
                 </small>
+                <strong>{assigned.length ? (isActive ? (en ? "Working now" : "В работе сейчас") : (en ? "In queue" : "В очереди")) : (en ? "Waiting for a topic" : "Ждёт тему")}</strong>
               </div>
             </article>
           );
         })}
       </div>
       <section className="agent-route">
-        <small>{en ? "HOW AN ARTICLE MOVES THROUGH THE SYSTEM" : "КАК СТАТЬЯ ДВИЖЕТСЯ ПО СИСТЕМЕ"}</small>
+        <small>{en ? "WHAT HAPPENS TO YOUR ARTICLE" : "ЧТО ПРОИСХОДИТ С ВАШЕЙ СТАТЬЁЙ"}</small>
         <div>
           {[
             ...(en ? ["Demand & facts", "Structure", "Draft", "Quality control"] : ["Спрос и факты", "Структура", "Черновик", "Контроль"]),
@@ -2461,7 +2680,7 @@ function NewMaterial({ cancel, submit }) {
     </section>
   );
 }
-function ContentPlan({ addGenerated }) {
+function ContentPlan({ addGenerated, demoMode }) {
   const limit = 50;
   const [plan, setPlan] = useState(null), [loading, setLoading] = useState(pipelineLiveEnabled), [mode, setMode] = useState("view"), [step, setStep] = useState(0), [saving, setSaving] = useState(false), [error, setError] = useState(""), [adding, setAdding] = useState("");
   const [form, setForm] = useState({ website: "", company: "", products: "", audience: "", goals: [], tone: "Экспертно и спокойно", restrictions: "", articleCount: 12 });
@@ -2491,7 +2710,8 @@ function ContentPlan({ addGenerated }) {
     catch (e) { setError(e.message || "Не удалось добавить тему в очередь."); }
     finally { setAdding(""); }
   };
-  if (loading) return <section className="plan-loading">Загружаем контент-план…</section>;
+  if (loading && !demoMode) return <section className="plan-loading">Загружаем контент-план…</section>;
+  if (demoMode) return <section className="generated-plan reveal shown demo-plan"><div className="generated-plan-head"><div><small>ВАШ ПЕРВЫЙ ПЛАН КОНТЕНТА</small><h2>{demoPlanTopics.length} тем для<br/><em>роста сайта.</em></h2><p>Темы связаны с задачами B2B-отдела продаж. Выберите одну — Askwise подготовит первый материал.</p></div><span className="demo-plan-note">ДЕМО</span></div><div className="plan-usage"><b>{demoPlanTopics.length}<span> готовых тем</span></b><b>01<span> материал в работе</span></b><b>01<span> ждёт проверки</span></b></div><div className="generated-plan-list">{demoPlanTopics.map((item,index)=><article key={item.id}><span className="plan-order">{String(index+1).padStart(2,"0")}</span><div><small>{item.cluster} · СВЯЗАННАЯ ТЕМА</small><h3>{item.title}</h3><p>{item.intent}</p></div><span className="plan-item-status">ГОТОВА</span><button className="ghost" onClick={() => addGenerated(item)}>{index === 0 ? "Подготовить статью" : "Выбрать тему"}<ArrowRight size={15}/></button></article>)}</div></section>;
   if (!pipelineLiveEnabled) return <LegacyContentPlan add={() => {}} queue={[]} />;
   const hasPlan = plan?.items?.length;
   const current = steps[step];
@@ -2732,7 +2952,7 @@ function ProductionQueue({ queue, refreshQueue }) {
           }
           onClick={() => act("run", () => pipelineApi.runQueue(1))}
         >
-          {busy === "run" ? (en ? "Starting…" : "Запускаем…") : (en ? "Run next" : "Запустить следующую")} <Play />
+          {busy === "run" ? (en ? "Starting…" : "Запускаем…") : (en ? "Run next material" : "Запустить следующий материал")} <Play />
         </button>
       </div>
       {shown.length ? (
@@ -2849,6 +3069,11 @@ function Requests({ created, create, open, loading, error, initialFilter }) {
         x.status === filter) &&
       x.title.toLowerCase().includes(query.toLowerCase()),
   );
+  const groups = [
+    [en ? "YOUR DECISION" : "НУЖНО ВАШЕ РЕШЕНИЕ", rows.filter((row) => row.rawStatus === "approved")],
+    [en ? "ASKWISE IS PREPARING" : "ASKWISE ГОТОВИТ", rows.filter((row) => !["approved", "published", "monitoring"].includes(row.rawStatus))],
+    [en ? "RELEASED" : "ГОТОВО И ОПУБЛИКОВАНО", rows.filter((row) => ["published", "monitoring"].includes(row.rawStatus))],
+  ];
   return (
     <section className="requests-page reveal shown">
       <div className="request-filter">
@@ -2889,14 +3114,8 @@ function Requests({ created, create, open, loading, error, initialFilter }) {
           </button>
         ))}
       </div>
-      <div className="request-list">
-        <div className="request-list-head">
-          <span>{en ? "MATERIAL" : "МАТЕРИАЛ"}</span>
-          <span>{en ? "STATUS" : "СТАТУС"}</span>
-          <span>{en ? "RISK" : "РИСК"}</span>
-          <span />
-        </div>
-        {rows.map((row) => (
+      <div className="request-list friendly-materials">
+        {groups.map(([label, group]) => group.length > 0 && <section key={label}><h2>{label}<span>{group.length}</span></h2>{group.map((row) => (
           <article key={row.id} onClick={() => open(row)}>
             <span className="doc-square">✦</span>
             <div>
@@ -2915,18 +3134,11 @@ function Requests({ created, create, open, loading, error, initialFilter }) {
             >
               {row.status}
             </span>
-            <span className={"risk " + row.risk}>
-              {row.risk === "high"
-                ? (en ? "High" : "Высокий")
-                : row.risk === "medium"
-                  ? (en ? "Medium" : "Средний")
-                  : (en ? "Low" : "Низкий")}
-            </span>
+            <span className="material-next">{row.rawStatus === "approved" ? (en ? "Your review" : "Ваша проверка") : (en ? "Askwise is working" : "Askwise готовит")}</span>
             <button>
               <ChevronRight />
             </button>
-          </article>
-        ))}
+          </article>))}</section>)}
         {!loading && !rows.length && (
           <div className="no-results">
             {en ? "There are no requests in the secure workflow yet. Create the first one." : "В защищённом конвейере пока нет заявок. Создайте первую."}
@@ -3199,7 +3411,7 @@ function RequestDetail({ request, back }) {
       setRevisionOpen(false);
       setRevisionNote("");
       setNotice(
-        `Материал отправлен на доработку: ${ownerLabels[revisionOwner] || revisionOwner}.`,
+        `Материал отправлен на доработку: ${revisionOwnerLabels[revisionOwner] || revisionOwner}.`,
       );
     } catch (e) {
       setError(e.message || "Не удалось направить материал на доработку.");
@@ -3347,16 +3559,7 @@ function RequestDetail({ request, back }) {
           </div>
           <label>
             Исполнитель
-            <select
-              value={revisionOwner}
-              onChange={(event) => setRevisionOwner(event.target.value)}
-            >
-              {revisionOwners.map((owner) => (
-                <option key={owner} value={owner}>
-                  {ownerLabels[owner] || owner}
-                </option>
-              ))}
-            </select>
+            <RevisionOwnerSelect value={revisionOwner} options={revisionOwners} onChange={setRevisionOwner} />
           </label>
           <label>
             Что исправить
@@ -5425,7 +5628,8 @@ function Placeholder({ tab, setTab }) {
     </section>
   );
 }
-function Auth({ mode, go }) {
+// oxlint-disable-next-line no-unused-vars
+function LegacyAuthArchive({ mode, go }) {
   const { lang } = useLanguage();
   const en = lang === "en";
   const signup = mode === "signup";
@@ -5535,7 +5739,7 @@ function Auth({ mode, go }) {
         <h1>{field[1]}</h1>
         <p>
           {signup
-            ? (en ? "Create an account: the Explore plan gives you one article to experience the workflow and evaluate Askwise." : "Создайте аккаунт: тариф «Знакомство» даст одну статью, чтобы пройти путь материала и оценить Askwise.")
+            ? (en ? "Create an account: the Explore plan gives you up to 10 articles to experience the workflow and evaluate Askwise." : "Создайте аккаунт: тариф «Знакомство» даст до 10 статей, чтобы пройти путь материала и оценить Askwise.")
             : pipelineLiveEnabled
               ? (en ? "Sign in to your secure Askwise workspace." : "Войдите в защищённое рабочее пространство Askwise.")
               : (en ? "Sign in to explore the workspace demo." : "Войдите, чтобы посмотреть демонстрацию рабочего пространства.")}
@@ -5644,6 +5848,68 @@ function Auth({ mode, go }) {
     </main>
   );
 }
+function Auth({ mode, go }) {
+  const { lang } = useLanguage();
+  const en = lang === "en";
+  const signup = mode === "signup";
+  const [data, setData] = useState({ name: "", email: "", password: "" });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [forgotPassword, setForgotPassword] = useState(false);
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryNotice, setRecoveryNotice] = useState("");
+  const update = (key, value) => { setError(""); setData((current) => ({ ...current, [key]: value })); };
+  const openDemoWorkspace = () => {
+    try { window.sessionStorage.setItem("askwise-demo-workspace", "true"); } catch {}
+    go("app");
+  };
+  const submitAuth = async (event) => {
+    event.preventDefault();
+    if (!pipelineLiveEnabled) return go(signup ? "onboarding" : "app");
+    setLoading(true); setError("");
+    try {
+      if (signup) { await pipelineApi.register(data); go("onboarding"); }
+      else { await pipelineApi.login(data.email, data.password); go("app"); }
+    } catch (reason) {
+      setError(reason.status === 401 ? (en ? "Incorrect e-mail or password." : "Неверный e-mail или пароль.") : reason.message || (en ? "Could not sign in. Check the API connection." : "Не удалось войти. Проверьте подключение к API."));
+    } finally { setLoading(false); }
+  };
+  const requestPasswordReset = async () => {
+    setLoading(true); setError("");
+    try {
+      const result = await pipelineApi.requestPasswordReset(recoveryEmail);
+      setRecoveryNotice(result.resetUrl ? (en ? "Your reset link is ready. Open it to set a new password." : "Ссылка подготовлена. Откройте её, чтобы задать новый пароль.") : result.message || (en ? "If this account exists, a reset link has been sent." : "Если аккаунт существует, ссылка для смены пароля уже отправлена."));
+      if (result.resetUrl) window.location.hash = result.resetUrl.split("#")[1];
+    } catch (reason) { setError(reason.message || (en ? "Could not request a password reset." : "Не удалось запросить смену пароля.")); }
+    finally { setLoading(false); }
+  };
+  return <main className="auth-page auth-page-light">
+    <div className="auth-top"><Logo go={go} /><button onClick={() => go("home")}>← {en ? "Back to home" : "На главную"}</button></div>
+    <section className="auth-card auth-card-light">
+      <div className="auth-orbit"><i/><i/><b>✦</b></div>
+      <small>{signup ? (en ? "START WITH YOUR FIRST RESULT" : "НАЧНИТЕ С ПЕРВОГО РЕЗУЛЬТАТА") : (en ? "YOUR ASKWISE WORKSPACE" : "ВАШЕ РАБОЧЕЕ ПРОСТРАНСТВО")}</small>
+      <h1>{signup ? (en ? "Create your Askwise account." : "Создайте аккаунт Askwise.") : (en ? "Welcome back." : "С возвращением.")}</h1>
+      <p>{signup ? (en ? "10 articles free · 7 days of access · no card required." : "10 статей бесплатно · 7 дней доступа · без привязки карты.") : (en ? "Sign in to continue working with your content plan and materials." : "Войдите, чтобы продолжить работу с планом контента и материалами.")}</p>
+      {forgotPassword ? <div className="auth-recovery" role="status">
+        <strong>{en ? "Password recovery" : "Восстановление пароля"}</strong>
+        <p>{en ? "Enter your email and we will prepare a secure reset link." : "Укажите e-mail — мы подготовим безопасную ссылку для смены пароля."}</p>
+        <label><span>Email</span><input type="email" autoComplete="email" value={recoveryEmail} onChange={(event) => setRecoveryEmail(event.target.value)} placeholder="name@company.com" /></label>
+        <button className="cta wide" disabled={!recoveryEmail.trim() || loading} onClick={requestPasswordReset}>{loading ? (en ? "Preparing link…" : "Готовим ссылку…") : (en ? "Reset password" : "Восстановить пароль")} <ArrowRight /></button>
+        {recoveryNotice && <p className="auth-notice">{recoveryNotice}</p>}{error && <p className="auth-error" role="alert">{error}</p>}
+        <button className="auth-text" onClick={() => setForgotPassword(false)}>{en ? "Back to sign in" : "Вернуться ко входу"}</button>
+      </div> : <form className="auth-form" onSubmit={submitAuth}>
+        {signup && <label><span>{en ? "Name" : "Имя"}</span><input autoFocus required autoComplete="name" value={data.name} onChange={(event) => update("name", event.target.value)} placeholder={en ? "For example, Maria" : "Например, Мария"} /></label>}
+        <label><span>{en ? "Email" : "E-mail"}</span><input autoFocus={!signup} required type="email" autoComplete="email" value={data.email} onChange={(event) => update("email", event.target.value)} placeholder="name@company.com" /></label>
+        <label><span>{en ? "Password" : "Пароль"}</span><input required minLength={signup ? 12 : undefined} type="password" autoComplete={signup ? "new-password" : "current-password"} value={data.password} onChange={(event) => update("password", event.target.value)} placeholder={signup ? (en ? "At least 12 characters" : "Не менее 12 символов") : "••••••••••••"} /></label>
+        {error && <p className="auth-error" role="alert">{error}</p>}
+        <button className="cta wide" type="submit" disabled={!data.email.trim() || !data.password.trim() || (signup && !data.name.trim()) || loading}>{loading ? (en ? "Checking access…" : "Проверяем доступ…") : signup ? (en ? "Create account" : "Создать аккаунт") : (en ? "Sign in" : "Войти")} <ArrowRight /></button>
+        {!signup && <button className="auth-text" type="button" onClick={() => setForgotPassword(true)}>{en ? "Forgot password?" : "Не помню пароль"}</button>}
+        {!signup && <button className="demo-workspace-button" type="button" onClick={openDemoWorkspace}><Play size={15}/>{en ? "View the demo workspace" : "Посмотреть демо-кабинет"}</button>}
+      </form>}
+      <div className="auth-switch">{signup ? (en ? "Already have an account?" : "Уже есть аккаунт?") : (en ? "New to Askwise?" : "Впервые в Askwise?")} <button onClick={() => go(signup ? "login" : "signup")}>{signup ? (en ? "Sign in" : "Войти") : (en ? "Try for free" : "Попробовать бесплатно")}</button><a className="auth-support" href="https://t.me/romrss" target="_blank" rel="noreferrer">{en ? "Need help? Write to support" : "Нужна помощь? Напишите в поддержку"}</a></div>
+    </section>
+  </main>;
+}
 function PasswordReset({ token, go }) {
   const { lang } = useLanguage();
   const en = lang === "en";
@@ -5673,89 +5939,41 @@ function Onboarding({ go }) {
   const { lang } = useLanguage();
   const en = lang === "en";
   const [step, setStep] = useState(0);
-  const [data, setData] = useState({
-    website: "", niche: "", products: "", audience: "", competitors: "",
-    style: "expert", restrictions: "", objective: "leads",
-  });
+  const [data, setData] = useState({ website: "", context: "" });
+  const update = (key, value) => setData((current) => ({ ...current, [key]: value }));
   const screens = en ? [
-    { key: "website", title: "Let’s start with your website.", lead: "Enter the website or page this content will support. It helps build the first brief and connect future articles to your product.", label: "Website address", placeholder: "https://example.com", type: "input", optional: true },
-    { key: "niche", title: "Which niche do you work in?", lead: "Describe your field in plain language. For example: voice AI agents for sales teams, dentistry, or accounting for small businesses.", label: "Niche and specialisation", placeholder: "What does your company do?", type: "textarea" },
-    { key: "products", title: "What do you offer customers?", lead: "List your main products, services, or directions. Later this becomes the basis for topic clusters and internal links.", label: "Products and services", placeholder: "For example: AI agent implementation, call analytics, CRM integrations", type: "textarea" },
-    { key: "audience", title: "Who are you writing for?", lead: "Describe the future reader and their task. The more precise the context, the more useful the topics and article language will be.", label: "Audience", placeholder: "For example: B2B sales leaders who need to process more leads", type: "textarea" },
-    { key: "competitors", title: "Who should be included in the analysis?", lead: "Add competitors or sites your audience looks to. You can skip this and return later.", label: "Competitors and references", placeholder: "example-competitor.com, another site", type: "textarea", optional: true },
-    { key: "style", title: "How should the content sound?", lead: "Choose a starting tone. At the next stage, you can add examples, terms, and editorial rules.", type: "options", options: [["expert", "Expert and calm", "Explain complex things clearly, without corporate jargon"], ["business", "Business style", "Brief, specific, and focused on the decision"], ["friendly", "Friendly and accessible", "Speak to readers in plain language"]] },
-    { key: "restrictions", title: "Any important constraints?", lead: "Specify unwanted topics, prohibited promises, sensitive wording, or required brand rules. This protects content quality before the workflow starts.", label: "Constraints and editorial rules", placeholder: "For example: do not promise guaranteed results", type: "textarea", optional: true },
+    { key: "website", eyebrow: "STEP 1 OF 2 · FIRST RESULT", title: "Add the website you want to grow.", lead: "Askwise will use it as the context for your first content plan: pages, offers, and the questions your future articles should answer.", label: "Website address", placeholder: "https://example.com", hint: "You can add a single important page instead." },
+    { key: "context", eyebrow: "STEP 2 OF 2 · GIVE US A DIRECTION", title: "What should the first articles help with?", lead: "One short answer is enough. You can add competitors, brand rules, and a detailed brief later in Settings.", label: "Business or goal", placeholder: "For example: we implement CRM systems for B2B sales teams and want more qualified demo requests.", hint: "The clearer the goal, the more relevant the first topics will be." },
   ] : [
-    { key: "website", title: "Начнём с вашего сайта.", lead: "Укажите адрес сайта или страницы, для которой будет работать контент. Это поможет собрать первый бриф и связать будущие статьи с вашим продуктом.", label: "Адрес сайта", placeholder: "https://example.ru", type: "input", optional: true },
-    { key: "niche", title: "В какой нише вы работаете?", lead: "Опишите сферу простыми словами. Например: голосовые AI-агенты для отдела продаж, стоматология, бухгалтерия для малого бизнеса.", label: "Ниша и специализация", placeholder: "Чем занимается ваша компания?", type: "textarea" },
-    { key: "products", title: "Что вы предлагаете клиентам?", lead: "Перечислите основные продукты, услуги или направления. В будущем это станет основой для тематических кластеров и внутренних ссылок.", label: "Продукты и услуги", placeholder: "Например: внедрение AI-агентов, аналитика звонков, интеграции с CRM", type: "textarea" },
-    { key: "audience", title: "Для кого вы пишете?", lead: "Опишите будущего читателя и его задачу. Чем точнее контекст, тем полезнее будут темы и язык статей.", label: "Аудитория", placeholder: "Например: руководители отделов продаж в B2B-компаниях, которым нужно обработать больше заявок", type: "textarea" },
-    { key: "competitors", title: "Кого стоит учитывать в анализе?", lead: "Добавьте конкурентов или сайты, на которые ориентируется ваша аудитория. Можно пропустить и вернуться к этому позже.", label: "Конкуренты и ориентиры", placeholder: "example-competitor.ru, ещё один сайт", type: "textarea", optional: true },
-    { key: "style", title: "Как должен звучать контент?", lead: "Выберите исходную тональность. На следующем этапе вы сможете добавить примеры, термины и редакционные правила.", type: "options", options: [["expert", "Экспертно и спокойно", "Понятно объясняем сложное без канцелярита"], ["business", "Деловой стиль", "Коротко, предметно, с фокусом на решение"], ["friendly", "Дружелюбно и доступно", "Разговариваем с читателем на понятном языке"]] },
-    { key: "restrictions", title: "Есть важные ограничения?", lead: "Укажите нежелательные темы, запрещённые обещания, чувствительные формулировки или обязательные правила бренда. Это защищает качество контента до запуска потока.", label: "Ограничения и редакционные правила", placeholder: "Например: не обещать гарантированный результат, не сравнивать с конкретными конкурентами", type: "textarea", optional: true },
+    { key: "website", eyebrow: "ШАГ 1 ИЗ 2 · ПЕРВЫЙ РЕЗУЛЬТАТ", title: "Добавьте сайт, который хотите развивать.", lead: "Askwise возьмёт его как контекст для первого контент-плана: страницы, продукты и вопросы, на которые должны отвечать будущие статьи.", label: "Адрес сайта", placeholder: "https://example.ru", hint: "Можно указать одну важную страницу, если сайт ещё не готов." },
+    { key: "context", eyebrow: "ШАГ 2 ИЗ 2 · ЗАДАЙТЕ НАПРАВЛЕНИЕ", title: "Чему должны помочь первые статьи?", lead: "Достаточно одного короткого ответа. Конкурентов, правила бренда и подробный бриф вы добавите позже в настройках.", label: "О бизнесе или цели", placeholder: "Например: внедряем CRM для B2B-отделов продаж и хотим получать больше заявок на демо.", hint: "Чем яснее цель, тем точнее будут первые темы." },
   ];
   const screen = screens[step];
-  const required = !screen.optional && (screen.type === "options" ? Boolean(data[screen.key]) : Boolean(data[screen.key].trim()));
-  const update = (key, value) => setData((current) => ({ ...current, [key]: value }));
-  const summary = en ? [
-    ["Website", data.website || "Add later"], ["Niche", data.niche], ["Products", data.products],
-    ["Audience", data.audience], ["Competitors", data.competitors || "Add later"],
-    ["Tone", { expert: "Expert and calm", business: "Business style", friendly: "Friendly and accessible" }[data.style]],
-    ["Constraints", data.restrictions || "Not specified"],
-  ] : [
-    ["Сайт", data.website || "Добавите позже"], ["Ниша", data.niche], ["Продукты", data.products],
-    ["Аудитория", data.audience], ["Конкуренты", data.competitors || "Добавите позже"],
-    ["Тональность", { expert: "Экспертно и спокойно", business: "Деловой стиль", friendly: "Дружелюбно и доступно" }[data.style]],
-    ["Ограничения", data.restrictions || "Не указаны"],
-  ];
-  return (
-    <main className="auth-page onboarding">
-      <div className="auth-top">
-        <Logo go={go} />
-        <small>ONBOARDING · {step + 1}/{screens.length}</small>
+  const canContinue = Boolean(data[screen.key].trim());
+  const finish = () => {
+    try { window.sessionStorage.setItem("askwise-first-context", JSON.stringify(data)); } catch {}
+    go("app");
+  };
+  return <main className="auth-page onboarding onboarding-first-result">
+    <div className="auth-top"><Logo go={go} /><small>{en ? "YOUR FIRST RESULT" : "ВАШ ПЕРВЫЙ РЕЗУЛЬТАТ"}</small></div>
+    <section className="onboarding-card" aria-labelledby="onboarding-title">
+      <div className="onboarding-progress" aria-label={screen.eyebrow}>{screens.map((item, index) => <i className={index <= step ? "active" : ""} key={item.key} />)}</div>
+      <small>{screen.eyebrow}</small>
+      <h1 id="onboarding-title">{screen.title}</h1>
+      <p>{screen.lead}</p>
+      <div className="onboarding-result-preview" aria-label={en ? "What happens next" : "Что будет дальше"}>
+        <span>{step === 0 ? <Globe2 size={17} /> : <Sparkles size={17} />}</span>
+        <p><b>{step === 0 ? (en ? "Then: a first content map" : "Дальше: первая карта контента") : (en ? "Then: topics tied to your goal" : "Дальше: темы, связанные с целью")}</b><em>{step === 0 ? (en ? "We connect the site context with content opportunities." : "Свяжем контекст сайта с возможностями для контента.") : (en ? "You will review the direction before any article is created." : "Вы увидите направление до создания первой статьи.")}</em></p>
       </div>
-      {step < screens.length && <section className="onboarding-card" aria-labelledby="onboarding-title">
-        <div className="onboarding-progress" aria-label={en ? `Step ${step + 1} of ${screens.length}` : `Шаг ${step + 1} из ${screens.length}`}>
-          {screens.map((item, index) => <i className={index <= step ? "active" : ""} key={item.key} />)}
-        </div>
-        <small>{en ? "YOUR FIRST CONTENT PLAN" : "ПЕРВЫЙ КОНТЕНТ-ПЛАН"}</small>
-        <h1 id="onboarding-title">{screen.title}</h1>
-        <p>{screen.lead}</p>
-        {screen.type === "options" ? (
-          <div className="onboarding-options">
-            {screen.options.map(([id, label, description]) => (
-              <button className={data.style === id ? "picked" : ""} key={id} onClick={() => update("style", id)}>
-                <span><b>{label}</b><em>{description}</em></span>{data.style === id && <Check />}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <label className="onboarding-field">
-            <span>{screen.label}{screen.optional && <em>{en ? "optional" : "необязательно"}</em>}</span>
-            {screen.type === "textarea" ? <textarea autoFocus value={data[screen.key]} placeholder={screen.placeholder} onChange={(event) => update(screen.key, event.target.value)} /> : <input autoFocus type="url" value={data[screen.key]} placeholder={screen.placeholder} onChange={(event) => update(screen.key, event.target.value)} />}
-          </label>
-        )}
-        <div className="onboarding-actions">
-          {step > 0 ? <button className="ghost" onClick={() => setStep((current) => current - 1)}>{en ? "Back" : "Назад"}</button> : <button className="ghost" onClick={() => go("app")}>{en ? "Skip" : "Пропустить"}</button>}
-          <button
-            className="cta"
-            disabled={!required}
-            onClick={() => step === screens.length - 1 ? setStep(screens.length) : setStep((current) => current + 1)}
-          >
-            {en ? "Continue" : "Продолжить"} <ArrowRight />
-          </button>
-        </div>
-      </section>}
-      {step === screens.length && (
-        <section className="onboarding-card onboarding-summary">
-          <small>{en ? "REVIEW THE FOUNDATION" : "ПРОВЕРЬТЕ ОСНОВУ"}</small><h1>{en ? "Your first workflow context is ready." : "Контекст для первого потока готов."}</h1>
-          <p>{en ? "This is a demo summary. In the public beta, it is not stored on a server and does not create a separate company workspace." : "Это демонстрационная сводка. В публичной beta-версии она не сохраняет данные на сервере и не создаёт отдельное рабочее пространство компании."}</p>
-          <dl>{summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-          <div className="onboarding-actions"><button className="ghost" onClick={() => setStep(screens.length - 1)}>{en ? "Edit" : "Изменить"}</button><button className="cta" onClick={() => go("app")}>{en ? "Open demo workspace" : "Открыть демо-кабинет"} <ArrowRight /></button></div>
-        </section>
-      )}
-    </main>
-  );
+      <label className="onboarding-field"><span>{screen.label}</span>{step === 0 ? <input autoFocus type="url" value={data.website} placeholder={screen.placeholder} onChange={(event) => update("website", event.target.value)} /> : <textarea autoFocus value={data.context} placeholder={screen.placeholder} onChange={(event) => update("context", event.target.value)} />}</label>
+      <small className="onboarding-hint">{screen.hint}</small>
+      <div className="onboarding-actions">
+        {step === 0 ? <button className="ghost" onClick={() => go("app")}>{en ? "Set up later" : "Настроить позже"}</button> : <button className="ghost" onClick={() => setStep(0)}>{en ? "Back" : "Назад"}</button>}
+        <button className="cta" disabled={!canContinue} onClick={() => step === 0 ? setStep(1) : finish()}>{step === 0 ? (en ? "Continue" : "Продолжить") : (en ? "See my workspace" : "Открыть рабочее пространство")} <ArrowRight /></button>
+      </div>
+      <a className="onboarding-support" href="https://t.me/romrss" target="_blank" rel="noreferrer">✦ {en ? "Questions? Write to support" : "Есть вопрос? Напишите в поддержку"}</a>
+    </section>
+  </main>;
 }
 export default function App() {
   const initialLocation = pageFromLocation();
@@ -5802,7 +6020,7 @@ export default function App() {
     go(page, nextLang);
   };
   useEffect(() => {
-    if (!pipelineLiveEnabled || page !== "app" || accessChecked) return;
+    if (!pipelineLiveEnabled || isDemoWorkspace() || page !== "app" || accessChecked) return;
     let active = true;
     pipelineApi.me()
       .catch(() => { if (active) go("login"); })
@@ -5811,7 +6029,7 @@ export default function App() {
   }, [page, accessChecked]);
   if (page === "app") return (
     <LanguageContext.Provider value={{ lang, setLang }}>
-      {(!pipelineLiveEnabled || accessChecked) ? <AppShell go={go} /> : <main className="auth-page" />}
+      {(!pipelineLiveEnabled || isDemoWorkspace() || accessChecked) ? <AppShell go={go} /> : <main className="auth-page" />}
     </LanguageContext.Provider>
   );
   if (page === "login" || page === "signup") return (
@@ -5837,7 +6055,7 @@ export default function App() {
     : null;
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>
-    <>
+    <div className="public-theme">
       <SeoMeta page={page} />
       <a className="skip-link" href="#main-content">{lang === "en" ? "Skip to content" : "Перейти к содержимому"}</a>
       <div className="ambient a" />
@@ -5845,20 +6063,18 @@ export default function App() {
       <Header go={go} setMenu={setMenu} />
       {menu && (
         <div className="mobile-menu">
-          {(lang === "en" ? ["Product", "How it works", "Quality", "Pricing", "Journal"] : ["Продукт", "Как это работает", "Качество", "Тарифы", "Журнал"]).map(
-            (n, i) => (
+          {(lang === "en" ? [["Home", "home"], ["Product", "product"], ["How it works", "how"], ["Quality", "quality"], ["All pricing", "pricing"], ["Journal", "journal"]] : [["Главная", "home"], ["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Все тарифы", "pricing"], ["Журнал", "journal"]]).map(
+            ([n, id]) => (
               <button
                 key={n}
-                onClick={() =>
-                  go(["product", "how", "quality", "pricing", "journal"][i])
-                }
+                onClick={() => { setMenu(false); go(id); }}
               >
                 {n}
               </button>
             ),
           )}
           <button className="cta" onClick={() => go("signup")}>
-            {lang === "en" ? "Try for free" : "Попробовать бесплатно"} <ArrowRight />
+            {lang === "en" ? "Get 10 articles free" : "Получить 10 статей бесплатно"} <ArrowRight />
           </button>
         </div>
       )}
@@ -5870,31 +6086,29 @@ export default function App() {
         <div id="main-content"><PublicPage kind={page} go={go} /></div>
       )}
       <footer>
-        <Logo go={go} />
-        <div className="footer-cta">
-          <small>{lang === "en" ? "CONTENT IS A MOVEMENT OF THOUGHT" : "КОНТЕНТ — ЭТО ДВИЖЕНИЕ МЫСЛИ"}</small>
-          <b>
-            {lang === "en" ? "Give every idea" : "Дайте идее"}
-            <br />
-            <em>{lang === "en" ? "a clear path." : "ясный маршрут."}</em>
-          </b>
-          <button onClick={() => go("signup")}>
-            {lang === "en" ? "Start with Askwise" : "Начать с Askwise"} <ArrowRight size={15} />
-          </button>
+        <div className="footer-brand">
+          <Logo go={go} />
+          <p>{lang === "en" ? "A clear editorial workflow for regular SEO content." : "Понятный редакционный процесс для регулярного SEO-контента."}</p>
+          <button onClick={() => go("signup")}>{lang === "en" ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight size={15} /></button>
         </div>
-        <div className="footer-links">
+        <nav className="footer-links" aria-label={lang === "en" ? "Navigation" : "Навигация"}>
+          <small>{lang === "en" ? "NAVIGATION" : "НАВИГАЦИЯ"}</small>
           <button onClick={() => go("product")}>{lang === "en" ? "Product" : "Продукт"}</button>
+          <button onClick={() => go("how")}>{lang === "en" ? "How it works" : "Как это работает"}</button>
+          <button onClick={() => go("quality")}>{lang === "en" ? "Quality" : "Качество"}</button>
+          <button onClick={() => go("pricing")}>{lang === "en" ? "Pricing" : "Тарифы"}</button>
           <button onClick={() => go("journal")}>{lang === "en" ? "Journal" : "Журнал"}</button>
-          <a href="https://t.me/askwisee" target="_blank" rel="noreferrer">Telegram</a>
-        </div>
-        <div className="footer-legal" aria-label={lang === "en" ? "Legal information" : "Юридическая информация"}>
+          <a href="https://t.me/romrss" target="_blank" rel="noreferrer">Telegram · Поддержка</a>
+        </nav>
+        <nav className="footer-legal" aria-label={lang === "en" ? "Legal information" : "Документы"}>
+          <small>{lang === "en" ? "DOCUMENTS" : "ДОКУМЕНТЫ"}</small>
           <button onClick={() => go("privacy")}>{lang === "en" ? "Privacy" : "Конфиденциальность"}</button>
           <button onClick={() => go("terms")}>{lang === "en" ? "Terms of use" : "Условия использования"}</button>
           <button onClick={() => go("payments")}>{lang === "en" ? "Payment policy" : "Правила оплаты"}</button>
-        </div>
-        <small>© 2026 Askwise</small>
+        </nav>
+        <small>© 2026 Askwise · {lang === "en" ? "A person makes the final publishing decision" : "Публикацию утверждает человек"}</small>
       </footer>
-    </>
+    </div>
     </LanguageContext.Provider>
   );
 }

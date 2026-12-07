@@ -532,6 +532,78 @@
 .live-connection.reconnecting i {
   background: #e19a3f;
 }
+
+/* AI agents — light operational board, aligned with the renewed workspace. */
+.dashboard .agents-page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 0 58px;
+}
+.dashboard .agents-page > .agents-head {
+  position: relative;
+  display: block;
+  min-height: 218px;
+  margin: 0 0 18px;
+  padding: 31px 34px;
+  overflow: hidden;
+  border: 1px solid #dce1f3;
+  border-radius: 18px;
+  background: radial-gradient(circle at 92% 15%, rgba(126, 142, 255, .2), transparent 25%), radial-gradient(circle at 75% 100%, rgba(178, 145, 245, .17), transparent 34%), linear-gradient(132deg, #fff 6%, #f5f6ff 58%, #f8f4ff);
+  box-shadow: 0 14px 34px rgba(50, 61, 124, .08);
+}
+.dashboard .agents-head::after { content:""; position:absolute; right:68px; bottom:-86px; width:186px; height:186px; border:1px solid rgba(107,119,215,.18); border-radius:50%; box-shadow:0 0 0 25px rgba(107,119,215,.055), 0 0 0 52px rgba(107,119,215,.03); pointer-events:none; }
+.dashboard .agents-head > div { position:relative; z-index:1; }
+.dashboard .agents-head small, .dashboard .agent-route > small { color:#6571c8!important; font:700 10px/1.2 'DM Mono',monospace!important; letter-spacing:1.05px!important; }
+.dashboard .agents-head h2 { max-width:670px; margin:11px 0 13px!important; color:#272e4d!important; font:650 clamp(35px,4vw,50px)/1.02 Manrope,Arial,sans-serif!important; letter-spacing:-2.45px!important; }
+.dashboard .agents-head h2 em { color:#6764c7!important; font-style:normal; }
+.dashboard .agents-head p { max-width:555px; margin:0!important; color:#68718b!important; font-size:13px!important; line-height:1.7!important; }
+
+.dashboard .workflow-legend { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 14px; }
+.dashboard .workflow-legend span { display:inline-flex; align-items:center; gap:7px; min-height:29px; padding:0 11px; border:1px solid #e0e4f1; border-radius:999px; background:#fff; color:#69748d; font:700 9px/1 'DM Mono',monospace; letter-spacing:.55px; }
+.dashboard .workflow-legend i { width:7px; height:7px; border-radius:50%; background:#6e78d8; }
+.dashboard .workflow-legend span:nth-child(2) i { background:#9381da; }
+.dashboard .workflow-legend span:nth-child(3) i { background:#42a276; }
+
+.dashboard .agent-board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
+.dashboard .agent-board article { position:relative; display:flex; flex-direction:column; min-height:244px; padding:20px; overflow:hidden; border:1px solid #e0e4f1!important; border-radius:15px!important; background:#fff!important; box-shadow:0 10px 25px rgba(40,52,104,.055)!important; transition:transform .2s ease, box-shadow .2s ease!important; }
+.dashboard .agent-board article::before { content:""; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,#6573de,#9a7ce2); }
+.dashboard .agent-board article.phase-2::before { background:linear-gradient(90deg,#7289df,#7db5d6); }
+.dashboard .agent-board article.phase-3::before, .dashboard .agent-board article.phase-4::before { background:linear-gradient(90deg,#4a9d74,#76b991); }
+.dashboard .agent-board article.active { border-color:#bdc6f6!important; background:linear-gradient(145deg,#fff 58%,#f6f7ff)!important; box-shadow:0 13px 28px rgba(79,70,229,.12)!important; }
+.dashboard .agent-board article:hover { transform:translateY(-4px); }
+.dashboard .agent-top span { color:#76809a!important; font:700 9px/1.1 'DM Mono',monospace!important; letter-spacing:.65px; }
+.dashboard .agent-top span em { margin-right:5px; color:#5968ca; font-style:normal; }
+.dashboard .agent-top i { width:8px; height:8px; background:#c9cfdd!important; }
+.dashboard .agent-top i.online { background:#42a276!important; box-shadow:0 0 0 4px rgba(66,162,118,.12)!important; }
+.dashboard .agent-board h3 { margin:39px 0 8px!important; color:#303855!important; font:650 18px/1.2 Manrope,Arial,sans-serif!important; letter-spacing:-.55px!important; }
+.dashboard .agent-board p { min-height:54px; margin:0!important; color:#737d94!important; font-size:11px!important; line-height:1.6!important; }
+.dashboard .agent-board article > div:last-child { margin-top:auto!important; padding-top:13px!important; border-top:1px solid #edf0f7!important; }
+.dashboard .agent-board article > div:last-child b { color:#5364c7!important; font:700 20px/1 Manrope,Arial,sans-serif!important; }
+.dashboard .agent-board article > div:last-child small { color:#8490a6!important; }
+.dashboard .agent-board article > div:last-child strong { margin-left:auto; padding:5px 7px; border-radius:5px; background:#f1f3ff; color:#5d6bc5; font:700 8px/1 'DM Mono',monospace; letter-spacing:.45px; }
+.dashboard .agent-board article.active > div:last-child strong { background:#edf9f3; color:#398d68; }
+
+.dashboard .agent-route { margin-top:15px; padding:22px 24px; overflow:hidden; border:1px solid #e0e4f1!important; border-radius:15px!important; background:linear-gradient(120deg,#fff,#f7f8ff)!important; box-shadow:0 10px 25px rgba(40,52,104,.045); }
+.dashboard .agent-route > div { margin-top:17px; }
+.dashboard .agent-route span { color:#5e6983!important; font-size:11px!important; }
+.dashboard .agent-route span:not(:last-child)::after { background:#dbe1f0!important; }
+.dashboard .agent-route b { display:grid; place-items:center; width:25px; height:25px; border-radius:8px; background:#eef0ff; color:#5c68c5!important; font:700 9px/1 'DM Mono',monospace!important; }
+
+@media (max-width: 800px) {
+  .dashboard .agents-page { padding-bottom:32px; }
+  .dashboard .agents-page > .agents-head { min-height:0; padding:26px 22px; }
+  .dashboard .agents-head::after { right:-32px; bottom:-108px; }
+  .dashboard .agents-head h2 { font-size:35px!important; }
+  .dashboard .agent-board { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .dashboard .agent-board article { min-height:222px; padding:16px; }
+  .dashboard .agent-board h3 { margin-top:31px!important; font-size:16px!important; }
+  .dashboard .agent-board p { min-height:64px; font-size:10px!important; }
+  .dashboard .agent-board article > div:last-child { align-items:flex-start; flex-wrap:wrap; }
+  .dashboard .agent-board article > div:last-child strong { width:max-content; margin-left:0; }
+  .dashboard .agent-route { padding:20px; overflow:auto; }
+  .dashboard .agent-route > div { width:690px; }
+}
 .queue-actions {
   display: flex;
   gap: 7px;
