@@ -15760,6 +15760,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   color: #4b55c4!important;
   font-size: 11px;
   font-weight: 800;
+  font-family: Manrope, Arial, sans-serif;
   line-height: 1.2;
   white-space: nowrap;
 }

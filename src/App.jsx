@@ -1123,7 +1123,7 @@ function PublicPage({ kind, go }) {
           <div className="pricing-hero-meter-value"><b>10</b><em>{en ? "articles to start" : "статей для старта"}</em></div>
           <div className="pricing-hero-meter-bars"><i/><i/><i/><i/></div>
           <p>{en ? "Start safely, then choose the pace that works for your team." : "Начните безопасно, затем выберите темп для вашей команды."}</p>
-          <div className="pricing-hero-safe-row"><span className="pricing-hero-safe-icon">✓</span><span className="pricing-hero-safe-copy">{en ? "No card required" : "Без привязки карты"}</span><ArrowRight size={16}/></div>
+          <div className="pricing-hero-safe-row"><span className="pricing-hero-safe-icon">✓</span><b className="pricing-hero-safe-copy">{en ? "No card required" : "Без привязки карты"}</b><ArrowRight size={16}/></div>
         </aside>}
         {kind === "how" && <>
           <div className="hero-route" aria-label={en ? "Simple workflow" : "Короткий маршрут"}>{(en ? ["Context", "Plan", "Article", "Approval"] : ["Контекст", "План", "Статья", "Утверждение"]).map((label, index) => <span key={label}><b>0{index + 1}</b>{label}</span>)}</div>
