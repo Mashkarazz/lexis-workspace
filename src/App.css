@@ -15786,11 +15786,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border-radius: 7px;
   background: linear-gradient(135deg, #4f46e5, #7658df);
   color: #fff;
-  animation: pricing-arrow 2.7s ease-in-out infinite;
   transform: translateY(-50%);
 }
 @keyframes pricing-volume { 50% { transform: scaleY(.76); opacity: .72; } }
-@keyframes pricing-arrow { 50% { transform: translateX(3px); } }
 
 .public-theme .public-pricing .public-art {
   position: relative;
