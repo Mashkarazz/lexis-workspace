@@ -15717,6 +15717,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .public-theme .public-pricing .pricing-hero-meter-bars i:nth-child(4) { height: 100%; animation-delay: -2.6s; }
 .public-theme .public-pricing .pricing-hero-meter > p { margin: 17px 0; color: #737d9d!important; font-size: 12px; line-height: 1.5; }
 .public-theme .public-pricing .pricing-hero-meter footer {
+  /* This footer is a card row, not the site footer.  Reset the page-footer
+     grid placement so the safety message remains inside the meter card. */
+  grid-area: auto!important;
+  width: 100%!important;
+  max-width: none!important;
+  align-self: auto!important;
+  justify-self: stretch!important;
   display: grid!important;
   grid-template-columns: 27px minmax(0, 1fr) 26px;
   align-items: center!important;
