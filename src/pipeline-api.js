@@ -4,31 +4,60 @@ export const pipelineLiveEnabled =
   import.meta.env.VITE_PIPELINE_LIVE === "true";
 
 // Storage can be unavailable in a privacy-restricted browser context. A public
-// landing page must still start even when the browser refuses session storage.
-const sessionValue = (key) => {
+// landing page must still start even when the browser refuses storage.
+// Prefer localStorage so the session survives reloads and new tabs; fall back
+// to sessionStorage/memory when localStorage is unavailable.
+const memoryStorage = {};
+const storageValue = (key) => {
   try {
-    return window.sessionStorage.getItem(key) || "";
-  } catch {
-    return "";
-  }
+    const value = window.localStorage.getItem(key);
+    if (value) return value;
+  } catch {}
+  try {
+    const value = window.sessionStorage.getItem(key);
+    if (value) return value;
+  } catch {}
+  return memoryStorage[key] || "";
 };
-const saveSessionValue = (key, value) => {
+const saveStorageValue = (key, value) => {
+  memoryStorage[key] = value;
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {}
   try {
     window.sessionStorage.setItem(key, value);
   } catch {}
 };
-const removeSessionValue = (key) => {
+const removeStorageValue = (key) => {
+  delete memoryStorage[key];
+  try {
+    window.localStorage.removeItem(key);
+  } catch {}
   try {
     window.sessionStorage.removeItem(key);
   } catch {}
 };
-let csrfToken = sessionValue("lexis_csrf");
+let csrfToken = storageValue("lexis_csrf");
+let accessToken = storageValue("lexis_access_token");
+const saveAuthSession = (body) => {
+  csrfToken = body.csrfToken || "";
+  accessToken = body.accessToken || "";
+  saveStorageValue("lexis_csrf", csrfToken);
+  saveStorageValue("lexis_access_token", accessToken);
+};
+const clearAuthSession = () => {
+  csrfToken = "";
+  accessToken = "";
+  removeStorageValue("lexis_csrf");
+  removeStorageValue("lexis_access_token");
+};
 
 async function request(path, options = {}) {
   const response = await fetch(baseUrl + path, {
     credentials: "include",
     headers: {
       "Content-Type": "application/json",
+      ...(accessToken ? { Authorization: "Bearer " + accessToken } : {}),
       ...(csrfToken ? { "X-LEXIS-CSRF": csrfToken } : {}),
       ...(options.headers || {}),
     },
@@ -56,14 +85,12 @@ export const pipelineApi = {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
-    csrfToken = body.csrfToken || "";
-    saveSessionValue("lexis_csrf", csrfToken);
+    saveAuthSession(body);
     return body;
   },
   loginWithLocalTestAccount: async () => {
     const body = await request("/auth/local-test-login", { method: "POST" });
-    csrfToken = body.csrfToken || "";
-    saveSessionValue("lexis_csrf", csrfToken);
+    saveAuthSession(body);
     return body;
   },
   requestPasswordReset: (email) =>
@@ -81,15 +108,15 @@ export const pipelineApi = {
       method: "POST",
       body: JSON.stringify({ name, email, password, company }),
     });
-    csrfToken = body.csrfToken || "";
-    saveSessionValue("lexis_csrf", csrfToken);
+    saveAuthSession(body);
     return body;
   },
   logout: async () => {
-    const body = await request("/auth/logout", { method: "POST" });
-    csrfToken = "";
-    removeSessionValue("lexis_csrf");
-    return body;
+    try {
+      return await request("/auth/logout", { method: "POST" });
+    } finally {
+      clearAuthSession();
+    }
   },
   me: () => request("/auth/me"),
   updateWorkspace: (name) =>
@@ -176,7 +203,8 @@ export const pipelineApi = {
     }),
   getReportSummary: () => request("/reports/summary"),
   subscribe: (handlers = {}) => {
-    const stream = new EventSource(baseUrl + "/events", {
+    const eventUrl = baseUrl + "/events" + (accessToken ? "?token=" + encodeURIComponent(accessToken) : "");
+    const stream = new EventSource(eventUrl, {
       withCredentials: true,
     });
     const forward = (type) => (event) => {
