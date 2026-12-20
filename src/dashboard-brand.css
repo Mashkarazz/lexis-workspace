@@ -1966,3 +1966,69 @@
   display: block !important;
   margin-top: 14px !important;
 }
+
+/* ---------- Sidebar: keep every bottom item visible on short laptop screens ---------- */
+
+@media (min-width: 801px) {
+  .app-shell .app-nav {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #cfdce9 transparent;
+  }
+  .app-shell .app-nav::-webkit-scrollbar {
+    width: 6px;
+  }
+  .app-shell .app-nav::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: #cfdce9;
+  }
+  .app-shell .app-nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@media (min-width: 801px) and (max-height: 820px) {
+  .app-shell .app-nav {
+    padding: 16px 14px 10px !important;
+  }
+  .app-shell .app-nav .logo {
+    margin: 0 8px 14px !important;
+  }
+  .app-shell .app-nav > small {
+    margin: 0 8px 5px !important;
+  }
+  .app-shell .app-nav > button {
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 7px 10px !important;
+  }
+  .app-shell .app-nav .nav-bottom {
+    gap: 2px !important;
+    padding-top: 8px !important;
+  }
+  .app-shell .app-nav .profile-wrap {
+    margin-bottom: 4px !important;
+  }
+  .app-shell .app-nav .profile-trigger {
+    min-height: 42px !important;
+    padding: 5px 8px !important;
+  }
+  .app-shell .app-nav .profile-avatar {
+    width: 28px !important;
+    height: 28px !important;
+    flex-basis: 28px !important;
+  }
+  .app-shell .app-nav .nav-bottom > button,
+  .app-shell .app-nav .nav-bottom .nav-tour {
+    min-height: 30px !important;
+    padding: 6px 10px !important;
+  }
+  .app-shell .app-nav .nav-bottom .nav-support {
+    padding: 6px 10px !important;
+    line-height: 1.35 !important;
+  }
+}
