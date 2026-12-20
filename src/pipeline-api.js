@@ -202,6 +202,10 @@ export const pipelineApi = {
       body: JSON.stringify({ confirmation: "RUN QUEUE", limit }),
     }),
   getReportSummary: () => request("/reports/summary"),
+  getPublicationAnalytics: (params = {}) => {
+    const search = new URLSearchParams(params).toString();
+    return request("/analytics/publications" + (search ? `?${search}` : ""));
+  },
   subscribe: (handlers = {}) => {
     const eventUrl = baseUrl + "/events" + (accessToken ? "?token=" + encodeURIComponent(accessToken) : "");
     const stream = new EventSource(eventUrl, {

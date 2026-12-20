@@ -32,7 +32,9 @@ import "./App.css";
 import "./quality-refresh.css";
 import "./publication-tracker.css";
 import "./control-center.css";
+import "./analytics.css";
 import { pipelineApi, pipelineLiveEnabled } from "./pipeline-api";
+import Analytics from "./analytics";
 import askwiseLogo from "./assets/askwise-logo-cropped.png";
 
 const stages = [
@@ -290,7 +292,7 @@ const legacyPagePaths = {
   payments: "/payments/",
 };
 const internalPages = ["login", "signup", "onboarding", "app"];
-const appTabs = new Set(["overview", "requests", "plan", "queue", "published", "agents", "reports", "subscription", "workspace"]);
+const appTabs = new Set(["overview", "requests", "plan", "queue", "published", "analytics", "agents", "reports", "subscription", "workspace"]);
 function appLocation() {
   const value = decodeURIComponent(window.location.hash.slice(1));
   const [route, query = ""] = value.split("?");
@@ -2078,6 +2080,7 @@ function AppShell({ go }) {
     ["requests", FileText, en ? "Materials" : "Материалы"],
     ["queue", Clock3, en ? "Queue" : "Очередь"],
     ["published", FileCheck2, en ? "Published" : "Публикации"],
+    ["analytics", BarChart3, en ? "Analytics" : "Аналитика"],
     ["agents", Sparkles, en ? "AI agents" : "ИИ-агенты"],
     ["workspace", Users, en ? "Team & access" : "Команда и доступы"],
   ];
@@ -2156,6 +2159,10 @@ function AppShell({ go }) {
     return row;
   };
   const allRequests = pipelineLiveEnabled && !demoMode ? liveRequests : (demoMode ? [...demoRequests, ...requests] : requests);
+  const analyticsRefreshKey = allRequests
+    .filter((row) => ["published", "monitoring"].includes(row.rawStatus))
+    .map((row) => `${row.id}:${row.rawStatus || ""}:${row.updatedAt || ""}`)
+    .join("|");
   const initials = (user?.name || (en ? "Guest" : "Гость")).split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
   const workspaceName = workspace?.name || user?.company || (en ? "Workspace" : "Рабочее пространство");
   const logout = async () => {
@@ -2175,6 +2182,7 @@ function AppShell({ go }) {
     requests: { title: en ? "How to work with materials" : "Как работать с материалами", intro: en ? "Materials keep every stage, artifact and review in one visible place." : "В карточке материала собраны все этапы, результаты и проверки.", result: en ? "You will know what is ready and what decision is required from you." : "Вы поймёте, что уже готово и какое решение требуется от вас.", tip: en ? "Use the status first, then open the material only when you need detail." : "Сначала ориентируйтесь на статус, а карточку открывайте, когда нужны детали.", action: () => setCreate(true), actionLabel: en ? "Create a material" : "Создать материал", steps: en ? ["Open a material to see its current stage", "Use tabs to inspect the brief, facts, draft and review", "Run or approve the next available action"] : ["Откройте материал, чтобы увидеть его текущий этап", "Переходите по вкладкам: бриф, факты, черновик и проверка", "Запускайте или утверждайте доступное следующее действие"] },
     queue: { title: en ? "How to manage the queue" : "Как работать с очередью", intro: en ? "The queue helps keep priorities visible before work starts." : "Очередь помогает держать приоритеты под контролем до запуска работы.", result: en ? "The team works on the most important materials in the right order." : "Команда работает над самыми важными материалами в нужном порядке.", tip: en ? "Change priority only when the business context has genuinely changed." : "Меняйте приоритет только когда действительно изменилась задача бизнеса.", action: () => navigate("plan"), actionLabel: en ? "Open content plan" : "Открыть план контента", steps: en ? ["Check what is waiting and what is already running", "Adjust the priority when business context changes", "Open a material when it needs review or a decision"] : ["Проверьте, что ожидает запуска и что уже в работе", "Меняйте приоритет при изменении задач бизнеса", "Открывайте материал, когда нужна проверка или решение"] },
     published: { title: en ? "How to use publications" : "Как работать с публикациями", intro: en ? "This is a read-only record of released materials and their monitoring status." : "Это реестр выпущенных материалов и статусов их мониторинга.", result: en ? "You can quickly confirm what has been released and is being monitored." : "Вы быстро подтвердите, что уже выпущено и находится на мониторинге.", tip: en ? "Use this section to check results, not to edit the source material." : "Используйте этот раздел для контроля результата, а не для редактирования исходного материала.", action: () => navigate("requests"), actionLabel: en ? "Open materials" : "Открыть материалы", steps: en ? ["Review publication totals", "Open a published material when you need context", "Use monitoring statuses to keep track of released content"] : ["Смотрите общее число публикаций", "Открывайте опубликованный материал, когда нужен контекст", "Следите за статусами мониторинга выпущенного контента"] },
+    analytics: { title: en ? "How to read publication analytics" : "Как читать аналитику публикаций", intro: en ? "This section shows the rhythm of releases and updates, plus a register of published articles." : "Раздел показывает динамику выпусков и обновлений, а также реестр вышедших статей.", result: en ? "You will see the publishing rhythm and can open any released article in one click." : "Вы увидите ритм публикаций и сможете быстро открыть нужную статью.", tip: en ? "First publications and updates are counted separately; days are grouped by Moscow time." : "Первые публикации и обновления считаются отдельно; дни сгруппированы по московскому времени.", action: () => navigate("published"), actionLabel: en ? "Open published list" : "Открыть публикации", steps: en ? ["Choose a period and grouping for the chart", "Hover or focus a bar to see that day's details", "Search the register, filter by status, or export CSV"] : ["Выберите период и группировку графика", "Наведите курсор на столбец, чтобы увидеть детали периода", "Ищите в реестре, фильтруйте по статусу или выгрузите CSV"] },
     agents: { title: en ? "How AI agents work" : "Как работают ИИ-агенты", intro: en ? "The board shows ownership of each step, not a separate set of tools to manage." : "Доска показывает ответственность на каждом этапе, а не отдельный набор инструментов для управления.", result: en ? "You will understand which role is moving each material forward." : "Вы поймёте, какая роль сейчас двигает каждый материал вперёд.", tip: en ? "The board is for visibility; detailed work always stays in the material card." : "Доска нужна для прозрачности; детали работы всегда находятся в карточке материала.", action: () => navigate("requests"), actionLabel: en ? "Open materials" : "Открыть материалы", steps: en ? ["See which agent owns the current stage", "Open the related material for details", "Review the result before the next stage is confirmed"] : ["Смотрите, какой агент отвечает за текущий этап", "Открывайте связанный материал для деталей", "Проверяйте результат перед подтверждением следующего этапа"] },
     workspace: { title: en ? "Team and access" : "Как управлять командой и доступами", intro: en ? "Keep company information and team permissions current here." : "Здесь поддерживаются в актуальном состоянии данные компании и доступы команды.", result: en ? "Everyone sees only the workspace and actions appropriate to their role." : "Каждый участник видит только своё рабочее пространство и доступные ему действия.", tip: en ? "Give the minimum role needed for a task; access can be expanded later." : "Назначайте минимально необходимую роль — расширить доступ можно позже.", action: () => setSectionGuideOpen(false), actionLabel: en ? "Review access" : "Проверить доступы", steps: en ? ["Update the company name when needed", "Check your current role and scope of access", "Invite teammates with the appropriate role"] : ["При необходимости обновите название компании", "Проверьте свою роль и уровень доступа", "Пригласите участников с подходящей ролью"] },
   };
@@ -2301,6 +2309,39 @@ function AppShell({ go }) {
             requests={allRequests}
             loading={loading}
             apiError={loadError}
+          />
+        ) : tab === "analytics" ? (
+          <Analytics
+            key={demoMode ? "demo" : workspace?.id || user?.company || "workspace"}
+            en={en}
+            demoMode={demoMode}
+            apiError={loadError}
+            refreshKey={analyticsRefreshKey}
+            onNavigate={navigate}
+            onUnauthorized={() => go("login")}
+            onOpenMaterial={async (id) => {
+              const row = allRequests.find((item) => item.id === id);
+              if (row) {
+                setCreate(false);
+                setSelected(row);
+                window.history.pushState({}, "", `#app/requests/${encodeURIComponent(id)}`);
+                setTab("requests");
+                return;
+              }
+              if (pipelineLiveEnabled && !demoMode) {
+                try {
+                  const data = await pipelineApi.getRequest(id);
+                  if (data?.item) {
+                    setCreate(false);
+                    setSelected(requestRow(data.item));
+                    window.history.pushState({}, "", `#app/requests/${encodeURIComponent(id)}`);
+                    setTab("requests");
+                    return;
+                  }
+                } catch {}
+              }
+              navigate("requests");
+            }}
           />
         ) : tab === "agents" ? (
           <AgentsBoard requests={allRequests} loading={loading} />
