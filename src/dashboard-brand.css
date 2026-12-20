@@ -71,11 +71,36 @@
 .app-shell .app-nav > button:hover svg {
   color: var(--dash-blue) !important;
 }
-.app-shell .app-nav button em {
+/* The gradient badge is only for the counter inside top-level menu buttons;
+   without the child combinator it also styles the workspace name inside the
+   profile trigger and turns it into a blurry pill. */
+.app-shell .app-nav > button em {
   border: 1px solid #cfe4fa !important;
   background: linear-gradient(135deg, #1a73e8, #12a6a1) !important;
   color: #fff !important;
   box-shadow: 0 3px 8px rgb(18 104 200 / .18) !important;
+}
+.app-shell .app-nav .profile-trigger em {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #5f6d86 !important;
+  font: 500 10px/1.35 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 .app-shell .profile-trigger {
   border-color: #dbe7f2 !important;

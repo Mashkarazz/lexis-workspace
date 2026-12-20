@@ -27,7 +27,7 @@
   color: #1a73e8 !important;
   font-weight: 600 !important;
 }
-.app-shell .app-nav button em {
+.app-shell .app-nav > button em {
   font-weight: 600 !important;
 }
 .app-shell .nav-bottom > button,
