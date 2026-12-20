@@ -24476,3 +24476,94 @@ main.new-landing .final-cta h2 > span {
   .public-theme footer .footer-legal button { white-space: normal!important; }
   .public-theme footer .footer-brand p { max-width: 100%!important; }
 }
+
+/* Desktop 1201px+: wider full-bleed layout with natural gutters and no visible seams. */
+@media (min-width: 1201px) {
+  :root {
+    --aw-desktop-gutter: max(32px, calc((100% - 1440px) / 2));
+  }
+
+  /* Main landing: every section is full-bleed; content shares one inset gutter. */
+  main.new-landing > .landing-hero-centered,
+  main.new-landing > .landing-section {
+    width: 100%!important;
+    max-width: none!important;
+    margin-left: 0!important;
+    margin-right: 0!important;
+    padding-left: var(--aw-desktop-gutter)!important;
+    padding-right: var(--aw-desktop-gutter)!important;
+  }
+  main.new-landing .value-section > .value-grid,
+  main.new-landing .comparison-head,
+  main.new-landing .compare-grid,
+  main.new-landing .workflow-example > .workflow-demo {
+    width: 100%!important;
+    max-width: none!important;
+  }
+  main.new-landing .final-cta {
+    width: calc(100% - 64px)!important;
+    max-width: 1440px!important;
+    margin-left: auto!important;
+    margin-right: auto!important;
+  }
+
+  /* Shared public header and footer align with the wider container. */
+  .public-theme > header {
+    padding-left: var(--aw-desktop-gutter)!important;
+    padding-right: var(--aw-desktop-gutter)!important;
+  }
+  .public-theme footer {
+    padding-left: var(--aw-desktop-gutter)!important;
+    padding-right: var(--aw-desktop-gutter)!important;
+  }
+
+  /* Public sub-pages: full-bleed heroes, aligned side visuals and wider content blocks. */
+  .public-theme .public-page > .page-hero {
+    padding-left: var(--aw-desktop-gutter)!important;
+    padding-right: var(--aw-desktop-gutter)!important;
+  }
+  .public-theme .public-product .page-hero .product-hero-flow,
+  .public-theme .public-quality .page-hero .quality-hero-scan,
+  .public-theme .public-journal .page-hero .journal-hero-cover {
+    right: var(--aw-desktop-gutter)!important;
+  }
+  .public-theme .public-how .page-hero .how-hero-board {
+    right: calc(var(--aw-desktop-gutter) + 8px)!important;
+  }
+  .public-theme .public-pricing .page-hero .pricing-hero-meter {
+    right: calc(var(--aw-desktop-gutter) + 4px)!important;
+  }
+  .public-theme .public-how .page-hero::before {
+    right: max(5%, calc((100% - 1440px) / 2))!important;
+  }
+
+  .public-theme .public-pricing .pricing-intro,
+  .public-theme .public-pricing .pricing-cards,
+  .public-theme .public-product .feature-grid,
+  .public-theme .public-product .feature-detail,
+  .public-theme .public-product .page-deep-dive,
+  .public-theme .public-how .timeline-module,
+  .public-theme .public-how .page-deep-dive,
+  .public-theme .public-quality .quality-detail-module,
+  .public-theme .public-quality .checks,
+  .public-theme .public-quality .page-deep-dive,
+  .public-theme .public-quality .public-art,
+  .public-theme .public-pricing .page-deep-dive,
+  .public-theme .public-journal .journal-grid,
+  .public-theme .public-journal .page-deep-dive,
+  .public-theme .detail-module,
+  .public-theme .timeline-module,
+  .public-theme .quality-detail-module,
+  .public-theme .public-page .page-art {
+    width: calc(100% - 64px)!important;
+    max-width: 1440px!important;
+    margin-left: auto!important;
+    margin-right: auto!important;
+  }
+  .public-theme .public-art.public-art-product,
+  .public-theme .public-art.public-art-how,
+  .public-theme .public-art.public-art-pricing {
+    padding-left: var(--aw-desktop-gutter)!important;
+    padding-right: var(--aw-desktop-gutter)!important;
+  }
+}
