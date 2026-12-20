@@ -25509,3 +25509,16 @@ main.new-landing .final-cta h2 > span {
     border-color: #c9e5f4!important;
   }
 }
+
+/* Quality blue block: remove rectangular row backgrounds inside the status list. */
+@media (min-width: 901px) {
+  .public-theme.public-theme .public-art.public-art-quality .public-art-pills > span:nth-child(n),
+  .public-theme.public-theme .public-art.public-art-quality .public-art-pills > span:nth-child(n):hover {
+    border-color: transparent!important;
+    background: transparent!important;
+    box-shadow: none!important;
+  }
+  .public-theme.public-theme .public-art.public-art-quality .public-art-pills > span + span {
+    border-top-color: rgb(255 255 255 / .18)!important;
+  }
+}
