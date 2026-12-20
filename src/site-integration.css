@@ -9,6 +9,20 @@
   padding: 8px 0 40px !important;
 }
 
+/* Keep content below the hero panel aligned with the hero's inner text
+   column instead of sticking to the panel's outer left edge. */
+.app-shell .dashboard .site-page > :not(.workspace-settings-head):not(.workspace-settings-intro) {
+  margin-left: 24px !important;
+  margin-right: 24px !important;
+}
+
+@media (max-width: 1100px) {
+  .app-shell .dashboard .site-page > :not(.workspace-settings-head):not(.workspace-settings-intro) {
+    margin-left: 18px !important;
+    margin-right: 18px !important;
+  }
+}
+
 .app-shell .dashboard .site-page .site-card::before,
 .app-shell .dashboard .site-page .site-provider-card::before {
   display: none !important;
@@ -1023,6 +1037,10 @@
 /* ---------- Responsive ---------- */
 
 @media (max-width: 760px) {
+  .app-shell .dashboard .site-page > :not(.workspace-settings-head):not(.workspace-settings-intro) {
+    margin-left: 14px !important;
+    margin-right: 14px !important;
+  }
   .site-page .site-card {
     padding: 18px;
     border-radius: 14px;
