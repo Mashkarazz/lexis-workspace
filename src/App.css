@@ -24567,3 +24567,13 @@ main.new-landing .final-cta h2 > span {
     padding-right: var(--aw-desktop-gutter)!important;
   }
 }
+
+/* Desktop hero: remove the duration microcopy and move the result link directly under the CTA. */
+@media (min-width: 901px) {
+  main.new-landing .landing-hero-centered .hero-primary-action > em {
+    display: none!important;
+  }
+  main.new-landing .landing-hero-centered .hero-actions-area {
+    gap: 8px!important;
+  }
+}
