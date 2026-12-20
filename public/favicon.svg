@@ -1,6 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#0B101A"/>
-  <circle cx="32" cy="32" r="25" stroke="#516174" stroke-width="1.6" stroke-dasharray="116 42" transform="rotate(-35 32 32)"/>
-  <circle cx="32" cy="32" r="14" stroke="#99b5f7" stroke-width="1.6" stroke-dasharray="66 25" transform="rotate(55 32 32)"/>
-  <circle cx="32" cy="32" r="4" fill="#8CE4DE"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Askwise">
+  <defs>
+    <linearGradient id="aw-bg" x1="26" y1="18" x2="232" y2="238" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1A73E8"/>
+      <stop offset=".52" stop-color="#1588E3"/>
+      <stop offset="1" stop-color="#12A6A1"/>
+    </linearGradient>
+    <radialGradient id="aw-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(68 38) rotate(43) scale(190 160)">
+      <stop stop-color="#FFFFFF" stop-opacity=".30"/>
+      <stop offset=".58" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="aw-clip"><circle cx="128" cy="128" r="128"/></clipPath>
+    <mask id="aw-dotcut">
+      <rect width="256" height="256" fill="#FFFFFF"/>
+      <circle cx="128" cy="155" r="7.5" fill="#000000"/>
+    </mask>
+  </defs>
+  <g clip-path="url(#aw-clip)">
+    <rect width="256" height="256" fill="url(#aw-bg)"/>
+    <rect width="256" height="256" fill="url(#aw-glow)"/>
+    <circle cx="128" cy="128" r="119" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+    <g fill="#FFFFFF">
+      <path d="M128 18C131.5 40 138 49 160 56C138 63 131.5 72 128 94C124.5 72 118 63 96 56C118 49 124.5 40 128 18Z"/>
+      <path d="M117 90L72 196" fill="none" stroke="#FFFFFF" stroke-width="23" stroke-linecap="round"/>
+      <path d="M139 90L184 196" fill="none" stroke="#FFFFFF" stroke-width="23" stroke-linecap="round"/>
+    </g>
+    <g mask="url(#aw-dotcut)">
+      <path d="M88 155H168" fill="none" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+    </g>
+  </g>
 </svg>

@@ -37,7 +37,7 @@ import "./dashboard-clarity.css";
 import "./dashboard-brand.css";
 import { pipelineApi, pipelineLiveEnabled } from "./pipeline-api";
 import Analytics from "./analytics";
-import askwiseLogo from "./assets/askwise-logo-cropped.png";
+import askwiseLogo from "./assets/askwise-avatar.svg";
 
 const stages = [
   ["brief", "Бриф"],
