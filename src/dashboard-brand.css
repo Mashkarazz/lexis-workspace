@@ -2032,3 +2032,34 @@
     line-height: 1.35 !important;
   }
 }
+
+/* Very short laptops (600–660px): keep all nine menu items and the bottom
+   block visible without a scrollbar after adding the Website section. */
+@media (min-width: 801px) and (max-height: 660px) {
+  .app-shell .app-nav {
+    padding: 13px 14px 8px !important;
+  }
+  .app-shell .app-nav .logo {
+    margin: 0 8px 10px !important;
+  }
+  .app-shell .app-nav > small {
+    margin: 0 8px 4px !important;
+  }
+  .app-shell .app-nav > button {
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+  }
+  .app-shell .app-nav .nav-bottom {
+    gap: 1px !important;
+    padding-top: 7px !important;
+  }
+  .app-shell .app-nav .profile-trigger {
+    min-height: 40px !important;
+    padding: 4px 8px !important;
+  }
+  .app-shell .app-nav .profile-avatar {
+    width: 26px !important;
+    height: 26px !important;
+    flex-basis: 26px !important;
+  }
+}

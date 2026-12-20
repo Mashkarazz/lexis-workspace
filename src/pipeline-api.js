@@ -179,6 +179,24 @@ export const pipelineApi = {
     }),
   getPublicationPreview: (id) =>
     request("/requests/" + encodeURIComponent(id) + "/preview"),
+  getSiteIntegration: () => request("/site-integration"),
+  saveSiteIntegration: (payload) =>
+    request("/site-integration", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+  testSiteIntegration: () =>
+    request("/site-integration/test", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  rotateSiteIntegrationSecret: () =>
+    request("/site-integration/rotate-secret", {
+      method: "POST",
+      body: JSON.stringify({}),
+    }),
+  deleteSiteIntegration: () =>
+    request("/site-integration", { method: "DELETE" }),
   listTopics: (params = {}) =>
     request("/content-plan?" + new URLSearchParams(params)),
   getWorkspaceContentPlan: () => request("/workspace/content-plan"),

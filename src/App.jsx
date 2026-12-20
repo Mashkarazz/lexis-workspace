@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
+  AlertCircle,
   ArrowRight,
   ArrowUpRight,
   BarChart3,
@@ -35,8 +36,10 @@ import "./control-center.css";
 import "./analytics.css";
 import "./dashboard-clarity.css";
 import "./dashboard-brand.css";
+import "./site-integration.css";
 import { pipelineApi, pipelineLiveEnabled } from "./pipeline-api";
 import Analytics from "./analytics";
+import SiteIntegration from "./SiteIntegration";
 import askwiseLogo from "./assets/askwise-avatar.svg";
 
 const stages = [
@@ -294,7 +297,7 @@ const legacyPagePaths = {
   payments: "/payments/",
 };
 const internalPages = ["login", "signup", "onboarding", "app"];
-const appTabs = new Set(["overview", "requests", "plan", "queue", "published", "analytics", "agents", "reports", "subscription", "workspace"]);
+const appTabs = new Set(["overview", "requests", "plan", "queue", "published", "analytics", "agents", "site", "reports", "subscription", "workspace"]);
 function appLocation() {
   const value = decodeURIComponent(window.location.hash.slice(1));
   const [route, query = ""] = value.split("?");
@@ -1962,6 +1965,7 @@ function AppShell({ go }) {
     [notification, setNotification] = useState(""),
     [user, setUser] = useState(null),
     [workspace, setWorkspace] = useState(null),
+    [siteIntegration, setSiteIntegration] = useState(null),
     [profileOpen, setProfileOpen] = useState(false),
     [tourOpen, setTourOpen] = useState(() => {
       try { return !window.localStorage.getItem("askwise-tour-complete"); } catch { return true; }
@@ -1998,10 +2002,11 @@ function AppShell({ go }) {
       if (refreshing) return;
       refreshing = true;
       try {
-        const [data, queueData, account] = await Promise.all([
+        const [data, queueData, account, siteData] = await Promise.all([
           pipelineApi.listRequests({ pageSize: 100 }),
           pipelineApi.listQueue(),
           pipelineApi.me(),
+          pipelineApi.getSiteIntegration().catch(() => null),
         ]);
         if (active) {
           const rows = (data.items || []).map(requestRow);
@@ -2036,6 +2041,7 @@ function AppShell({ go }) {
           setQueue(queueData.items || []);
           setUser(account.user || null);
           setWorkspace(account.workspace || null);
+          if (siteData) setSiteIntegration(siteData);
           setLoadError("");
           setLastSync(new Date());
         }
@@ -2084,6 +2090,7 @@ function AppShell({ go }) {
     ["published", FileCheck2, en ? "Published" : "Публикации"],
     ["analytics", BarChart3, en ? "Analytics" : "Аналитика"],
     ["agents", Sparkles, en ? "AI agents" : "ИИ-агенты"],
+    ["site", Globe2, en ? "Website" : "Сайт"],
     ["workspace", Users, en ? "Team & access" : "Команда и доступы"],
   ];
   const addRequest = async (brief, options = {}) => {
@@ -2171,7 +2178,17 @@ function AppShell({ go }) {
     if (pipelineLiveEnabled && !demoMode) await pipelineApi.logout();
     go("login");
   };
+  const refreshSiteIntegration = async () => {
+    if (!pipelineLiveEnabled || demoMode) return;
+    try {
+      const data = await pipelineApi.getSiteIntegration();
+      setSiteIntegration(data);
+    } catch {
+      // The Site page shows its own retry state when data is unavailable.
+    }
+  };
   const extraTitles = {
+    site: en ? "Website" : "Сайт",
     subscription: en ? "Plan and limits" : "Тариф и лимиты",
     reports: en ? "Reports" : "Отчёты",
   };
@@ -2189,6 +2206,7 @@ function AppShell({ go }) {
     subscription: { title: en ? "How to read your plan and limits" : "Как читать тариф и лимиты", intro: en ? "This screen shows the current plan, the article allowance and the remaining balance." : "Здесь видно текущий тариф, доступный объём статей и остаток лимита.", result: en ? "You will know how many materials are still available and when to renew your plan." : "Вы поймёте, сколько материалов ещё доступно и когда обновить тариф.", tip: en ? "The allowance is checked before a new material is created." : "Лимит проверяется перед созданием нового материала.", action: () => go("pricing"), actionLabel: en ? "View plans" : "Посмотреть тарифы", steps: en ? ["Review the current plan and price", "Check the used and remaining article allowance", "Open the pricing page to compare volumes"] : ["Проверьте текущий тариф и стоимость", "Посмотрите, сколько статей использовано и осталось", "Откройте страницу тарифов, чтобы сравнить объёмы"] },
     reports: { title: en ? "How to read the pipeline report" : "Как читать отчёт конвейера", intro: en ? "The report shows how materials are distributed across stages and how the queue is doing." : "Отчёт показывает распределение материалов по этапам и состояние очереди.", result: en ? "You will see where materials are and what needs attention." : "Вы увидите, где находятся материалы и что требует внимания.", tip: en ? "The report is built from the secure pipeline storage and does not expose service data." : "Отчёт строится по данным защищённого хранилища конвейера и не раскрывает служебные данные.", action: () => navigate("requests"), actionLabel: en ? "Open materials" : "Открыть материалы", steps: en ? ["Review total, today's and queue counts", "Check the stage distribution", "Open materials to act on a specific item"] : ["Посмотрите общее число, количество за сегодня и очередь", "Проверьте распределение материалов по этапам", "Откройте материалы, чтобы перейти к нужному пункту"] },
     workspace: { title: en ? "Team and access" : "Как управлять командой и доступами", intro: en ? "Keep company information and team permissions current here." : "Здесь поддерживаются в актуальном состоянии данные компании и доступы команды.", result: en ? "Everyone sees only the workspace and actions appropriate to their role." : "Каждый участник видит только своё рабочее пространство и доступные ему действия.", tip: en ? "Give the minimum role needed for a task; access can be expanded later." : "Назначайте минимально необходимую роль — расширить доступ можно позже.", action: () => setSectionGuideOpen(false), actionLabel: en ? "Review access" : "Проверить доступы", steps: en ? ["Update the company name when needed", "Check your current role and scope of access", "Invite teammates with the appropriate role"] : ["При необходимости обновите название компании", "Проверьте свою роль и уровень доступа", "Пригласите участников с подходящей ролью"] },
+    site: { title: en ? "How to connect your website" : "Как подключить сайт", intro: en ? "Connect your website once and publish approved materials with one click — without copying text manually." : "Подключите сайт один раз, чтобы публиковать одобренные материалы в один клик — без ручного копирования текста.", result: en ? "Approved materials go straight to your WordPress, webhook or publication feed." : "Одобренные материалы уходят прямо в ваш WordPress, webhook или ленту публикаций.", tip: en ? "If publishing fails, the material stays approved and ready — fix the connection and retry." : "Если публикация не прошла, материал остаётся готовым к публикации — исправьте подключение и повторите.", steps: en ? ["Choose a method: WordPress, webhook or publication feed", "Save the connection details — they are shown once", "Test the connection until the status turns connected", "Publish approved materials from the Publication tab"] : ["Выберите способ: WordPress, webhook или лента публикаций", "Сохраните данные подключения — они показываются один раз", "Проверьте соединение до статуса «Подключено»", "Публикуйте одобренные материалы из вкладки «Публикация»"] },
   };
   const activeGuide = create
     ? { title: en ? "How to create a material" : "Как создать материал", intro: en ? "Choose the right starting point and Askwise will turn it into a structured brief." : "Выберите подходящую точку входа — Askwise соберёт из неё структурированный бриф.", result: en ? "You will create a clear brief that can move safely to the next stage." : "Вы создадите понятный бриф, который можно безопасно передать на следующий этап.", tip: en ? "Use a topic from the plan when the direction is already approved." : "Выбирайте тему из плана, если направление уже согласовано.", action: () => setSectionGuideOpen(false), actionLabel: en ? "Choose a starting point" : "Выбрать точку входа", steps: en ? ["Choose a topic from the plan, your own topic, or a news event", "Answer the short brief questions", "Review the brief before launching the next stage"] : ["Выберите тему из плана, свою тему или новостной повод", "Ответьте на короткие вопросы брифа", "Проверьте бриф перед запуском следующего этапа"] }
@@ -2281,7 +2299,7 @@ function AppShell({ go }) {
         {create ? (
           <NewMaterial cancel={() => setCreate(false)} submit={addRequest} />
         ) : selected ? (
-          <RequestDetail request={selected} back={() => setSelected(null)} />
+          <RequestDetail request={selected} back={() => setSelected(null)} siteIntegration={siteIntegration} onOpenSite={() => navigate("site")} />
         ) : tab === "overview" ? (
           <Overview setTab={navigate} requests={allRequests} loading={loading} demoMode={demoMode} tourOpen={tourOpen} setTourOpen={setTourOpen} tourStep={tourStep} setTourStep={setTourStep} />
         ) : tab === "plan" ? (
@@ -2349,6 +2367,15 @@ function AppShell({ go }) {
           />
         ) : tab === "agents" ? (
           <AgentsBoard requests={allRequests} loading={loading} />
+        ) : tab === "site" ? (
+          <SiteIntegration
+            data={siteIntegration}
+            loading={loading && !siteIntegration}
+            en={en}
+            demoMode={demoMode}
+            onChange={setSiteIntegration}
+            refresh={refreshSiteIntegration}
+          />
         ) : tab === "subscription" ? (
           <SubscriptionStatus go={go} createdCount={allRequests.length} user={user} />
         ) : tab === "workspace" ? (
@@ -3780,13 +3807,13 @@ function PublicationTracker({ requests, loading, apiError }) {
     </section>
   );
 }
-function RequestDetail({ request, back }) {
+function RequestDetail({ request, back, siteIntegration, onOpenSite }) {
   const { lang } = useLanguage();
   const en = lang === "en";
   const [view, setView] = useState("overview"),
     [live, setLive] = useState(request.raw || null),
     [artifacts, setArtifacts] = useState(null),
-    [loading, setLoading] = useState(pipelineLiveEnabled),
+    [loading, setLoading] = useState(pipelineLiveEnabled && !request.raw),
     [error, setError] = useState(""),
     [running, setRunning] = useState(false),
     [confirming, setConfirming] = useState(false),
@@ -3856,7 +3883,29 @@ function RequestDetail({ request, back }) {
       setLive(result.item);
       const latest = await pipelineApi.getArtifacts(current.id);
       setArtifacts(latest.item);
-      setNotice("Публикация запущена. Отчёт появится во вкладке «Публикация».");
+      const report = latest.item?.publicationReport;
+      if (report && !report.ok) {
+        setNotice("");
+        setError(
+          (en ? "Publication failed: " : "Публикация не выполнена: ") +
+            (report.summary ||
+              (en
+                ? "check the website connection in the Website section."
+                : "проверьте подключение сайта в разделе «Сайт».")),
+        );
+      } else if (report?.ok) {
+        setError("");
+        setNotice(
+          (en ? "Material published: " : "Материал опубликован: ") +
+            (report.url || report.summary),
+        );
+      } else {
+        setNotice(
+          en
+            ? "Publication started. The report will appear in the Publication tab."
+            : "Публикация запущена. Отчёт появится во вкладке «Публикация».",
+        );
+      }
     } catch (e) {
       setError(e.message || "Не удалось опубликовать материал.");
     } finally {
@@ -3996,6 +4045,71 @@ function RequestDetail({ request, back }) {
           )}
         </div>
       </div>
+      {pipelineLiveEnabled && live?.status === "approved" && siteIntegration && (() => {
+        const integration = siteIntegration.integration;
+        const legacy = siteIntegration.legacyPublishing;
+        if (!integration && !legacy) {
+          return (
+            <div className="publish-target-banner warn" role="status">
+              <AlertCircle size={17} />
+              <div>
+                <b>{en ? "No website is connected yet" : "Сайт ещё не подключён"}</b>
+                <span>
+                  {en
+                    ? "The material has nowhere to publish. Connect your website once and publishing will be available here."
+                    : "Материалу некуда публиковаться. Подключите сайт — после этого публикация станет доступна прямо здесь."}
+                </span>
+              </div>
+              <button className="ghost" onClick={onOpenSite}>
+                <Globe2 size={15} /> {en ? "Connect website" : "Подключить сайт"}
+              </button>
+            </div>
+          );
+        }
+        const providerLabel = integration
+          ? integration.provider === "wordpress"
+            ? "WordPress"
+            : integration.provider === "webhook"
+              ? "Webhook"
+              : en
+                ? "Publication feed"
+                : "Лента публикаций"
+          : "";
+        return (
+          <div className="publish-target-banner ready" role="status">
+            <Globe2 size={17} />
+            <div>
+              <b>
+                {integration
+                  ? en
+                    ? `Publishing to “${integration.name}”`
+                    : `Публикация на сайт «${integration.name}»`
+                  : en
+                    ? "Publishing through the existing contour"
+                    : "Публикация через подключённый контур"}
+              </b>
+              <span>
+                {integration
+                  ? `${providerLabel} · ${
+                      integration.status === "connected"
+                        ? en
+                          ? "connection verified"
+                          : "соединение проверено"
+                        : en
+                          ? "connection not verified yet"
+                          : "соединение ещё не проверено"
+                    }`
+                  : en
+                    ? "The current workspace already has an active publishing pipeline."
+                    : "В текущем пространстве уже действует подключённый контур публикации."}
+              </span>
+            </div>
+            <button className="ghost" onClick={onOpenSite}>
+              {en ? "Manage" : "Настроить"}
+            </button>
+          </div>
+        );
+      })()}
       {confirming && (
         <div className="run-confirm">
           <div>
@@ -5171,12 +5285,11 @@ function PublishView() {
               ["Источники и provenance приложены", true],
               ["Визуальные слоты готовы", true],
               ["Все внутренние ссылки существуют", true],
-              ["Публикационный API подключён", false],
+              ["Сайт для публикации подключён", true],
             ].map(([x, ok]) => (
               <p key={x} className={ok ? "ok" : "pending"}>
                 {ok ? <Check /> : <Clock3 />}
                 {x}
-                {!ok && <span>подключим при интеграции</span>}
               </p>
             ))}
           </div>
@@ -5888,6 +6001,16 @@ function LiveHistory({ artifact, requestId }) {
   );
 }
 function LivePublication({ artifact }) {
+  const channelLabels = {
+    wordpress: "WordPress",
+    webhook: "Webhook",
+    feed: "Лента публикаций",
+    content_api: "Content API",
+  };
+  const isSiteError = (issue) =>
+    issue.owner === "system" &&
+    (issue.code === "site_not_connected" ||
+      String(issue.code || "").startsWith("site_integration"));
   return (
     <section className="live-artifact">
       <div className="artifact-head">
@@ -5909,15 +6032,26 @@ function LivePublication({ artifact }) {
         <div>
           <small>РЕЗУЛЬТАТ</small>
           <h3>{artifact.summary}</h3>
-          <p>Время: {new Date(artifact.publishedAt).toLocaleString("ru-RU")}</p>
+          <p>
+            Время: {new Date(artifact.publishedAt).toLocaleString("ru-RU")}
+            {artifact.channel
+              ? ` · ${channelLabels[artifact.channel] || artifact.channel}`
+              : ""}
+            {artifact.integrationName ? ` · ${artifact.integrationName}` : ""}
+          </p>
           {artifact.url && (
             <a href={artifact.url} target="_blank" rel="noreferrer">
-              Открыть опубликованный материал <ArrowUpRight size={14} />
+              {artifact.channel === "feed"
+                ? "Открыть сайт"
+                : "Открыть опубликованный материал"}{" "}
+              <ArrowUpRight size={14} />
             </a>
           )}
         </div>
         <aside>
-          <small>HTTP</small>
+          <small>
+            {artifact.channel === "feed" ? "ЛЕНТА" : "HTTP"}
+          </small>
           <b>{artifact.statusCode || "—"}</b>
           <span>{artifact.updated ? "обновлено" : "новая публикация"}</span>
         </aside>
@@ -5934,15 +6068,20 @@ function LivePublication({ artifact }) {
               </span>
               <div>
                 <b>{issue.message}</b>
-                <p>{issue.owner}</p>
+                <p>
+                  {isSiteError(issue)
+                    ? "Подключение сайта"
+                    : issue.owner}
+                </p>
               </div>
             </article>
           ))}
         </div>
       )}
       <div className="api-state">
-        Запуск публикации через веб‑интерфейс намеренно закрыт. Этот экран
-        показывает только отчёт конвейера.
+        {artifact.ok
+          ? "Материал передан на сайт и переведён в мониторинг."
+          : "Материал остался готовым к публикации. Исправьте подключение в разделе «Сайт» и нажмите «Опубликовать» ещё раз — конвейер не отправит текст на доработку из-за ошибки сайта."}
       </div>
     </section>
   );
