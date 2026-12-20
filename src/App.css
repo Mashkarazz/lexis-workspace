@@ -25610,3 +25610,15 @@ main.new-landing .final-cta h2 > span {
     transform: none!important;
   }
 }
+
+/* Desktop sub-page headlines: keep two balanced lines on How it works and Pricing. */
+@media (min-width: 901px) {
+  .public-theme.public-theme .public-how .timeline-module > h2 {
+    max-width: 800px!important;
+  }
+  .public-theme.public-theme .public-pricing .page-hero h1 {
+    max-width: 710px!important;
+    font-size: clamp(48px, 4.55vw, 68px)!important;
+    line-height: .9!important;
+  }
+}
