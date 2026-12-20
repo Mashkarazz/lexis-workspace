@@ -24480,7 +24480,7 @@ main.new-landing .final-cta h2 > span {
 /* Desktop 1201px+: wider full-bleed layout with natural gutters and no visible seams. */
 @media (min-width: 1201px) {
   :root {
-    --aw-desktop-gutter: max(32px, calc((100% - 1440px) / 2));
+    --aw-desktop-gutter: max(32px, calc((100% - 1240px) / 2));
   }
 
   /* Main landing: every section is full-bleed; content shares one inset gutter. */
@@ -24502,7 +24502,7 @@ main.new-landing .final-cta h2 > span {
   }
   main.new-landing .final-cta {
     width: calc(100% - 64px)!important;
-    max-width: 1440px!important;
+    max-width: 1240px!important;
     margin-left: auto!important;
     margin-right: auto!important;
   }
@@ -24534,7 +24534,7 @@ main.new-landing .final-cta h2 > span {
     right: calc(var(--aw-desktop-gutter) + 4px)!important;
   }
   .public-theme .public-how .page-hero::before {
-    right: max(5%, calc((100% - 1440px) / 2))!important;
+    right: max(5%, calc((100% - 1240px) / 2))!important;
   }
 
   .public-theme .public-pricing .pricing-intro,
@@ -24556,7 +24556,7 @@ main.new-landing .final-cta h2 > span {
   .public-theme .quality-detail-module,
   .public-theme .public-page .page-art {
     width: calc(100% - 64px)!important;
-    max-width: 1440px!important;
+    max-width: 1240px!important;
     margin-left: auto!important;
     margin-right: auto!important;
   }
