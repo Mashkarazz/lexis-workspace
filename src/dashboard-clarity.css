@@ -1,0 +1,1392 @@
+/* Dashboard clarity layer.
+   Loaded last on purpose: it refines heading weight, scale, contrast and spacing
+   without changing grid/flex placement or section order in the workspace. */
+
+.app-shell .dashboard {
+  --dash-ink: #1c2740;
+  --dash-muted: #5c6a84;
+  --dash-soft: #66748d;
+  --dash-line: #e0e7f1;
+  --dash-line-soft: #e9eef5;
+  --dash-accent: #1a66d6;
+  --dash-overline: #2f64c6;
+}
+
+/* ---------- Shell: lighter navigation and compact page header ---------- */
+
+.app-shell .app-nav > small {
+  color: #65728a !important;
+  font: 600 9.5px/1.2 Manrope, Arial, sans-serif !important;
+  letter-spacing: .09em !important;
+}
+.app-shell .app-nav > button {
+  color: #53617a !important;
+  font-weight: 600 !important;
+}
+.app-shell .app-nav > button.selected {
+  color: #1a66d6 !important;
+  font-weight: 600 !important;
+}
+.app-shell .app-nav button em {
+  font-weight: 600 !important;
+}
+.app-shell .nav-bottom > button,
+.app-shell .nav-bottom .nav-tour,
+.app-shell .nav-bottom .nav-support {
+  color: #55637d !important;
+  font-weight: 600 !important;
+  border-radius: 9px !important;
+}
+.app-shell .nav-bottom > button:hover,
+.app-shell .nav-bottom .nav-tour:hover,
+.app-shell .nav-bottom .nav-support:hover {
+  background: #f4f7ff !important;
+  color: #1a66d6 !important;
+}
+.app-shell .profile-trigger {
+  border: 1px solid var(--dash-line) !important;
+  border-radius: 12px !important;
+  background: #f8faff !important;
+  color: #26324a !important;
+  box-shadow: none !important;
+}
+.app-shell .profile-trigger:hover {
+  border-color: #c5d5f3 !important;
+  background: #f1f6ff !important;
+}
+.app-shell .profile-avatar {
+  border: 1px solid #d9e5fb !important;
+  background: #e8f0ff !important;
+  color: #2f64c6 !important;
+  font-weight: 600 !important;
+}
+.app-shell .profile-trigger b {
+  color: #26324a !important;
+  font-weight: 600 !important;
+}
+.app-shell .profile-trigger em {
+  color: #5f6d86 !important;
+  font-weight: 500 !important;
+}
+.app-shell .profile-menu {
+  border: 1px solid var(--dash-line) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 14px 34px rgb(24 58 100 / .12) !important;
+}
+.app-shell .profile-menu > div {
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .profile-menu > div b {
+  color: #26324a !important;
+  font-weight: 600 !important;
+}
+.app-shell .profile-menu > div small {
+  color: #5f6d86 !important;
+}
+.app-shell .profile-menu button {
+  border-radius: 8px !important;
+  color: #4f5f7a !important;
+  font-weight: 500 !important;
+}
+.app-shell .profile-menu button:hover {
+  background: #f2f6ff !important;
+  color: #1a66d6 !important;
+}
+
+.app-shell .dashboard .dash-head {
+  align-items: flex-start !important;
+  gap: 18px !important;
+  margin: 0 auto 14px !important;
+  padding-bottom: 15px !important;
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .dash-head > div > small:first-child {
+  margin-bottom: 5px !important;
+  color: #5f6d86 !important;
+  font: 600 10px/1.25 Manrope, Arial, sans-serif !important;
+  letter-spacing: .085em !important;
+}
+.app-shell .dashboard .dash-head h1 {
+  margin: 0 !important;
+  color: var(--dash-ink) !important;
+  font: 600 clamp(25px, 2.2vw, 30px)/1.15 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.022em !important;
+}
+.app-shell .dashboard .live-connection {
+  margin-top: 8px !important;
+  color: #5f6d86 !important;
+  font: 600 10px/1.35 Manrope, Arial, sans-serif !important;
+  letter-spacing: .05em !important;
+}
+.app-shell .dashboard .dash-actions {
+  gap: 8px !important;
+}
+.app-shell .dashboard .section-guide-trigger {
+  min-height: 38px !important;
+  padding: 0 12px !important;
+  color: #55637d !important;
+  font: 600 12px/1 Manrope, Arial, sans-serif !important;
+}
+.app-shell .dashboard .dash-head .cta {
+  min-height: 38px !important;
+  padding: 0 15px !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .cta,
+.app-shell .dashboard .ghost,
+.app-shell .dashboard .mini {
+  font-weight: 600 !important;
+}
+
+/* Workspace identity strip: quieter, still in the same place. */
+.app-shell .dashboard .workspace-context {
+  max-width: 1200px !important;
+  margin: 0 auto 20px !important;
+  padding: 9px 12px !important;
+  border: 1px solid var(--dash-line) !important;
+  border-radius: 11px !important;
+  background: rgb(255 255 255 / .72) !important;
+  box-shadow: none !important;
+}
+.app-shell .dashboard .workspace-context-mark {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 9px !important;
+  background: #edf3ff !important;
+}
+.app-shell .dashboard .workspace-context small {
+  color: #64718a !important;
+  font: 600 9.5px/1.2 Manrope, Arial, sans-serif !important;
+  letter-spacing: .065em !important;
+}
+.app-shell .dashboard .workspace-context b {
+  margin-top: 2px !important;
+  color: #2a3550 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .workspace-context .workspace-mode {
+  min-height: 23px !important;
+  padding: 0 8px !important;
+  font: 600 9.5px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: .035em !important;
+}
+.app-shell .dashboard .workspace-context p {
+  margin: 0 0 0 4px !important;
+  padding-left: 14px !important;
+  color: #606e87 !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+}
+
+/* ---------- Shared heading and overline system ---------- */
+
+.app-shell .dashboard .control-intro small,
+.app-shell .dashboard .queue-intro small,
+.app-shell .dashboard .generated-plan-head small,
+.app-shell .dashboard .publication-tracker-head small,
+.app-shell .dashboard .agents-head small,
+.app-shell .dashboard .workspace-settings-head small,
+.app-shell .dashboard .subscription-head small,
+.app-shell .dashboard .analytics-head .analytics-eyebrow,
+.app-shell .dashboard .plan-builder > small,
+.app-shell .dashboard .plan-empty > small,
+.app-shell .dashboard .new-material > small,
+.app-shell .dashboard .brief-form > small,
+.app-shell .dashboard .detail-top small,
+.app-shell .dashboard .agent-route > small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .085em !important;
+  text-transform: uppercase;
+}
+
+.app-shell .dashboard .control-intro h2,
+.app-shell .dashboard .queue-intro h2,
+.app-shell .dashboard .generated-plan-head h2,
+.app-shell .dashboard .publication-tracker-head h2,
+.app-shell .dashboard .agents-page > .agents-head h2,
+.app-shell .dashboard .workspace-settings-head h2,
+.app-shell .dashboard .subscription-head h2,
+.app-shell .dashboard .analytics-head h2,
+.app-shell .dashboard .plan-builder h2,
+.app-shell .dashboard .plan-empty h2,
+.app-shell .dashboard .new-material h2,
+.app-shell .dashboard .brief-form h2 {
+  color: var(--dash-ink) !important;
+  font: 600 clamp(24px, 2vw, 28px)/1.17 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.024em !important;
+  text-wrap: balance;
+}
+.app-shell .dashboard .control-intro h2 em,
+.app-shell .dashboard .queue-intro h2 em,
+.app-shell .dashboard .generated-plan-head h2 em,
+.app-shell .dashboard .agents-head h2 em,
+.app-shell .dashboard .workspace-settings-head h2 em,
+.app-shell .dashboard .subscription-head h2 em,
+.app-shell .dashboard .analytics-head h2 em,
+.app-shell .dashboard .plan-builder h2 em,
+.app-shell .dashboard .plan-empty h2 em,
+.app-shell .dashboard .new-material h2 em,
+.app-shell .dashboard .brief-form h2 em {
+  color: var(--dash-accent) !important;
+  font-style: normal !important;
+}
+
+.app-shell .dashboard .queue-intro,
+.app-shell .dashboard .generated-plan-head,
+.app-shell .dashboard .publication-tracker-head,
+.app-shell .dashboard .agents-page > .agents-head,
+.app-shell .dashboard .analytics-head {
+  min-height: 0 !important;
+  padding: 24px 28px !important;
+  border-radius: 16px !important;
+}
+.app-shell .dashboard .queue-intro,
+.app-shell .dashboard .generated-plan-head,
+.app-shell .dashboard .publication-tracker-head,
+.app-shell .dashboard .agents-page > .agents-head {
+  margin-bottom: 16px !important;
+}
+.app-shell .dashboard .analytics-head {
+  margin-bottom: 0 !important;
+}
+.app-shell .dashboard .queue-intro p,
+.app-shell .dashboard .generated-plan-head p,
+.app-shell .dashboard .publication-tracker-head p,
+.app-shell .dashboard .agents-head p,
+.app-shell .dashboard .workspace-settings-intro p,
+.app-shell .dashboard .subscription-head p,
+.app-shell .dashboard .analytics-head p,
+.app-shell .dashboard .plan-builder h2 + p,
+.app-shell .dashboard .plan-empty > p,
+.app-shell .dashboard .new-material > p,
+.app-shell .dashboard .brief-form > p {
+  color: var(--dash-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+}
+.app-shell .dashboard .publication-tracker-head::after,
+.app-shell .dashboard .agents-head::after,
+.app-shell .dashboard .generated-plan-head::after,
+.app-shell .dashboard .queue-intro::after,
+.app-shell .dashboard .workspace-settings-head::after,
+.app-shell .dashboard .analytics-head::after,
+.app-shell .dashboard .new-material::after,
+.app-shell .dashboard .result-preview::after {
+  opacity: .5;
+}
+.app-shell .dashboard .topic-status,
+.app-shell .dashboard .workspace-isolated,
+.app-shell .dashboard .subscription-draft,
+.app-shell .dashboard .analytics-status-chip {
+  font-weight: 600 !important;
+  letter-spacing: .04em !important;
+  color: var(--dash-overline) !important;
+}
+
+/* ---------- Overview ---------- */
+
+.app-shell .dashboard .control-intro {
+  padding: 4px 0 16px !important;
+  margin: 0 0 10px !important;
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .control-intro h2 {
+  max-width: 680px !important;
+  margin: 8px 0 0 !important;
+}
+.app-shell .dashboard .control-intro > p {
+  max-width: 420px !important;
+  margin: 0 0 2px !important;
+  color: var(--dash-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.62 !important;
+}
+
+.app-shell .dashboard .first-result-card {
+  min-height: 0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 22px rgb(24 58 100 / .05) !important;
+}
+.app-shell .dashboard .first-result-card > div {
+  padding: 24px 30px !important;
+}
+.app-shell .dashboard .first-result-card > div > small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .085em !important;
+}
+.app-shell .dashboard .first-result-card h2 {
+  max-width: 640px !important;
+  margin: 11px 0 9px !important;
+  color: var(--dash-ink) !important;
+  font: 600 clamp(21px, 1.75vw, 24px)/1.22 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.02em !important;
+}
+.app-shell .dashboard .first-result-card p {
+  margin-bottom: 18px !important;
+  color: var(--dash-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.58 !important;
+}
+.app-shell .dashboard .first-result-card .cta {
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .result-preview {
+  margin: 16px 16px 16px 0 !important;
+  padding: 18px !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 20px rgb(24 58 100 / .06) !important;
+}
+.app-shell .dashboard .result-preview-top {
+  padding-bottom: 12px !important;
+}
+.app-shell .dashboard .result-preview-top small,
+.app-shell .dashboard .result-preview-paper > small {
+  color: #5f6d86 !important;
+  font: 600 9.5px/1.25 Manrope, Arial, sans-serif !important;
+  letter-spacing: .055em !important;
+}
+.app-shell .dashboard .result-preview-top b {
+  color: #2c3850 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .result-preview-paper {
+  margin-top: 12px !important;
+  padding: 14px !important;
+}
+.app-shell .dashboard .result-preview-paper strong {
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+.app-shell .dashboard .result-preview-paper > div {
+  color: #3d7863 !important;
+  font-size: 10.5px !important;
+}
+
+.app-shell .dashboard .control-stats article {
+  min-height: 132px !important;
+  padding: 17px 19px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .control-stats article:nth-child(1),
+.app-shell .dashboard .control-stats article:nth-child(2),
+.app-shell .dashboard .control-stats article:nth-child(3) {
+  border-top-width: 2px !important;
+}
+.app-shell .dashboard .control-stats small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .control-stats b {
+  margin: 11px 0 4px !important;
+  color: var(--dash-ink) !important;
+  font: 600 31px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.035em !important;
+}
+.app-shell .dashboard .control-stats span {
+  color: #5f6d86 !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+.app-shell .dashboard .control-stats button {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+.app-shell .dashboard .user-route {
+  padding: 20px 24px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .user-route small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .user-route h2 {
+  margin: 7px 0 16px !important;
+  color: var(--dash-ink) !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.015em !important;
+}
+.app-shell .dashboard .user-route li b {
+  color: #2a3650 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .user-route li small {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+}
+.app-shell .dashboard .user-route li span {
+  font-weight: 600 !important;
+}
+
+.app-shell .dashboard .control-panel {
+  padding: 20px 22px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .panel-head {
+  margin-bottom: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .panel-head small,
+.app-shell .dashboard .control-panel small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .panel-head h2 {
+  margin: 6px 0 0 !important;
+  color: var(--dash-ink) !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.015em !important;
+}
+.app-shell .dashboard .panel-head button {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .work-item {
+  padding: 13px 0 !important;
+}
+.app-shell .dashboard .work-item small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .035em !important;
+}
+.app-shell .dashboard .work-item b {
+  color: #2a3650 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .work-item p {
+  color: #64718a !important;
+  font-size: 11px !important;
+}
+.app-shell .dashboard .agent-line b {
+  color: #2a3650 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .agent-line small {
+  color: #5f6d86 !important;
+  font-weight: 600 !important;
+  letter-spacing: .02em !important;
+}
+.app-shell .dashboard .week-panel li span {
+  color: #2f64c6 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .week-panel li b {
+  color: #2a3650 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .week-panel li small {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+}
+.app-shell .dashboard .control-next {
+  padding: 18px 22px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(110deg, #f5f8ff, #f0f6ff) !important;
+  box-shadow: none !important;
+}
+.app-shell .dashboard .control-next small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .085em !important;
+}
+.app-shell .dashboard .control-next b {
+  color: #34425d !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .control-next .cta {
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .demo-caption {
+  color: #5f6d86 !important;
+  font-size: 11px !important;
+}
+
+/* ---------- AI agents ---------- */
+
+.app-shell .dashboard .workflow-legend span {
+  color: #56657f !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .agent-board article {
+  min-height: 220px !important;
+  padding: 18px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .agent-board article::before {
+  height: 2px !important;
+}
+.app-shell .dashboard .agent-top span {
+  color: #5f6d86 !important;
+  font: 600 9.5px/1.2 Manrope, Arial, sans-serif !important;
+  letter-spacing: .06em !important;
+}
+.app-shell .dashboard .agent-top span em {
+  color: #2f64c6 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .agent-board h3 {
+  margin: 28px 0 7px !important;
+  color: var(--dash-ink) !important;
+  font: 600 16px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.012em !important;
+}
+.app-shell .dashboard .agent-board p {
+  color: var(--dash-muted) !important;
+  font-size: 11px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .agent-board article > div:last-child {
+  padding-top: 12px !important;
+  border-top-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .agent-board article > div:last-child b {
+  color: #2f64c6 !important;
+  font: 600 18px/1 Manrope, Arial, sans-serif !important;
+}
+.app-shell .dashboard .agent-board article > div:last-child small {
+  color: #5f6d86 !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .agent-board article > div:last-child strong {
+  color: #3d60a8 !important;
+  font-weight: 600 !important;
+  letter-spacing: .02em !important;
+}
+.app-shell .dashboard .agent-board article.active > div:last-child strong {
+  color: #2b7459 !important;
+}
+.app-shell .dashboard .agent-route {
+  padding: 20px 24px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .agent-route span {
+  color: #56657f !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .agent-route b {
+  font-weight: 600 !important;
+}
+
+/* ---------- Materials ---------- */
+
+.app-shell .dashboard .requests-page > .request-filter {
+  padding: 12px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .requests-page .search {
+  border-color: #dbe3ee !important;
+  background: #f8f9fc !important;
+}
+.app-shell .dashboard .requests-page .search input {
+  color: #2b3750 !important;
+  font-size: 13px !important;
+}
+.app-shell .dashboard .requests-page .search input::placeholder {
+  color: #66748d !important;
+}
+.app-shell .dashboard .request-filter .filter-trigger {
+  color: #53617a !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .requests-page .status-filters button {
+  color: #56657f !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .requests-page .api-state {
+  color: #56657f !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .request-list > section {
+  margin-bottom: 20px !important;
+}
+.app-shell .dashboard .request-list > section > h2 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin: 0 0 9px !important;
+  color: #56657f !important;
+  font: 600 12px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+.app-shell .dashboard .request-list > section > h2::after {
+  height: 1px !important;
+  flex: 1 !important;
+  background: #e3e9f1 !important;
+  content: "" !important;
+}
+.app-shell .dashboard .request-list > section > h2 span {
+  display: grid !important;
+  width: 20px !important;
+  height: 20px !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 1px solid #d9e2ee !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: #4f5f7a !important;
+  font-size: 10px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .request-list b {
+  color: #26324a !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .request-list small {
+  color: #5f6d86 !important;
+  font: 500 10.5px/1.35 Manrope, Arial, sans-serif !important;
+  letter-spacing: .01em !important;
+}
+.app-shell .dashboard .request-list .req-status {
+  font-weight: 600 !important;
+  letter-spacing: .02em !important;
+}
+.app-shell .dashboard .request-list .material-next {
+  color: #5f6d86 !important;
+  font-size: 11px !important;
+}
+.app-shell .dashboard .request-list .no-results {
+  color: #5f6d86 !important;
+}
+
+/* ---------- Published list ---------- */
+
+.app-shell .dashboard .publications-page .api-state {
+  color: #56657f !important;
+}
+.app-shell .dashboard .publication-summary {
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+.app-shell .dashboard .publication-summary article {
+  min-height: 122px !important;
+  padding: 19px 22px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .publication-summary article::before {
+  height: 2px !important;
+}
+.app-shell .dashboard .publication-summary small,
+.app-shell .dashboard .publication-info > small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .publication-summary b {
+  display: block !important;
+  margin: 11px 0 4px !important;
+  color: var(--dash-ink) !important;
+  font: 600 31px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.035em !important;
+}
+.app-shell .dashboard .publication-summary span {
+  color: #5f6d86 !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .publication-feed {
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .publication-info h3 {
+  margin: 6px 0 5px !important;
+  color: var(--dash-ink) !important;
+  font: 600 15.5px/1.35 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.01em !important;
+}
+.app-shell .dashboard .publication-info p {
+  color: var(--dash-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .publication-info > span {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+}
+.app-shell .dashboard .publication-state b {
+  font-weight: 600 !important;
+  letter-spacing: .04em !important;
+}
+.app-shell .dashboard .publication-state a,
+.app-shell .dashboard .publication-state > span {
+  color: #2f64c6 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- Analytics ---------- */
+
+.app-shell .dashboard .analytics-page {
+  gap: 14px !important;
+}
+.app-shell .dashboard .analytics-head h2 {
+  margin: 9px 0 10px !important;
+}
+.app-shell .dashboard .analytics-head p {
+  max-width: 610px !important;
+  font-size: 13px !important;
+}
+.app-shell .dashboard .analytics-refresh {
+  color: #55637d !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-kpi {
+  padding: 17px 19px 15px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .analytics-kpi::before {
+  height: 2px !important;
+}
+.app-shell .dashboard .analytics-kpi small {
+  color: #5f6d86 !important;
+  font: 600 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .analytics-kpi b {
+  font: 600 30px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.035em !important;
+}
+.app-shell .dashboard .analytics-kpi span {
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+}
+.app-shell .dashboard .analytics-panel {
+  padding: 20px 22px 18px !important;
+  border-radius: 15px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .analytics-panel-head {
+  margin-bottom: 12px !important;
+}
+.app-shell .dashboard .analytics-panel-head small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .analytics-panel-head h3 {
+  margin: 6px 0 0 !important;
+  color: var(--dash-ink) !important;
+  font: 600 17px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.012em !important;
+}
+.app-shell .dashboard .analytics-panel-head p {
+  color: #5f6d86 !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+.app-shell .dashboard .analytics-seg button {
+  color: #55637d !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-seg button.active {
+  color: #1a66d6 !important;
+}
+.app-shell .dashboard .analytics-legend {
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+}
+.app-shell .dashboard .analytics-chart-readout {
+  color: #4f5f7a !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-chart-y,
+.app-shell .dashboard .analytics-bar-label {
+  color: #5f6e87 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-bar-col.has-data .analytics-bar-label {
+  color: #44546e !important;
+}
+.app-shell .dashboard .analytics-search input {
+  color: #26324a !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .analytics-search input::placeholder {
+  color: #66748d !important;
+}
+.app-shell .dashboard .analytics-export {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-table-head {
+  color: #56657f !important;
+  font: 600 9.5px/1.2 Manrope, Arial, sans-serif !important;
+  letter-spacing: .06em !important;
+}
+.app-shell .dashboard .analytics-date b {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-date small,
+.app-shell .dashboard .analytics-article-meta,
+.app-shell .dashboard .analytics-updates small {
+  color: #5f6e87 !important;
+}
+.app-shell .dashboard .analytics-article-title {
+  color: #24304a !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-updates {
+  color: #4f5f7a !important;
+}
+.app-shell .dashboard .analytics-updates b,
+.app-shell .dashboard .analytics-chart-readout em,
+.app-shell .dashboard .analytics-kpi:nth-child(3) b {
+  color: #0d7b80 !important;
+}
+.app-shell .dashboard .analytics-updates b {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-updates.is-empty {
+  color: #66748d !important;
+}
+.app-shell .dashboard .analytics-updates.is-empty b {
+  color: #66748d !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-table-foot {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .analytics-open-link {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .analytics-row-actions button {
+  color: #5f6d86 !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .analytics-list-empty,
+.app-shell .dashboard .analytics-empty p,
+.app-shell .dashboard .analytics-skeleton {
+  color: #5f6d86 !important;
+}
+
+/* ---------- Content plan ---------- */
+
+.app-shell .dashboard .plan-empty {
+  padding-top: 44px !important;
+}
+.app-shell .dashboard .plan-empty h2 {
+  margin: 11px 0 12px !important;
+}
+.app-shell .dashboard .plan-empty > p {
+  color: var(--dash-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.62 !important;
+}
+.app-shell .dashboard .plan-empty-meta span {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 29px !important;
+  padding: 0 10px !important;
+  border: 1px solid #dbe4f0 !important;
+  border-radius: 999px !important;
+  background: #fff !important;
+  color: #4f5f7a !important;
+  font: 600 11px/1 Manrope, Arial, sans-serif !important;
+}
+.app-shell .dashboard .plan-empty .cta {
+  margin-top: 20px !important;
+}
+.app-shell .dashboard .plan-builder h2 {
+  margin: 10px 0 11px !important;
+}
+.app-shell .dashboard .generated-plan-head .ghost,
+.app-shell .dashboard .generated-plan-list .ghost {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .plan-usage {
+  gap: 12px !important;
+}
+.app-shell .dashboard .plan-usage b {
+  min-height: 104px !important;
+  padding: 17px 19px !important;
+  font-size: 30px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.035em !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .plan-usage b::before {
+  height: 2px !important;
+}
+.app-shell .dashboard .plan-usage b span {
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .generated-plan-list {
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .plan-order {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .generated-plan-list small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .06em !important;
+}
+.app-shell .dashboard .generated-plan-list h3 {
+  color: var(--dash-ink) !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.012em !important;
+}
+.app-shell .dashboard .generated-plan-list p {
+  color: #5f6d86 !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .plan-item-status {
+  font-weight: 600 !important;
+  letter-spacing: .03em !important;
+}
+
+/* ---------- Queue ---------- */
+
+.app-shell .dashboard .queue-status > span {
+  color: #56657f !important;
+}
+.app-shell .dashboard .queue-list article {
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .queue-number {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .queue-title small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .06em !important;
+}
+.app-shell .dashboard .queue-title h3 {
+  color: var(--dash-ink) !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.01em !important;
+}
+.app-shell .dashboard .queue-title p {
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+}
+.app-shell .dashboard .queue-actions button {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .empty-queue h3 {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.012em !important;
+}
+.app-shell .dashboard .empty-queue p {
+  color: #5f6d86 !important;
+}
+
+/* ---------- Material card ---------- */
+
+.app-shell .dashboard .detail-top {
+  padding: 4px 0 18px !important;
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .detail-top h2 {
+  max-width: 820px !important;
+  margin: 10px 0 12px !important;
+  color: var(--dash-ink) !important;
+  font: 600 clamp(23px, 1.9vw, 27px)/1.18 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.022em !important;
+}
+.app-shell .dashboard .detail-tags > span:not(.req-status):not(.risk),
+.app-shell .dashboard .detail-tags .risk {
+  color: #5f6d86 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .detail-tabs button,
+.app-shell .dashboard .fact-tabs button,
+.app-shell .dashboard .draft-actions > button {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .detail-card {
+  padding: 22px !important;
+  border-radius: 13px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .detail-card small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .detail-card h3 {
+  margin: 10px 0 !important;
+  color: var(--dash-ink) !important;
+  font-size: 19px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.015em !important;
+}
+.app-shell .dashboard .detail-card:not(.large) h3 {
+  font-size: 18px !important;
+}
+.app-shell .dashboard .detail-card p {
+  color: var(--dash-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.58 !important;
+}
+.app-shell .dashboard .detail-card .text-button {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .flow-note b,
+.app-shell .dashboard .status-flow b {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .brief-view .artifact-head small {
+  color: var(--dash-overline) !important;
+  font-family: Manrope, Arial, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .brief-view .artifact-head h3 {
+  color: var(--dash-ink) !important;
+  font-size: 21px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.015em !important;
+}
+.app-shell .dashboard .brief-view .brief-fields p {
+  color: #2a3650 !important;
+}
+.app-shell .dashboard .brief-view .brief-footer b {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .brief-view .brief-footer small {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .source-chips span,
+.app-shell .dashboard .validation-score h3,
+.app-shell .dashboard .review-decision h3,
+.app-shell .dashboard .review-notes h3,
+.app-shell .dashboard .approval-card h3 {
+  font-weight: 600 !important;
+}
+
+/* ---------- New material and brief form ---------- */
+
+.app-shell .dashboard .new-material {
+  min-height: 0 !important;
+  padding: 24px 28px 28px !important;
+  border-radius: 16px !important;
+}
+.app-shell .dashboard .brief-form {
+  padding: 24px 28px 28px !important;
+  border-radius: 16px !important;
+}
+.app-shell .dashboard .new-material h2,
+.app-shell .dashboard .brief-form h2 {
+  margin: 10px 0 11px !important;
+}
+.app-shell .dashboard .new-material .back-link,
+.app-shell .dashboard .brief-form .back-link {
+  margin-bottom: 22px !important;
+  color: #55637d !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .start-types b {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .start-types small,
+.app-shell .dashboard .kind-select small {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .form-actions .ghost {
+  color: #55637d !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- Team and access ---------- */
+
+.app-shell .dashboard .workspace-settings-head {
+  min-height: 0 !important;
+  padding: 24px 28px !important;
+  border-radius: 16px 16px 0 0 !important;
+}
+.app-shell .dashboard .workspace-settings-intro {
+  margin-bottom: 16px !important;
+  padding: 16px 28px 18px !important;
+  border-radius: 0 0 16px 16px !important;
+}
+.app-shell .dashboard .workspace-card {
+  padding: 20px 22px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .workspace-card::before {
+  height: 2px !important;
+}
+.app-shell .dashboard .workspace-card > small,
+.app-shell .dashboard .workspace-card-title small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .workspace-card h3 {
+  margin: 9px 0 7px !important;
+  color: var(--dash-ink) !important;
+  font: 600 17px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.012em !important;
+}
+.app-shell .dashboard .workspace-card > p,
+.app-shell .dashboard .workspace-access-note {
+  color: var(--dash-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+.app-shell .dashboard .workspace-form label,
+.app-shell .dashboard .invite-link {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .workspace-form input,
+.app-shell .dashboard .invite-form input,
+.app-shell .dashboard .invite-form select {
+  color: #26324a !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .workspace-form input::placeholder,
+.app-shell .dashboard .invite-form input::placeholder {
+  color: #66748d !important;
+}
+.app-shell .dashboard .workspace-form .ghost {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .workspace-card li {
+  color: #53617b !important;
+  font-size: 11.5px !important;
+}
+.app-shell .dashboard .workspace-card-title {
+  padding-bottom: 12px !important;
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .member-list {
+  gap: 8px !important;
+  margin: 14px 0 !important;
+}
+.app-shell .dashboard .member-list > div {
+  padding: 9px 11px !important;
+  border: 1px solid var(--dash-line) !important;
+  border-radius: 10px !important;
+  background: #fbfcff !important;
+}
+.app-shell .dashboard .member-list > div > span {
+  border: 1px solid #dbe5fa !important;
+  background: #edf3ff !important;
+  color: #2f64c6 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .member-list p b {
+  color: #26324a !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .member-list p em {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .workspace-card.access-card .workspace-user > span {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .workspace-card.access-card .workspace-user em {
+  color: #2f64c6 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .invite-form .cta {
+  font-weight: 600 !important;
+}
+
+/* ---------- Subscription ---------- */
+
+.app-shell .dashboard .subscription-head {
+  margin-bottom: 18px !important;
+  padding-bottom: 18px !important;
+  border-bottom: 1px solid var(--dash-line) !important;
+}
+.app-shell .dashboard .subscription-card,
+.app-shell .dashboard .subscription-plans,
+.app-shell .dashboard .subscription-next {
+  padding: 20px 22px !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgb(24 58 100 / .04) !important;
+}
+.app-shell .dashboard .subscription-card small,
+.app-shell .dashboard .subscription-plans small,
+.app-shell .dashboard .subscription-next small {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .subscription-notice {
+  color: #56657f !important;
+}
+.app-shell .dashboard .subscription-notice b {
+  color: var(--dash-ink) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .plan-card-title b {
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .usage-numbers b {
+  font-weight: 600 !important;
+  letter-spacing: -.03em !important;
+}
+.app-shell .dashboard .subscription-plans h3 {
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.012em !important;
+}
+
+/* ---------- Dialogs: tour and section guide ---------- */
+
+.app-shell .dashboard .tour-card {
+  padding: 28px 30px 26px !important;
+  border-radius: 17px !important;
+}
+.app-shell .dashboard .section-guide-card {
+  padding: 28px 30px 26px !important;
+  border-radius: 17px !important;
+}
+.app-shell .dashboard .tour-card > small,
+.app-shell .dashboard .section-guide-card > small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .085em !important;
+}
+.app-shell .dashboard .tour-card h2,
+.app-shell .dashboard .section-guide-card h2 {
+  color: var(--dash-ink) !important;
+  font: 600 clamp(22px, 2.2vw, 26px)/1.22 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.02em !important;
+}
+.app-shell .dashboard .tour-card p,
+.app-shell .dashboard .section-guide-card > p {
+  color: var(--dash-muted) !important;
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+}
+.app-shell .dashboard .section-guide-tip b,
+.app-shell .dashboard .section-guide-meta span {
+  font-weight: 600 !important;
+}
+
+/* ---------- Shared empty states ---------- */
+
+.app-shell .dashboard .empty-queue h3,
+.app-shell .dashboard .analytics-empty h3,
+.app-shell .dashboard .published-empty h3 {
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.012em !important;
+}
+.app-shell .dashboard .empty-queue p,
+.app-shell .dashboard .analytics-empty p,
+.app-shell .dashboard .published-empty p {
+  color: #5f6d86 !important;
+}
+
+/* ---------- Responsive heading scale ---------- */
+
+@media (max-width: 800px) {
+  .app-shell .dashboard .dash-head h1 {
+    font-size: 26px !important;
+  }
+  .app-shell .dashboard .control-intro h2,
+  .app-shell .dashboard .queue-intro h2,
+  .app-shell .dashboard .generated-plan-head h2,
+  .app-shell .dashboard .publication-tracker-head h2,
+  .app-shell .dashboard .agents-page > .agents-head h2,
+  .app-shell .dashboard .workspace-settings-head h2,
+  .app-shell .dashboard .subscription-head h2,
+  .app-shell .dashboard .analytics-head h2,
+  .app-shell .dashboard .plan-builder h2,
+  .app-shell .dashboard .plan-empty h2,
+  .app-shell .dashboard .new-material h2,
+  .app-shell .dashboard .brief-form h2 {
+    font-size: 24px !important;
+  }
+  .app-shell .dashboard .detail-top h2 {
+    font-size: 24px !important;
+  }
+  .app-shell .dashboard .queue-intro,
+  .app-shell .dashboard .generated-plan-head,
+  .app-shell .dashboard .publication-tracker-head,
+  .app-shell .dashboard .agents-page > .agents-head,
+  .app-shell .dashboard .analytics-head {
+    padding: 20px 18px !important;
+  }
+  .app-shell .dashboard .workspace-settings-head {
+    padding: 20px 18px !important;
+  }
+  .app-shell .dashboard .workspace-settings-intro {
+    padding: 15px 18px 17px !important;
+  }
+  .app-shell .dashboard .first-result-card > div {
+    padding: 20px 18px !important;
+  }
+  .app-shell .dashboard .first-result-card h2 {
+    font-size: 21px !important;
+  }
+  .app-shell .dashboard .result-preview {
+    margin: 0 16px 16px !important;
+  }
+  .app-shell .dashboard .new-material,
+  .app-shell .dashboard .brief-form {
+    padding: 20px 18px 24px !important;
+  }
+  .app-shell .dashboard .new-material h2,
+  .app-shell .dashboard .brief-form h2 {
+    font-size: 24px !important;
+  }
+  .app-shell .dashboard .agent-board article {
+    min-height: 190px !important;
+  }
+  .app-shell .dashboard .agent-board h3 {
+    margin-top: 22px !important;
+  }
+  .app-shell .dashboard .workspace-context {
+    margin-bottom: 18px !important;
+    padding: 8px 10px !important;
+  }
+  .app-shell .dashboard .plan-empty {
+    padding-top: 28px !important;
+  }
+}

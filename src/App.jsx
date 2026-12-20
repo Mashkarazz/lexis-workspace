@@ -33,6 +33,7 @@ import "./quality-refresh.css";
 import "./publication-tracker.css";
 import "./control-center.css";
 import "./analytics.css";
+import "./dashboard-clarity.css";
 import { pipelineApi, pipelineLiveEnabled } from "./pipeline-api";
 import Analytics from "./analytics";
 import askwiseLogo from "./assets/askwise-logo-cropped.png";
@@ -2075,7 +2076,7 @@ function AppShell({ go }) {
     };
   }, [go, en, demoMode]);
   const menu = [
-    ["overview", LayoutDashboard, en ? "Start here" : "Начать"],
+    ["overview", LayoutDashboard, en ? "Overview" : "Обзор"],
     ["plan", Layers3, en ? "Content plan" : "План контента"],
     ["requests", FileText, en ? "Materials" : "Материалы"],
     ["queue", Clock3, en ? "Queue" : "Очередь"],
@@ -2105,7 +2106,7 @@ function AppShell({ go }) {
       }
       return row;
     } catch (e) {
-      throw new Error(e.message || (en ? "Could not create the request." : "Не удалось создать заявку."));
+      throw new Error(e.message || (en ? "Could not create the material." : "Не удалось создать материал."));
     }
   };
   const addTopic = async (topic) => {
@@ -2171,11 +2172,7 @@ function AppShell({ go }) {
   };
   const title = create
     ? (en ? "New material" : "Новый материал")
-    : selected
-      ? selected.title
-      : tab === "overview"
-        ? (en ? "Workspace overview" : "Обзор рабочего пространства")
-        : menu.find((x) => x[0] === tab)?.[2] || (en ? "Materials" : "Материалы");
+    : menu.find((x) => x[0] === tab)?.[2] || (en ? "Materials" : "Материалы");
   const guideBySection = {
     overview: { title: en ? "Start in your workspace" : "Как начать работу", intro: en ? "Use this screen as your daily starting point: it shows the next useful action and where materials are moving." : "Это ваш ежедневный стартовый экран: здесь видно следующее полезное действие и движение материалов.", result: en ? "You will choose a first priority and see what Askwise does next." : "Вы выберете первый приоритет и увидите, что Askwise сделает дальше.", tip: en ? "Start with one topic — you do not need to set up the whole process at once." : "Начните с одной темы — не нужно настраивать весь процесс сразу.", action: () => navigate("plan"), actionLabel: en ? "Open content plan" : "Открыть план контента", steps: en ? ["Choose a topic in the content plan", "Follow the material route and review results", "Use the next-action card when a decision is needed"] : ["Выберите тему в контент-плане", "Следите за маршрутом материала и проверяйте результаты", "Используйте карточку следующего действия, когда требуется решение"] },
     plan: { title: en ? "How the content plan works" : "Как работать с планом контента", intro: en ? "Plan topics before launching work so every material supports one shared direction." : "Сначала соберите темы в план: так каждый материал работает на общее направление.", result: en ? "You will have a focused queue of topics ready for production." : "У вас появится сфокусированная очередь тем, готовых к запуску.", tip: en ? "Prioritise the topics closest to the current business goal." : "Сначала ставьте в приоритет темы, ближайшие к текущей задаче бизнеса.", action: () => setCreate(true), actionLabel: en ? "Create a material" : "Создать материал", steps: en ? ["Review priority topics and their intent", "Choose a topic that is ready to launch", "Send it to the material workflow"] : ["Посмотрите приоритетные темы и их задачу", "Выберите тему, готовую к запуску", "Отправьте её в маршрут создания материала"] },
@@ -2271,7 +2268,7 @@ function AppShell({ go }) {
             <span className={demoMode ? "workspace-mode demo" : "workspace-mode"}>
               <i /> {demoMode ? (en ? "DEMO MODE" : "ДЕМО-РЕЖИМ") : (en ? "LIVE WORKSPACE" : "РАБОЧЕЕ ПРОСТРАНСТВО")}
             </span>
-            <p>{en ? "Plans, materials and approvals live here — this is your operational workspace, not a public page." : "Здесь живут планы, материалы и утверждения — это ваша рабочая среда, а не публичная страница сайта."}</p>
+            <p>{en ? "Plans, materials and approvals — in one team workspace." : "Планы, материалы и согласования команды — в одном месте."}</p>
           </div>
         )}
         {create ? (
@@ -2456,6 +2453,16 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
     } catch (error) { setNotice(error.message || (en ? "Could not create the invitation." : "Не удалось создать приглашение.")); } finally { setBusy(false); }
   };
   const roleLabel = en ? { admin: "Administrator", editor: "Editor", publisher: "Publisher", viewer: "Viewer" } : { admin: "Администратор", editor: "Редактор", publisher: "Публикатор", viewer: "Наблюдатель" };
+  const memberCount = members.length || 1;
+  const memberCountLabel = en
+    ? `${memberCount} ${memberCount === 1 ? "member" : "members"}`
+    : `${memberCount} ${
+        memberCount % 10 === 1 && memberCount % 100 !== 11
+          ? "участник"
+          : [2, 3, 4].includes(memberCount % 10) && ![12, 13, 14].includes(memberCount % 100)
+            ? "участника"
+            : "участников"
+      }`;
   return (
     <section className="workspace-settings reveal shown">
       <header className="workspace-settings-head">
@@ -2467,7 +2474,7 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
       <div className="workspace-settings-grid">
         <article className="workspace-card company-card">
           <small>{en ? "CURRENT COMPANY" : "ТЕКУЩАЯ КОМПАНИЯ"}</small><h3>{workspace?.name || user?.company || (en ? "Workspace" : "Рабочее пространство")}</h3>
-          <p>{en ? `Created for ${user?.name || "your account"}. Requests, plans, and queues from other companies are never mixed here.` : `Создано для ${user?.name || "вашего аккаунта"}. Здесь не смешиваются заявки, планы и очередь других компаний.`}</p>
+          <p>{en ? "A separate workspace for your team. Materials, plans, and queues from other companies are never mixed here." : "Отдельное пространство вашей команды. Материалы, планы и очередь других компаний здесь не смешиваются."}</p>
           {isAdmin ? <form onSubmit={saveName} className="workspace-form"><label>{en ? "Company name" : "Название компании"}<input value={name} maxLength={120} onChange={(event) => setName(event.target.value)} placeholder={en ? "For example, Askwise Studio" : "Например, Askwise Studio"} /></label><button className="ghost" disabled={busy}><span>{en ? "Save name" : "Сохранить название"}</span><ArrowRight size={15} /></button></form> : <p className="workspace-access-note">{en ? "Only the workspace administrator can change the company name." : "Название компании может изменить администратор пространства."}</p>}
         </article>
         <article className="workspace-card access-card">
@@ -2475,7 +2482,7 @@ function WorkspaceSettings({ user, workspace, setWorkspace }) {
           <ul><li><Check size={14} /> {en ? "Can view only this company’s materials" : "Видит только материалы этой компании"}</li><li><Check size={14} /> {en ? "The queue and content plan are shared by the team" : "Очередь и контент‑план общие для команды"}</li><li><Check size={14} /> {en ? "Access is managed by the administrator" : "Доступы регулирует администратор"}</li></ul>
         </article>
         <article className="workspace-card team-card">
-          <div className="workspace-card-title"><div><small>{en ? "TEAM" : "КОМАНДА"}</small><h3>{isAdmin ? (en ? `${members.length || 1} member${(members.length || 1) === 1 ? "" : "s"}` : `${members.length || 1} участник${(members.length || 1) === 1 ? "" : "а"}`) : (en ? "Workspace members" : "Участники пространства")}</h3></div><Users size={19} /></div>
+          <div className="workspace-card-title"><div><small>{en ? "TEAM" : "КОМАНДА"}</small><h3>{isAdmin ? memberCountLabel : (en ? "Workspace members" : "Участники пространства")}</h3></div><Users size={19} /></div>
           {isAdmin ? <><div className="member-list">{members.map((member) => <div key={member.id}><span>{member.name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase()}</span><p><b>{member.name}</b><em>{roleLabel[member.role] || member.role} · {member.email}</em></p></div>)}</div><form onSubmit={invite} className="invite-form"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@company.com" aria-label={en ? "Participant email" : "E-mail участника"} /><select value={role} onChange={(event) => setRole(event.target.value)} aria-label={en ? "Participant role" : "Роль участника"}><option value="editor">{en ? "Editor" : "Редактор"}</option><option value="publisher">{en ? "Publisher" : "Публикатор"}</option><option value="viewer">{en ? "Viewer" : "Наблюдатель"}</option></select><button className="cta" disabled={busy}>{en ? "Invite" : "Пригласить"}</button></form>{inviteLink && <label className="invite-link"><span>{en ? "Invitation link · valid for 7 days" : "Ссылка-приглашение · действует 7 дней"}</span><input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} /></label>}</> : <p>{en ? "The team list is visible to the administrator. Contact them if you need to change your role." : "Состав команды отображается у администратора. Обратитесь к нему, если нужно изменить вашу роль."}</p>}
         </article>
       </div>
@@ -2677,22 +2684,40 @@ function Overview({ setTab, requests, loading, demoMode, tourOpen, setTourOpen, 
     if (tourStep === tour.length - 1) return finishTour();
     setTourStep((current) => current + 1);
   };
+  const hasRequests = items.length > 0;
   const nextAction = requests.some((item) => item.rawStatus === "approved")
-    ? { eyebrow: en ? "YOUR DECISION IS NEEDED" : "НУЖНО ВАШЕ РЕШЕНИЕ", title: en ? "One article is ready for your review." : "Одна статья готова к вашей проверке.", text: en ? "Open the material, review its structure and checks, then decide whether it is ready for publication." : "Откройте материал, посмотрите структуру и проверки, затем решите, готов ли он к публикации.", label: en ? "Review article" : "Проверить статью", action: () => setTab("requests", "", "ready") }
-    : { eyebrow: en ? "YOUR FIRST RESULT" : "ВАШ ПЕРВЫЙ РЕЗУЛЬТАТ", title: en ? "Choose one topic for the first article." : "Выберите одну тему для первой статьи.", text: en ? "Askwise will prepare the research, structure, and draft. You review the result before release." : "Askwise подготовит исследование, структуру и черновик. Перед выпуском вы проверите результат.", label: en ? "Choose a topic" : "Выбрать тему", action: () => setTab("plan") };
+    ? { eyebrow: en ? "YOUR DECISION IS NEEDED" : "НУЖНО ВАШЕ РЕШЕНИЕ", title: en ? "Article ready for review" : "Статья готова к проверке", text: en ? "Open the material, review its structure and checks, then decide whether it is ready for publication." : "Откройте материал, посмотрите структуру и проверки, затем решите, готов ли он к публикации.", label: en ? "Review article" : "Проверить статью", action: () => setTab("requests", "", "ready") }
+    : { eyebrow: en ? "YOUR FIRST RESULT" : "ВАШ ПЕРВЫЙ РЕЗУЛЬТАТ", title: en ? "Choose your first topic" : "Выберите первую тему", text: en ? "Askwise will prepare the research, structure, and draft. You review the result before release." : "Askwise подготовит исследование, структуру и черновик. Перед выпуском вы проверите результат.", label: en ? "Choose a topic" : "Выбрать тему", action: () => setTab("plan") };
+  const nextStep = requests.some((item) => item.rawStatus === "approved")
+    ? { text: en ? "The material has passed every check. All that is left is your decision about publication." : "Материал прошёл все проверки. Осталось только ваше решение о публикации.", label: en ? "Review article" : "Проверить статью", action: () => setTab("requests", "", "ready") }
+    : hasRequests
+      ? { text: en ? "Continue working with materials or add a new topic from the content plan." : "Продолжайте работу с материалами или добавьте новую тему из контент-плана.", label: en ? "Open content plan" : "Открыть контент-план", action: () => setTab("plan") }
+      : { text: en ? "Choose the first topic from your content plan. Every next step will be clear without needing to understand the internal workflow." : "Выберите первую тему из плана контента. Каждый следующий шаг будет понятен без необходимости разбираться во внутренней механике сервиса.", label: en ? "Choose first topic" : "Выбрать первую тему", action: () => setTab("plan") };
   return (
     <section className="control-center reveal shown">
       <div className="control-intro">
         <div>
-          <small>{en ? "START HERE" : "НАЧНИТЕ ЗДЕСЬ"}</small>
+          <small>{hasRequests ? (en ? "WORKSPACE OVERVIEW" : "ОБЗОР РАБОТЫ") : (en ? "START HERE" : "НАЧНИТЕ ЗДЕСЬ")}</small>
           <h2>
-            {en ? "Turn your site into" : "Превратите сайт в"}
-            <br />
-            <em>{en ? "a clear content plan." : "понятный план контента."}</em>
+            {hasRequests ? (
+              <>
+                {en ? "Your content workflow" : "Весь контент-процесс —"}
+                <br />
+                <em>{en ? "at a glance." : "на одном экране."}</em>
+              </>
+            ) : (
+              <>
+                {en ? "Start with a content plan" : "Начните с контент-плана"}
+                <br />
+                <em>{en ? "for your site." : "для вашего сайта."}</em>
+              </>
+            )}
           </h2>
         </div>
         <p>
-          {en ? "Start with a topic linked to your business goal. Askwise will keep the research, draft, checks, and your decision in one visible route." : "Начните с темы, связанной с задачей бизнеса. Askwise соберёт исследование, черновик и проверки в один понятный маршрут — решение остаётся за вами."}
+          {hasRequests
+            ? (en ? "See what is being prepared, what needs your review, and what is already published. Open any material in one click." : "Здесь видно, что готовится, что ждёт вашей проверки и что уже опубликовано. Открывайте нужный материал в один клик.")
+            : (en ? "Start with a topic linked to your business goal. Askwise will keep the research, draft, checks, and your decision in one visible route." : "Начните с темы, связанной с задачей бизнеса. Askwise соберёт исследование, черновик и проверки в один понятный маршрут — решение остаётся за вами.")}
         </p>
       </div>
       <section className="first-result-card">
@@ -2804,8 +2829,8 @@ function Overview({ setTab, requests, loading, demoMode, tourOpen, setTourOpen, 
         <section className="control-panel week-panel">
           <div className="panel-head">
             <div>
-              <small>{en ? "YOUR ROUTE" : "ВАШ МАРШРУТ"}</small>
-              <h2>{en ? "Three simple steps" : "Три простых шага"}</h2>
+              <small>{en ? "WORKFLOW" : "ПОРЯДОК РАБОТЫ"}</small>
+              <h2>{en ? "Three clear steps" : "Три понятных шага"}</h2>
             </div>
             <button onClick={() => setTab("plan")}>
               {en ? "Content plan" : "Контент-план"} <ArrowRight size={15} />
@@ -2833,12 +2858,10 @@ function Overview({ setTab, requests, loading, demoMode, tourOpen, setTourOpen, 
       <section className="control-next">
         <div>
           <small>{en ? "NEXT STEP" : "СЛЕДУЮЩИЙ ШАГ"}</small>
-          <b>
-            {en ? "Choose the first topic from your content plan. You will see every next step without needing to understand the internal workflow." : <>Выберите первую тему из плана контента. Вы увидите каждый следующий шаг — без необходимости разбираться во внутренней механике сервиса.</>}
-          </b>
+          <b>{nextStep.text}</b>
         </div>
-        <button className="cta" onClick={() => setTab("plan")}>
-          {en ? "Choose first topic" : "Выбрать первую тему"} <ArrowRight />
+        <button className="cta" onClick={nextStep.action}>
+          {nextStep.label} <ArrowRight />
         </button>
       </section>
       {demoMode && <p className="demo-caption">{en ? "Demo workspace: content is illustrative and no changes are sent to a website." : "Демо-кабинет: материалы показаны для примера и не публикуются на сайте."}</p>}
@@ -3001,7 +3024,7 @@ function NewMaterial({ cancel, submit }) {
     try {
       await submit(brief);
     } catch (e) {
-      setError(e.message || "Не удалось сохранить заявку.");
+      setError(e.message || "Не удалось сохранить материал.");
     } finally {
       setSaving(false);
     }
@@ -3012,7 +3035,7 @@ function NewMaterial({ cancel, submit }) {
         <button className="back-link" onClick={cancel}>
           <ChevronLeft /> {en ? "Back to overview" : "Назад к обзору"}
         </button>
-        <small>{en ? "NEW REQUEST" : "НОВАЯ ЗАЯВКА"}</small>
+        <small>{en ? "NEW MATERIAL" : "НОВЫЙ МАТЕРИАЛ"}</small>
         <h2>
           {en ? "What are we" : "Что сегодня"}
           <br />
@@ -3063,7 +3086,7 @@ function NewMaterial({ cancel, submit }) {
           } else setMode(null);
         }}
       >
-        <ChevronLeft /> {step ? "Предыдущий вопрос" : "Изменить тип заявки"}
+        <ChevronLeft /> {step ? "Предыдущий вопрос" : "Изменить тип материала"}
       </button>
       <div className="form-progress">
         <span style={{ width: ((step + 1) / fields.length) * 100 + "%" }} />
@@ -3117,7 +3140,7 @@ function NewMaterial({ cancel, submit }) {
           {saving
             ? "Сохраняем…"
             : step === fields.length - 1
-              ? "Создать заявку"
+              ? "Создать материал"
               : "Продолжить"}{" "}
           <ArrowRight />
         </button>
@@ -3173,7 +3196,7 @@ function ContentPlan({ addGenerated, demoMode }) {
     {step === 1 && <label className="builder-single">Аудитория<textarea value={form.audience} onChange={(e) => update("audience", e.target.value)} placeholder="Кто читатель, какую задачу он решает, что уже знает?" /></label>}
     {step === 2 && <div className="goal-options">{[["seo", "SEO-трафик"], ["leads", "Лиды и заявки"], ["trust", "Доверие к экспертизе"], ["enablement", "Поддержка продаж"]].map(([id, label]) => <button key={id} className={form.goals.includes(id) ? "picked" : ""} onClick={() => update("goals", form.goals.includes(id) ? form.goals.filter((value) => value !== id) : [...form.goals, id])}><Check size={16} />{label}</button>)}</div>}
     {step === 3 && <div className="builder-fields"><label>Тональность<select value={form.tone} onChange={(e) => update("tone", e.target.value)}><option>Экспертно и спокойно</option><option>Деловой стиль</option><option>Дружелюбно и доступно</option></select></label><label>Ограничения<textarea value={form.restrictions} onChange={(e) => update("restrictions", e.target.value)} placeholder="Стоп-темы, обязательные формулировки, правила бренда" /></label></div>}
-    {step === 4 && <div className="volume-picker"><small>ДОСТУПНО ПО ТАРИФУ: ДО {limit} СТАТЕЙ</small><div><button onClick={() => update("articleCount", Math.max(1, form.articleCount - 1))}>−</button><b>{form.articleCount}</b><button onClick={() => update("articleCount", Math.min(limit, form.articleCount + 1))}>+</button></div><p>План — это черновик тем. Лимит расходуется, когда тема становится заявкой и отправляется в работу.</p></div>}
+    {step === 4 && <div className="volume-picker"><small>ДОСТУПНО ПО ТАРИФУ: ДО {limit} СТАТЕЙ</small><div><button onClick={() => update("articleCount", Math.max(1, form.articleCount - 1))}>−</button><b>{form.articleCount}</b><button onClick={() => update("articleCount", Math.min(limit, form.articleCount + 1))}>+</button></div><p>План — это черновик тем. Лимит расходуется, когда тема становится материалом и отправляется в работу.</p></div>}
     {error && <p className="form-error">{error}</p>}
     <div className="form-actions"><button className="ghost" onClick={() => step ? setStep(step - 1) : setMode("view")}>{step ? "Назад" : "Отмена"}</button><button className="cta" disabled={saving || (step === 0 && (!form.company.trim() || !form.products.trim())) || (step === 1 && !form.audience.trim()) || (step === 2 && !form.goals.length)} onClick={() => step === steps.length - 1 ? generate() : setStep(step + 1)}>{saving ? "Собираем план…" : step === steps.length - 1 ? "Сгенерировать план" : "Продолжить"} <ArrowRight /></button></div>
   </section>;
@@ -3223,7 +3246,7 @@ function LegacyContentPlan({ add, queue }) {
       await add(topic);
       setSelected((x) => x.filter((s) => s !== topic.slug));
     } catch (e) {
-      setError(e.message || "Не удалось создать заявку из темы.");
+      setError(e.message || "Не удалось создать материал из темы.");
     } finally {
       setAdding("");
     }
@@ -3378,7 +3401,7 @@ function ProductionQueue({ queue, refreshQueue }) {
           </h2>
         </div>
         <p>
-          {en ? "Manage request order and statuses. The run stops for approval: publication always requires a separate confirmation." : "Управляйте порядком и статусами заявок. Запуск останавливается на согласовании: публикация всегда требует отдельного подтверждения."}
+          {en ? "Manage material order and statuses. The run stops for approval: publication always requires a separate confirmation." : "Управляйте порядком и статусами материалов. Запуск останавливается на согласовании: публикация всегда требует отдельного подтверждения."}
         </p>
       </div>
       {pipelineLiveEnabled && (
@@ -3515,9 +3538,9 @@ function Requests({ created, create, open, loading, error, initialFilter }) {
       x.title.toLowerCase().includes(query.toLowerCase()),
   );
   const groups = [
-    [en ? "YOUR DECISION" : "НУЖНО ВАШЕ РЕШЕНИЕ", rows.filter((row) => row.rawStatus === "approved")],
-    [en ? "ASKWISE IS PREPARING" : "ASKWISE ГОТОВИТ", rows.filter((row) => !["approved", "published", "monitoring"].includes(row.rawStatus))],
-    [en ? "RELEASED" : "ГОТОВО И ОПУБЛИКОВАНО", rows.filter((row) => ["published", "monitoring"].includes(row.rawStatus))],
+    [en ? "Needs your review" : "Нужно ваше решение", rows.filter((row) => row.rawStatus === "approved")],
+    [en ? "Askwise is working" : "Askwise готовит", rows.filter((row) => !["approved", "published", "monitoring"].includes(row.rawStatus))],
+    [en ? "Published & monitoring" : "Опубликовано и на мониторинге", rows.filter((row) => ["published", "monitoring"].includes(row.rawStatus))],
   ];
   return (
     <section className="requests-page reveal shown">
@@ -3527,14 +3550,14 @@ function Requests({ created, create, open, loading, error, initialFilter }) {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={en ? "Find a request" : "Найти заявку"}
+            placeholder={en ? "Search materials" : "Поиск по материалам"}
           />
         </div>
         <button className="ghost filter-trigger" onClick={() => setFilter(en ? "All" : "Все")}>
           <Filter size={15} /> {en ? "Filters" : "Фильтры"}
         </button>
         <button className="cta" onClick={create}>
-          <Plus size={16} /> {en ? "New request" : "Новая заявка"}
+          <Plus size={16} /> {en ? "Create material" : "Создать материал"}
         </button>
       </div>
       {pipelineLiveEnabled && (
@@ -3586,7 +3609,7 @@ function Requests({ created, create, open, loading, error, initialFilter }) {
           </article>))}</section>)}
         {!loading && !rows.length && (
           <div className="no-results">
-            {en ? "There are no requests in the secure workflow yet. Create the first one." : "В защищённом конвейере пока нет заявок. Создайте первую."}
+            {en ? "There are no materials in the secure workflow yet. Create the first one." : "В защищённом конвейере пока нет материалов. Создайте первый."}
           </div>
         )}
       </div>
@@ -3659,11 +3682,11 @@ function PublicationTracker({ requests, loading, apiError }) {
     <section className="publications-page reveal shown">
       <div className="publication-tracker-head">
         <div>
-          <small>{en ? "PUBLICATIONS / READ ONLY" : "ПУБЛИКАЦИИ / READ ONLY"}</small>
+          <small>{en ? "PUBLICATION ARCHIVE" : "АРХИВ ПУБЛИКАЦИЙ"}</small>
           <h2>
             {en ? "Published" : "Вышедшие"}
             <br />
-            {en ? "materials." : "материалы."}
+            {en ? "articles." : "статьи."}
           </h2>
           <p>
             {en ? "Only articles whose publication has been recorded or monitoring has begun are shown here. A link appears only after workflow confirmation." : "Здесь видны только статьи, для которых конвейер зафиксировал публикацию или начал мониторинг. Ссылка появляется только после подтверждения от конвейера."}
@@ -3774,7 +3797,7 @@ function RequestDetail({ request, back }) {
     pipelineApi
       .getRequest(request.id)
       .then((data) => setLive(data.item))
-      .catch(() => setError("Не удалось загрузить актуальные данные заявки."))
+      .catch(() => setError("Не удалось загрузить актуальные данные материала."))
       .finally(() => setLoading(false));
   }, [request]);
   useEffect(() => {
@@ -3782,7 +3805,7 @@ function RequestDetail({ request, back }) {
     pipelineApi
       .getArtifacts(request.id)
       .then((data) => setArtifacts(data.item))
-      .catch(() => setError("Не удалось загрузить артефакты заявки."));
+      .catch(() => setError("Не удалось загрузить артефакты материала."));
   }, [request.id]);
   const current = live ? requestRow(live) : request;
   const canRun =
@@ -3891,7 +3914,7 @@ function RequestDetail({ request, back }) {
   return (
     <section className="request-detail reveal shown">
       <button className="back-link" onClick={back}>
-        <ChevronLeft /> {en ? "Back to requests" : "К списку заявок"}
+        <ChevronLeft /> {en ? "Back to materials" : "Ко всем материалам"}
       </button>
       <div className="detail-top">
         <div>
