@@ -8,8 +8,8 @@
   --dash-soft: #66748d;
   --dash-line: #e0e7f1;
   --dash-line-soft: #e9eef5;
-  --dash-accent: #1a66d6;
-  --dash-overline: #2f64c6;
+  --dash-accent: #1a73e8;
+  --dash-overline: #1565d0;
 }
 
 /* ---------- Shell: lighter navigation and compact page header ---------- */
@@ -24,7 +24,7 @@
   font-weight: 600 !important;
 }
 .app-shell .app-nav > button.selected {
-  color: #1a66d6 !important;
+  color: #1a73e8 !important;
   font-weight: 600 !important;
 }
 .app-shell .app-nav button em {
@@ -41,7 +41,7 @@
 .app-shell .nav-bottom .nav-tour:hover,
 .app-shell .nav-bottom .nav-support:hover {
   background: #f4f7ff !important;
-  color: #1a66d6 !important;
+  color: #1a73e8 !important;
 }
 .app-shell .profile-trigger {
   border: 1px solid var(--dash-line) !important;
@@ -57,7 +57,7 @@
 .app-shell .profile-avatar {
   border: 1px solid #d9e5fb !important;
   background: #e8f0ff !important;
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font-weight: 600 !important;
 }
 .app-shell .profile-trigger b {
@@ -91,7 +91,7 @@
 }
 .app-shell .profile-menu button:hover {
   background: #f2f6ff !important;
-  color: #1a66d6 !important;
+  color: #1a73e8 !important;
 }
 
 .app-shell .dashboard .dash-head {
@@ -492,7 +492,7 @@
   letter-spacing: .02em !important;
 }
 .app-shell .dashboard .week-panel li span {
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font-weight: 600 !important;
 }
 .app-shell .dashboard .week-panel li b {
@@ -552,7 +552,7 @@
   letter-spacing: .06em !important;
 }
 .app-shell .dashboard .agent-top span em {
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font-weight: 600 !important;
 }
 .app-shell .dashboard .agent-board h3 {
@@ -571,7 +571,7 @@
   border-top-color: var(--dash-line) !important;
 }
 .app-shell .dashboard .agent-board article > div:last-child b {
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font: 600 18px/1 Manrope, Arial, sans-serif !important;
 }
 .app-shell .dashboard .agent-board article > div:last-child small {
@@ -580,12 +580,12 @@
   font-weight: 500 !important;
 }
 .app-shell .dashboard .agent-board article > div:last-child strong {
-  color: #3d60a8 !important;
+  color: #1565d0 !important;
   font-weight: 600 !important;
   letter-spacing: .02em !important;
 }
 .app-shell .dashboard .agent-board article.active > div:last-child strong {
-  color: #2b7459 !important;
+  color: #0b7478 !important;
 }
 .app-shell .dashboard .agent-route {
   padding: 20px 24px !important;
@@ -745,7 +745,7 @@
 }
 .app-shell .dashboard .publication-state a,
 .app-shell .dashboard .publication-state > span {
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font-size: 11.5px !important;
   font-weight: 600 !important;
 }
@@ -817,7 +817,7 @@
   font-weight: 600 !important;
 }
 .app-shell .dashboard .analytics-seg button.active {
-  color: #1a66d6 !important;
+  color: #1a73e8 !important;
 }
 .app-shell .dashboard .analytics-legend {
   color: #5f6d86 !important;
@@ -1210,7 +1210,7 @@
 .app-shell .dashboard .member-list > div > span {
   border: 1px solid #dbe5fa !important;
   background: #edf3ff !important;
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font-weight: 600 !important;
 }
 .app-shell .dashboard .member-list p b {
@@ -1227,7 +1227,7 @@
   font-weight: 600 !important;
 }
 .app-shell .dashboard .workspace-card.access-card .workspace-user em {
-  color: #2f64c6 !important;
+  color: #1565d0 !important;
   font-weight: 600 !important;
 }
 .app-shell .dashboard .invite-form .cta {

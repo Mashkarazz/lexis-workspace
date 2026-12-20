@@ -1,0 +1,1968 @@
+/* Dashboard brand layer.
+   Loaded after dashboard-clarity.css: removes decorative edge stripes, replaces
+   the old periwinkle/violet palette with the Askwise blue/teal system and cleans
+   up remaining dark-theme fragments. Layout and element order stay unchanged. */
+
+.app-shell {
+  --aw-primary: #1a73e8;
+  --aw-primary-deep: #1565d0;
+  --aw-accent: #12a6a1;
+  --dash-blue: #1a73e8;
+  --dash-blue-deep: #1565d0;
+  --dash-blue-dark: #1558b8;
+  --dash-teal: #12a6a1;
+  --dash-teal-deep: #0d8a8e;
+  --dash-teal-dark: #0b7478;
+  --dash-blue-tint: #e9f3ff;
+  --dash-blue-wash: #f2f8ff;
+  --dash-teal-tint: #e7f7f6;
+  --dash-border: #dfe7f0;
+}
+.app-shell .dashboard {
+  --dash-accent: #1a73e8;
+  --dash-overline: #1565d0;
+  --dash-line: #dfe7f0;
+}
+
+/* ---------- Actions and focus ---------- */
+
+.app-shell .dashboard .cta {
+  border-color: transparent !important;
+  background: linear-gradient(100deg, #1a73e8 0%, #1880e4 48%, #12a6a1 100%) !important;
+  box-shadow: 0 8px 18px rgb(18 104 200 / .20) !important;
+  color: #fff !important;
+}
+.app-shell .dashboard .cta:hover:not(:disabled) {
+  background: linear-gradient(100deg, #1565d0 0%, #1474d6 48%, #0e9490 100%) !important;
+  box-shadow: 0 12px 24px rgb(16 96 180 / .26) !important;
+}
+.app-shell .dashboard .ghost {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  color: #44566f !important;
+}
+.app-shell .dashboard .ghost:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard button:focus-visible,
+.app-shell .dashboard a:focus-visible,
+.app-shell .dashboard input:focus-visible,
+.app-shell .dashboard textarea:focus-visible,
+.app-shell .dashboard select:focus-visible {
+  outline: 3px solid rgb(26 115 232 / .26) !important;
+}
+
+/* ---------- Navigation, profile and workspace strip ---------- */
+
+.app-shell .app-nav > button:hover,
+.app-shell .app-nav > button.selected {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .app-nav > button.selected::before {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  background: none !important;
+}
+.app-shell .app-nav > button.selected svg,
+.app-shell .app-nav > button:hover svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .app-nav button em {
+  border: 1px solid #cfe4fa !important;
+  background: linear-gradient(135deg, #1a73e8, #12a6a1) !important;
+  color: #fff !important;
+  box-shadow: 0 3px 8px rgb(18 104 200 / .18) !important;
+}
+.app-shell .profile-trigger {
+  border-color: #dbe7f2 !important;
+  background: #f4faff !important;
+}
+.app-shell .profile-trigger:hover {
+  border-color: #b9d9f1 !important;
+  background: #edf7ff !important;
+}
+.app-shell .profile-avatar {
+  border-color: #cfe3fb !important;
+  background: #e4f1ff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .profile-menu {
+  border-color: #dbe7f2 !important;
+  box-shadow: 0 14px 34px rgb(18 58 100 / .12) !important;
+}
+.app-shell .profile-menu button:hover {
+  background: #edf7ff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .workspace-context-mark {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .workspace-context .workspace-mode {
+  border: 1px solid #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .workspace-context .workspace-mode.demo {
+  border-color: #f0dcbf !important;
+  background: #fff6ea !important;
+  color: #9a6525 !important;
+}
+
+/* ---------- Hero washes: teal-blue instead of periwinkle ---------- */
+
+.app-shell .dashboard .queue-intro,
+.app-shell .dashboard .generated-plan-head,
+.app-shell .dashboard .publication-tracker-head,
+.app-shell .dashboard .agents-page > .agents-head,
+.app-shell .dashboard .workspace-settings-head,
+.app-shell .dashboard .new-material,
+.app-shell .dashboard .analytics-head {
+  border-color: #d8e6f2 !important;
+  background:
+    radial-gradient(460px 240px at 100% 0%, rgb(26 115 232 / .13), transparent 72%),
+    radial-gradient(360px 220px at 82% 100%, rgb(18 166 161 / .12), transparent 70%),
+    linear-gradient(125deg, #fff 0%, #f6faff 58%, #eff9f8 100%) !important;
+  box-shadow: 0 10px 26px rgb(24 66 112 / .055) !important;
+}
+.app-shell .dashboard .queue-intro::after,
+.app-shell .dashboard .generated-plan-head::after,
+.app-shell .dashboard .publication-tracker-head::after,
+.app-shell .dashboard .agents-head::after,
+.app-shell .dashboard .workspace-settings-head::after,
+.app-shell .dashboard .analytics-head::after,
+.app-shell .dashboard .new-material::after,
+.app-shell .dashboard .result-preview::after,
+.app-shell .dashboard .tour-card::after,
+.app-shell .dashboard .section-guide-card::after {
+  border-color: rgb(26 115 232 / .14) !important;
+  box-shadow: 0 0 0 26px rgb(26 115 232 / .04), 0 0 0 52px rgb(18 166 161 / .028) !important;
+  opacity: .55 !important;
+}
+.app-shell .dashboard .section-guide-trigger {
+  border-color: #d7e4ef !important;
+  background: #fff !important;
+  color: #465872 !important;
+}
+.app-shell .dashboard .section-guide-trigger:hover {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .section-guide-trigger svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .section-guide-layer,
+.app-shell .dashboard .tour-layer {
+  background: rgb(22 38 60 / .34) !important;
+}
+
+/* ---------- Remove decorative colored edge stripes ---------- */
+
+.app-shell .dashboard .control-stats article:nth-child(1),
+.app-shell .dashboard .control-stats article:nth-child(2),
+.app-shell .dashboard .control-stats article:nth-child(3) {
+  border: 1px solid var(--dash-border) !important;
+}
+.app-shell .dashboard .control-stats article::before,
+.app-shell .dashboard .analytics-kpi::before,
+.app-shell .dashboard .plan-usage b::before,
+.app-shell .dashboard .plan-usage b::after,
+.app-shell .dashboard .workspace-card::before,
+.app-shell .dashboard .agent-board article::before,
+.app-shell .dashboard .publication-summary article::before,
+.app-shell .dashboard .wide-card:has(.artifact-track)::before,
+.app-shell .dashboard .run-confirm::before,
+.app-shell .dashboard .revision-form::before {
+  display: none !important;
+  content: none !important;
+  border: 0 !important;
+  background: none !important;
+}
+.app-shell .dashboard .workspace-settings-notice {
+  border: 1px solid #cfe4f3 !important;
+  border-left: 1px solid #cfe4f3 !important;
+  background: var(--dash-blue-wash) !important;
+  color: #3f5f7c !important;
+}
+.app-shell .dashboard .section-guide-tip {
+  border: 1px solid #d5e7f3 !important;
+  border-left: 1px solid #d5e7f3 !important;
+  background: var(--dash-blue-wash) !important;
+}
+.app-shell .dashboard .section-guide-tip b {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .review-quote {
+  border-left: 2px solid #cbdfea !important;
+}
+
+/* ---------- Overview ---------- */
+
+.app-shell .dashboard .first-result-card {
+  border-color: #dbe7f2 !important;
+  background:
+    radial-gradient(420px 240px at 100% 0%, rgb(26 115 232 / .08), transparent 70%),
+    linear-gradient(118deg, #fff 0%, #f5faff 58%, #eff9f8 100%) !important;
+  box-shadow: 0 8px 22px rgb(24 66 112 / .05) !important;
+}
+.app-shell .dashboard .result-preview {
+  border-color: #dce8f3 !important;
+  background: linear-gradient(145deg, #fff, #f3faff) !important;
+  box-shadow: 0 8px 20px rgb(24 66 112 / .06) !important;
+}
+.app-shell .dashboard .result-preview-mark {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .result-preview-check {
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .result-preview-paper {
+  border-color: #e0ebf3 !important;
+  background: rgb(255 255 255 / .82) !important;
+}
+.app-shell .dashboard .result-preview-paper > span {
+  background: linear-gradient(90deg, #bcd6ee 0 70%, transparent 70%) !important;
+}
+.app-shell .dashboard .result-preview-paper > div {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .result-preview-paper i {
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .control-stats article {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .045) !important;
+}
+.app-shell .dashboard .control-stats article button {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .control-stats article button:hover {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .user-route li span {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .user-route li.active span {
+  background: linear-gradient(135deg, #1a73e8, #12a6a1) !important;
+  color: #fff !important;
+}
+.app-shell .dashboard .work-item > span,
+.app-shell .dashboard .agent-line > span {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .agent-line:nth-of-type(2) > span {
+  border-color: #cfe3fb !important;
+  background: linear-gradient(145deg, #e7f2ff, #e9f7fb) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .agent-line:nth-of-type(3) > span {
+  border-color: #cfe7f5 !important;
+  background: linear-gradient(145deg, #e9f6ff, #eaf8f8) !important;
+  color: #0e7490 !important;
+}
+.app-shell .dashboard .agent-line:nth-of-type(4) > span {
+  border-color: #c9eae6 !important;
+  background: linear-gradient(145deg, #e7f7f6, #eef9f8) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .week-panel li span {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .work-item i {
+  background: #e6eef6 !important;
+}
+.app-shell .dashboard .work-item i::after {
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+.app-shell .dashboard .control-panel {
+  border-color: var(--dash-border) !important;
+}
+.app-shell .dashboard .control-next {
+  border-color: #d9e7f2 !important;
+  background: linear-gradient(110deg, #f5faff, #eef9f8) !important;
+}
+.app-shell .dashboard .control-next small {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .tour-card {
+  border-color: #d8e6f2 !important;
+  background:
+    radial-gradient(230px 180px at 100% 0%, rgb(26 115 232 / .13), transparent 74%),
+    linear-gradient(145deg, #fff, #f4faff) !important;
+}
+.app-shell .dashboard .tour-icon,
+.app-shell .dashboard .section-guide-icon {
+  background: linear-gradient(145deg, #1a73e8, #12a6a1) !important;
+  box-shadow: 0 10px 18px rgb(18 104 200 / .20) !important;
+}
+.app-shell .dashboard .tour-close:hover,
+.app-shell .dashboard .section-guide-close:hover {
+  border-color: #b3d4ef !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .section-guide-card {
+  border-color: #d8e6f2 !important;
+  background:
+    radial-gradient(230px 180px at 100% 0%, rgb(26 115 232 / .13), transparent 74%),
+    linear-gradient(145deg, #fff, #f4faff) !important;
+}
+.app-shell .dashboard .section-guide-meta span:first-child {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+
+/* ---------- Content plan ---------- */
+
+.app-shell .dashboard .plan-empty h2 em,
+.app-shell .dashboard .generated-plan-head h2 em,
+.app-shell .dashboard .plan-builder h2 em {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .plan-empty > small,
+.app-shell .dashboard .plan-builder > small,
+.app-shell .dashboard .generated-plan-head small {
+  color: var(--dash-overline) !important;
+}
+.app-shell .dashboard .plan-empty-meta span {
+  border-color: #d6e5f1 !important;
+  background: #fff !important;
+  color: #4d5f7a !important;
+}
+.app-shell .dashboard .plan-builder > .page-controls {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .plan-usage b {
+  border: 1px solid var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .plan-order {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .generated-plan-list {
+  border-color: var(--dash-border) !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .generated-plan-list article:hover {
+  background: #f9fcff !important;
+}
+.app-shell .dashboard .generated-plan-list .ghost {
+  border-color: #d5e3ef !important;
+  background: #fff !important;
+  color: #44566f !important;
+}
+.app-shell .dashboard .generated-plan-list .ghost:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .plan-item-status {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .plan-item-status.queued {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .demo-plan-note {
+  border-color: #d3e5f3 !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .generated-plan-head .ghost {
+  border-color: #d5e3f0 !important;
+  background: rgb(255 255 255 / .86) !important;
+  color: #44566f !important;
+}
+.app-shell .dashboard .plan-loading {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .build-progress,
+.app-shell .dashboard .builder-progress {
+  height: 5px !important;
+  border-radius: 999px !important;
+  background: #e5eef6 !important;
+}
+.app-shell .dashboard .builder-progress i {
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+.app-shell .dashboard .plan-builder .back-link {
+  color: var(--dash-blue-deep) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .builder-fields label,
+.app-shell .dashboard .builder-single {
+  color: #52627c !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .builder-fields textarea,
+.app-shell .dashboard .builder-fields input,
+.app-shell .dashboard .builder-fields select,
+.app-shell .dashboard .builder-single textarea {
+  border-color: #d5e3ef !important;
+  border-radius: 10px !important;
+  background: #fbfdff !important;
+  color: #26374d !important;
+  font-size: 13px !important;
+}
+.app-shell .dashboard .builder-fields textarea:focus,
+.app-shell .dashboard .builder-fields input:focus,
+.app-shell .dashboard .builder-fields select:focus,
+.app-shell .dashboard .builder-single textarea:focus {
+  border-color: #8bc4ee !important;
+  box-shadow: 0 0 0 3px rgb(26 115 232 / .11) !important;
+}
+.app-shell .dashboard .builder-fields textarea::placeholder,
+.app-shell .dashboard .builder-fields input::placeholder,
+.app-shell .dashboard .builder-single textarea::placeholder {
+  color: #7a8aa0 !important;
+}
+.app-shell .dashboard .goal-options button {
+  border-color: #dfe7f0 !important;
+  background: #fff !important;
+  color: #2e4058 !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .goal-options button svg {
+  color: #5f738c !important;
+}
+.app-shell .dashboard .goal-options button:hover {
+  border-color: #a9d0ec !important;
+  background: #f8fcff !important;
+}
+.app-shell .dashboard .goal-options button.picked {
+  border-color: #8fc5ef !important;
+  background: linear-gradient(135deg, #eef7ff, #eaf8f7) !important;
+  color: #154c78 !important;
+  box-shadow: inset 0 0 0 1px rgb(26 115 232 / .08) !important;
+}
+.app-shell .dashboard .goal-options button.picked svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .volume-picker {
+  max-width: 620px !important;
+  border-color: #dfe7f0 !important;
+  border-radius: 14px !important;
+  background: #fbfdff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .volume-picker > small {
+  color: var(--dash-overline) !important;
+  font-family: Manrope, Arial, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .volume-picker button {
+  border-color: #cfe3fa !important;
+  border-radius: 10px !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .volume-picker button:hover {
+  border-color: #9ccbe8 !important;
+  background: #dceeff !important;
+}
+.app-shell .dashboard .volume-picker b {
+  color: var(--dash-blue) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .volume-picker p {
+  color: #5f6d86 !important;
+  font-size: 12px !important;
+  line-height: 1.6 !important;
+}
+
+/* ---------- Materials ---------- */
+
+.app-shell .dashboard .requests-page > .request-filter {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .requests-page .search {
+  border-color: #d7e4ef !important;
+  background: #f7fafd !important;
+  color: #5f7088 !important;
+}
+.app-shell .dashboard .requests-page .search:focus-within {
+  border-color: #8bc4ee !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgb(26 115 232 / .10) !important;
+}
+.app-shell .dashboard .request-filter .filter-trigger {
+  border-color: #d7e4ef !important;
+  background: #fff !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .request-filter .filter-trigger:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .requests-page .api-state {
+  border-color: #d5e7f3 !important;
+  background: linear-gradient(100deg, #f5faff, #eef9f8) !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .requests-page .status-filters button {
+  border-color: #dde7f0 !important;
+  background: #fff !important;
+  color: #56657f !important;
+}
+.app-shell .dashboard .requests-page .status-filters button:hover {
+  border-color: #a9d2ed !important;
+  background: #f5faff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .requests-page .status-filters button.active {
+  border-color: #a6cff1 !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .request-list article {
+  border-color: var(--dash-border) !important;
+  box-shadow: 0 5px 15px rgb(24 66 112 / .035) !important;
+}
+.app-shell .dashboard .request-list article:hover {
+  border-color: #a9d0ec !important;
+  background: #f9fcff !important;
+  box-shadow: 0 9px 20px rgb(24 66 112 / .07) !important;
+}
+.app-shell .dashboard .request-list .doc-square {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .request-list article:hover > button {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .req-status {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .req-status[class*="черновик"] {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .req-status[class*="ревью"] {
+  border-color: #cde8ee !important;
+  background: #e9f7fa !important;
+  color: #0e7490 !important;
+}
+.app-shell .dashboard .req-status[class*="факты"] {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .req-status[class*="Заблокировано"],
+.app-shell .dashboard .req-status[class*="заблокировано"] {
+  border-color: #f2d2d2 !important;
+  background: #fff2f2 !important;
+  color: #b85b5b !important;
+}
+
+/* ---------- Queue ---------- */
+
+.app-shell .dashboard .queue-status {
+  border-color: var(--dash-border) !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .queue-status span i {
+  background: var(--dash-blue) !important;
+  box-shadow: 0 0 0 5px rgb(26 115 232 / .11) !important;
+}
+.app-shell .dashboard .queue-status .queue-run-next {
+  border-color: #d5e3f0 !important;
+  color: #465872 !important;
+}
+.app-shell .dashboard .queue-status .queue-run-next:not(:disabled):hover {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .queue-list article {
+  border-color: var(--dash-border) !important;
+  box-shadow: 0 5px 15px rgb(24 66 112 / .035) !important;
+}
+.app-shell .dashboard .queue-list article.now {
+  border-color: #9ecdee !important;
+  background: linear-gradient(105deg, #f7fbff, #eef9f8) !important;
+  box-shadow: 0 9px 20px rgb(24 100 152 / .08) !important;
+}
+.app-shell .dashboard .queue-number {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .queue-actions button {
+  border-color: #d7e4ef !important;
+  background: #fff !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .queue-actions button:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .queue-actions .queue-pause {
+  border-color: #d3e4f1 !important;
+  background: #f3f9ff !important;
+  color: #3f6284 !important;
+}
+.app-shell .dashboard .queue-actions .queue-resume {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .queue-progress {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .queue-progress i {
+  background: #e1ecf5 !important;
+}
+.app-shell .dashboard .queue-progress i::after {
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+.app-shell .dashboard .queue-note {
+  border-color: #d5e7f3 !important;
+  background: var(--dash-blue-wash) !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .queue-note svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .empty-queue {
+  border-color: #cddfee !important;
+  background: radial-gradient(260px 170px at 50% 18%, rgb(26 115 232 / .08), transparent 80%), #fff !important;
+  color: #56657f !important;
+}
+.app-shell .dashboard .empty-queue svg {
+  color: var(--dash-blue) !important;
+}
+
+/* ---------- Publications ---------- */
+
+.app-shell .dashboard .topic-status {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .publications-page .api-state {
+  border-color: #d5e7f3 !important;
+  background: linear-gradient(100deg, #f5faff, #eef9f8) !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .publication-summary article {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .publication-mark {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .publication-feed {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .publication-feed article:hover {
+  background: #f9fcff !important;
+}
+.app-shell .dashboard .publication-state {
+  border-left-color: #e1eaf2 !important;
+}
+.app-shell .dashboard .publication-state b {
+  border: 1px solid #cfe3fa !important;
+  border-radius: 999px !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .publication-state a {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .publication-state a:hover {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .publication-state > span {
+  color: #5f6d86 !important;
+  font-weight: 500 !important;
+}
+.app-shell .dashboard .published-empty {
+  border-color: #cddfee !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .published-empty svg {
+  color: var(--dash-blue) !important;
+}
+
+/* ---------- Analytics ---------- */
+
+.app-shell .dashboard .analytics-status-chip {
+  border-color: #cfe3fa !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .analytics-status-chip i {
+  background: var(--dash-teal) !important;
+  box-shadow: 0 0 0 3px rgb(18 166 161 / .14) !important;
+}
+.app-shell .dashboard .analytics-kpi {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .analytics-panel {
+  border-color: var(--dash-border) !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .analytics-refresh:hover:not(:disabled),
+.app-shell .dashboard .analytics-export:hover:not(:disabled),
+.app-shell .dashboard .analytics-period-empty button:hover,
+.app-shell .dashboard .analytics-table-foot button:hover,
+.app-shell .dashboard .analytics-empty button:hover {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .analytics-seg button.active {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .analytics-search:focus-within {
+  border-color: #8bc4ee !important;
+  box-shadow: 0 0 0 3px rgb(26 115 232 / .10) !important;
+}
+.app-shell .dashboard .analytics-export,
+.app-shell .dashboard .analytics-refresh,
+.app-shell .dashboard .analytics-open-link {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .analytics-empty svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .analytics-study-badge,
+.app-shell .dashboard .analytics-updates-badge {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+
+/* ---------- AI agents ---------- */
+
+.app-shell .dashboard .workflow-legend {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .workflow-legend span {
+  border-color: #dfe8f1 !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .workflow-legend span:nth-child(1) i {
+  background: #1a73e8 !important;
+}
+.app-shell .dashboard .workflow-legend span:nth-child(2) i {
+  background: #159fc9 !important;
+}
+.app-shell .dashboard .workflow-legend span:nth-child(3) i {
+  background: #12a6a1 !important;
+}
+.app-shell .dashboard .agent-board article {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .agent-board article.active {
+  border-color: #a9d0ec !important;
+  background: linear-gradient(145deg, #fff 58%, #f3faff) !important;
+  box-shadow: 0 10px 24px rgb(24 100 152 / .09) !important;
+}
+.app-shell .dashboard .agent-top span em {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .agent-top i {
+  background: #c8d4e2 !important;
+}
+.app-shell .dashboard .agent-top i.online {
+  background: var(--dash-teal) !important;
+  box-shadow: 0 0 0 4px rgb(18 166 161 / .14) !important;
+}
+.app-shell .dashboard .agent-board article > div:last-child b {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .agent-board article > div:last-child strong {
+  border: 1px solid #d5e6f7 !important;
+  background: #eef6ff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .agent-board article.active > div:last-child strong {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .agent-route {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .agent-route b {
+  border: 1px solid #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .agent-route span:not(:last-child)::after {
+  background: #d9e5f0 !important;
+}
+
+/* ---------- Material card, tabs and route ---------- */
+
+.app-shell .dashboard .detail-flow .status-flow > div > span {
+  border-color: #d8e4ef !important;
+  background: #f7fafd !important;
+  color: #6f7f96 !important;
+}
+.app-shell .dashboard .detail-flow .status-flow .complete > span {
+  border-color: #1a73e8 !important;
+  background: #1a73e8 !important;
+  color: #fff !important;
+}
+.app-shell .dashboard .detail-flow .status-flow .complete em {
+  background: #8cc4ec !important;
+}
+.app-shell .dashboard .detail-flow .status-flow .current > span {
+  border-color: #b6d7f8 !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+  box-shadow: 0 0 0 5px rgb(26 115 232 / .11) !important;
+}
+.app-shell .dashboard .detail-flow .status-flow .current > span i {
+  background: var(--dash-blue) !important;
+}
+.app-shell .dashboard .detail-tabs {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .detail-tabs button:hover,
+.app-shell .dashboard .fact-tabs button:hover,
+.app-shell .dashboard .draft-actions > button:hover {
+  background: #f3f9ff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .detail-tabs button.selected,
+.app-shell .dashboard .fact-tabs .selected,
+.app-shell .dashboard .draft-actions .selected {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .detail-card {
+  border-color: var(--dash-border) !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .detail-card.large {
+  background: linear-gradient(135deg, #f6faff, #eef9f8) !important;
+}
+.app-shell .dashboard .source-chips span {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .open-question,
+.app-shell .dashboard .structure-rule,
+.app-shell .dashboard .visual-principle,
+.app-shell .dashboard .validation-note {
+  border-color: #d5e7f3 !important;
+  background: var(--dash-blue-wash) !important;
+  color: #465a72 !important;
+}
+.app-shell .dashboard .open-question > svg,
+.app-shell .dashboard .structure-rule > svg,
+.app-shell .dashboard .visual-principle > svg,
+.app-shell .dashboard .validation-note svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .brief-footer,
+.app-shell .dashboard .brief-view .brief-footer {
+  border-color: #d5e7f3 !important;
+  background: linear-gradient(105deg, #f3f9ff, #f5fbff) !important;
+}
+.app-shell .dashboard .brief-footer svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .wide-card:has(.artifact-track) {
+  border-color: #d7e5f1 !important;
+  background: linear-gradient(135deg, #fff 42%, #f7fbff) !important;
+}
+.app-shell .dashboard .wide-card:has(.artifact-track) > small {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .artifact-track {
+  border-color: #e0ebf3 !important;
+  background: #fbfdff !important;
+}
+.app-shell .dashboard .artifact-track .ready {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .artifact-track .ready i {
+  border-color: #bfe4e0 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-deep) !important;
+  box-shadow: 0 4px 10px rgb(18 140 140 / .10) !important;
+}
+.app-shell .dashboard .artifact-track .ready b {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .artifact-track .active {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .artifact-track .active i {
+  border-color: #b9d7f8 !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+  box-shadow: 0 0 0 5px rgb(26 115 232 / .10), 0 5px 10px rgb(26 115 232 / .10) !important;
+}
+.app-shell .dashboard .artifact-track .active b {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .run-confirm {
+  border-color: #d5e7f3 !important;
+  background: #f4faff !important;
+}
+.app-shell .dashboard .run-confirm small {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .run-confirm .ghost:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .revision-form {
+  border-color: #d5e7f3 !important;
+  background: linear-gradient(110deg, #f6faff, #f1f9f8) !important;
+}
+.app-shell .dashboard .revision-form select,
+.app-shell .dashboard .revision-form textarea,
+.app-shell .dashboard .revision-owner-select > button {
+  border-color: #d3e1ee !important;
+}
+.app-shell .dashboard .revision-form select:hover,
+.app-shell .dashboard .revision-owner-select > button:hover,
+.app-shell .dashboard .revision-owner-select > button.open {
+  border-color: #8bc4ee !important;
+  background-color: #fbfdff !important;
+  box-shadow: 0 0 0 4px rgb(26 115 232 / .10) !important;
+}
+.app-shell .dashboard .revision-form select:focus {
+  border-color: #6fb1ea !important;
+  box-shadow: 0 0 0 4px rgb(26 115 232 / .12) !important;
+}
+.app-shell .dashboard .revision-owner-select > button svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .revision-owner-options {
+  border-color: #cfe0ed !important;
+}
+.app-shell .dashboard .revision-owner-options button:hover {
+  background: #f2f9ff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .revision-owner-options button.selected {
+  background: linear-gradient(100deg, #e9f3ff, #e9f7fb) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .revision-owner-options button svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .review-decision.approved,
+.app-shell .dashboard .approval-card {
+  border-color: #bfe4e0 !important;
+  background: #eef9f8 !important;
+}
+.app-shell .dashboard .approved .review-orb {
+  background: #d4efed !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .approval-card > svg {
+  color: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .approval-card h3 {
+  color: #16494c !important;
+}
+.app-shell .dashboard .approval-card p {
+  color: #4d7476 !important;
+}
+.app-shell .dashboard .validation-score {
+  border-color: #d6e6f2 !important;
+  background: linear-gradient(135deg, #f8fbff, #eef9f8) !important;
+}
+.app-shell .dashboard .validation-score .passed > span {
+  border-color: #bfe4e0 !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .checks-grid .ok,
+.app-shell .dashboard .issue-list article.success > span {
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .owner.writer {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .visual-icon {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .visual-info span {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .visual-controls button {
+  border-color: #d7e4ef !important;
+  color: #56657f !important;
+}
+.app-shell .dashboard .visual-controls button.on {
+  border-color: #bfe4e0 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .diagram {
+  background: #eef7fb !important;
+  color: #4a6780 !important;
+}
+.app-shell .dashboard .visual-preview aside {
+  background: var(--dash-blue-wash) !important;
+}
+.app-shell .dashboard .visual-preview aside small {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .visual-preview aside b {
+  color: #2c4058 !important;
+}
+
+/* ---------- New material and brief forms ---------- */
+
+.app-shell .dashboard .new-material .back-link,
+.app-shell .dashboard .brief-form .back-link {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .new-material .back-link:hover,
+.app-shell .dashboard .brief-form .back-link:hover {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .start-types button {
+  border-color: var(--dash-border) !important;
+  background: rgb(255 255 255 / .92) !important;
+  box-shadow: 0 7px 17px rgb(24 66 112 / .035) !important;
+}
+.app-shell .dashboard .start-types button:hover {
+  border-color: #a9d0ec !important;
+  background: #fff !important;
+  box-shadow: 0 10px 22px rgb(24 100 152 / .09) !important;
+}
+.app-shell .dashboard .start-types > button > svg:first-child {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .start-types button:nth-child(2) > svg:first-child {
+  background: #e9f6ff !important;
+  color: #1479c9 !important;
+}
+.app-shell .dashboard .start-types button:nth-child(3) > svg:first-child {
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .start-types > button > svg:last-child {
+  color: #7b93ad !important;
+}
+.app-shell .dashboard .brief-form {
+  border-color: #d8e6f2 !important;
+  background: #fff !important;
+  box-shadow: 0 10px 28px rgb(24 66 112 / .06) !important;
+}
+.app-shell .dashboard .form-progress {
+  background: #e5eef6 !important;
+}
+.app-shell .dashboard .form-progress span {
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+.app-shell .dashboard .kind-select button {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .kind-select button:hover {
+  border-color: #a9d0ec !important;
+  background: #fafdff !important;
+}
+.app-shell .dashboard .kind-select button.picked {
+  border-color: #9fcbf0 !important;
+  background: linear-gradient(135deg, #f1f8ff, #eef9f8) !important;
+  box-shadow: inset 0 0 0 1px rgb(26 115 232 / .08) !important;
+}
+.app-shell .dashboard .kind-select i {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .form-actions {
+  border-top-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .form-actions .ghost {
+  color: #4f617c !important;
+}
+.app-shell .dashboard .brief-view .artifact-head .ghost {
+  border-color: #d5e3ef !important;
+  background: #fff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .brief-view .artifact-head .ghost:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: var(--dash-blue-wash) !important;
+}
+
+/* ---------- Team and access ---------- */
+
+.app-shell .dashboard .workspace-isolated {
+  border-color: #cfe3fa !important;
+  background: rgb(255 255 255 / .82) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .workspace-settings-intro {
+  border-color: #d8e6f2 !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .workspace-card {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .workspace-card.access-card {
+  background: linear-gradient(135deg, #fff 58%, #f5faff) !important;
+}
+.app-shell .dashboard .workspace-card.access-card .workspace-user > span {
+  border-color: #bfe0f1 !important;
+  background: linear-gradient(145deg, #1a73e8, #12a6a1) !important;
+  color: #fff !important;
+  box-shadow: 0 7px 15px rgb(18 104 200 / .20) !important;
+}
+.app-shell .dashboard .workspace-card.access-card .workspace-user em {
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .workspace-card li svg,
+.app-shell .dashboard .workspace-card-title > svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .member-list > div {
+  border-color: #dbe7f2 !important;
+  background: #f9fcff !important;
+}
+.app-shell .dashboard .member-list > div > span {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .workspace-form label,
+.app-shell .dashboard .invite-link {
+  color: #52627c !important;
+}
+.app-shell .dashboard .workspace-form input,
+.app-shell .dashboard .invite-form input,
+.app-shell .dashboard .invite-form select,
+.app-shell .dashboard .invite-link input {
+  border-color: #d5e3ef !important;
+  background: #fbfdff !important;
+  color: #26374d !important;
+}
+.app-shell .dashboard .workspace-form input:focus,
+.app-shell .dashboard .invite-form input:focus,
+.app-shell .dashboard .invite-form select:focus,
+.app-shell .dashboard .invite-link input:focus {
+  border-color: #8bc4ee !important;
+  box-shadow: 0 0 0 3px rgb(26 115 232 / .11) !important;
+}
+.app-shell .dashboard .workspace-form .ghost {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .workspace-form .ghost:hover:not(:disabled) {
+  border-color: #9ccbe8 !important;
+  background: #e2f1ff !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .invite-link span {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .invite-link input {
+  color: #2c4d6b !important;
+}
+
+/* ---------- Subscription ---------- */
+
+.app-shell .dashboard .subscription-draft {
+  border-color: #c7e7e3 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .subscription-notice {
+  border-color: #d5e7f3 !important;
+  background: var(--dash-blue-wash) !important;
+  color: #4f617c !important;
+}
+.app-shell .dashboard .subscription-notice svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .subscription-card,
+.app-shell .dashboard .subscription-plans,
+.app-shell .dashboard .subscription-next {
+  border-color: var(--dash-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .usage-meter {
+  background: #e5eef6 !important;
+}
+.app-shell .dashboard .usage-meter i {
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+.app-shell .dashboard .subscription-plan-options button {
+  border-color: var(--dash-border) !important;
+}
+.app-shell .dashboard .subscription-plan-options button.selected {
+  border-color: #a6cff1 !important;
+  background: var(--dash-blue-tint) !important;
+}
+.app-shell .dashboard .subscription-next {
+  border-color: #d5e7f3 !important;
+  background: linear-gradient(110deg, #f5faff, #eef9f8) !important;
+}
+.app-shell .dashboard .subscription-card small,
+.app-shell .dashboard .subscription-plans small,
+.app-shell .dashboard .subscription-next small {
+  color: var(--dash-overline) !important;
+}
+.app-shell .dashboard .plan-card-title b {
+  color: var(--dash-ink) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .plan-card-title span {
+  color: var(--dash-blue-deep) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .plan-card > p {
+  color: var(--dash-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .period-line {
+  border-top-color: #e4edf5 !important;
+}
+.app-shell .dashboard .period-line span {
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+}
+.app-shell .dashboard .period-line span i {
+  background: var(--dash-teal) !important;
+}
+.app-shell .dashboard .period-line b {
+  color: #26324a !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .plan-card .ghost {
+  margin-top: 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--dash-blue-deep) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .usage-numbers b {
+  color: var(--dash-blue) !important;
+  font-size: 46px !important;
+  font-weight: 600 !important;
+  letter-spacing: -.035em !important;
+}
+.app-shell .dashboard .usage-numbers span {
+  color: #5f6d86 !important;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .usage-numbers em {
+  color: var(--dash-teal-dark) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .usage-caption {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+}
+.app-shell .dashboard .usage-card > p {
+  color: var(--dash-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+}
+.app-shell .dashboard .subscription-plans h3 {
+  color: var(--dash-ink) !important;
+}
+.app-shell .dashboard .subscription-plan-options button {
+  padding: 12px 14px !important;
+  border-color: var(--dash-border) !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .subscription-plan-options button:hover {
+  border-color: #a9d0ec !important;
+  background: #f8fcff !important;
+}
+.app-shell .dashboard .subscription-plan-options button.selected {
+  border-color: #a6cff1 !important;
+  background: var(--dash-blue-tint) !important;
+}
+.app-shell .dashboard .subscription-plan-options b {
+  color: #26324a !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .subscription-plan-options em {
+  color: #5f6d86 !important;
+  font-size: 10.5px !important;
+}
+.app-shell .dashboard .subscription-plan-options strong {
+  color: var(--dash-blue-deep) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .subscription-plan-options svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .subscription-next b {
+  color: #34425d !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .subscription-next .cta {
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 12px !important;
+}
+
+/* ---------- Live artifacts: all material tabs in the light blue/teal system ---------- */
+
+.app-shell .dashboard .violet-text {
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .aqua-text {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .live-artifact .artifact-head small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .08em !important;
+}
+.app-shell .dashboard .live-artifact .artifact-head h3 {
+  margin: 8px 0 0 !important;
+  color: var(--dash-ink) !important;
+  font: 600 20px/1.25 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.018em !important;
+}
+.app-shell .dashboard .live-artifact > p {
+  color: var(--dash-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+.app-shell .dashboard .live-artifact pre {
+  border: 1px solid #dbe7f2 !important;
+  border-radius: 11px !important;
+  background: #f8fbff !important;
+  color: #3a4d66 !important;
+}
+.app-shell .dashboard .ready-badge,
+.app-shell .dashboard .published-badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 6px 10px !important;
+  border-radius: 999px !important;
+  font: 600 9.5px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: .04em !important;
+  white-space: nowrap !important;
+}
+.app-shell .dashboard .ready-badge {
+  border: 1px solid #bfe4e0 !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .published-badge {
+  border: 1px solid #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .ready-badge svg,
+.app-shell .dashboard .published-badge svg {
+  width: 12px !important;
+  height: 12px !important;
+}
+.app-shell .dashboard .source-cards {
+  gap: 10px !important;
+}
+.app-shell .dashboard .source-cards article {
+  padding: 16px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 12px !important;
+  background: #fbfdff !important;
+}
+.app-shell .dashboard .source-cards small,
+.app-shell .dashboard .structure-meta small,
+.app-shell .dashboard .structure-live-list small {
+  color: var(--dash-overline) !important;
+  font: 600 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .source-cards b {
+  color: var(--dash-ink) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+.app-shell .dashboard .source-cards span {
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+}
+.app-shell .dashboard .source-cards a {
+  color: var(--dash-blue-deep) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .gaps-list p {
+  margin: 0 !important;
+  padding: 13px 15px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 11px !important;
+  background: #fbfdff !important;
+  color: #3f5670 !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .gaps-list svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .structure-meta {
+  gap: 10px !important;
+  margin: 18px 0 !important;
+}
+.app-shell .dashboard .structure-meta div {
+  padding: 14px 16px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 12px !important;
+  background: #f9fcff !important;
+}
+.app-shell .dashboard .structure-meta b {
+  color: var(--dash-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.5 !important;
+}
+.app-shell .dashboard .structure-live-list {
+  gap: 8px !important;
+}
+.app-shell .dashboard .structure-live-list article {
+  display: flex !important;
+  gap: 15px !important;
+  padding: 15px 16px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .structure-live-list > article > span {
+  color: var(--dash-blue-deep) !important;
+  font: 600 11px/1.4 "DM Mono", monospace !important;
+}
+.app-shell .dashboard .structure-live-list small {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .structure-live-list h3 {
+  margin: 4px 0 !important;
+  color: var(--dash-ink) !important;
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+  letter-spacing: -.01em !important;
+}
+.app-shell .dashboard .structure-live-list p {
+  margin: 0 !important;
+  color: var(--dash-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .structure-live-list em {
+  display: block !important;
+  margin-top: 7px !important;
+  color: var(--dash-teal-dark) !important;
+  font: 500 10.5px/1.4 "DM Mono", monospace !important;
+  font-style: normal !important;
+}
+.app-shell .dashboard .draft-meta-live {
+  padding: 10px 12px !important;
+  border: 1px solid #e1eaf2 !important;
+  border-radius: 10px !important;
+  background: #f9fcff !important;
+  color: #52647d !important;
+  font-size: 11.5px !important;
+  line-height: 1.5 !important;
+}
+.app-shell .dashboard .visual-spec-grid article {
+  padding: 17px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 13px !important;
+  background: #fbfdff !important;
+}
+.app-shell .dashboard .visual-spec-grid article > div:first-child span {
+  color: var(--dash-blue-deep) !important;
+  font: 600 11px/1.2 "DM Mono", monospace !important;
+}
+.app-shell .dashboard .visual-spec-grid article > div:first-child small {
+  color: #5f6d86 !important;
+  font: 600 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .04em !important;
+}
+.app-shell .dashboard .visual-spec-grid h3 {
+  margin: 20px 0 7px !important;
+  color: var(--dash-ink) !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+.app-shell .dashboard .visual-spec-grid p {
+  color: var(--dash-muted) !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+.app-shell .dashboard .visual-spec-grid em {
+  color: var(--dash-teal-dark) !important;
+  font: 500 10px/1.4 "DM Mono", monospace !important;
+  font-style: normal !important;
+}
+.app-shell .dashboard .visual-state {
+  padding: 5px 8px !important;
+  border: 1px solid #c7e7e3 !important;
+  border-radius: 999px !important;
+  background: var(--dash-teal-tint) !important;
+  color: var(--dash-teal-dark) !important;
+  font: 600 9px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: .02em !important;
+}
+.app-shell .dashboard .visual-state.needs_data {
+  border-color: #cfe3fa !important;
+  background: var(--dash-blue-tint) !important;
+  color: var(--dash-blue-deep) !important;
+}
+.app-shell .dashboard .visual-state.skip {
+  border-color: #f2d2d2 !important;
+  background: #fff2f2 !important;
+  color: #b85b5b !important;
+}
+.app-shell .dashboard .validation-live-score {
+  gap: 16px !important;
+  margin: 18px 0 !important;
+  padding: 18px 20px !important;
+  border: 1px solid #cfe3ed !important;
+  border-radius: 14px !important;
+  background: linear-gradient(120deg, #f5faff, #eef9f8) !important;
+  color: var(--dash-ink) !important;
+}
+.app-shell .dashboard .validation-live-score > b {
+  flex: 0 0 54px !important;
+  width: 54px !important;
+  height: 54px !important;
+  border-radius: 50% !important;
+  background: #fff1f1 !important;
+  color: #b85b5b !important;
+  font-size: 22px !important;
+}
+.app-shell .dashboard .validation-live-score.ok > b {
+  background: #dff3f1 !important;
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .validation-live-score small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .validation-live-score h3 {
+  margin: 5px 0 4px !important;
+  color: var(--dash-ink) !important;
+  font-size: 18px !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -.015em !important;
+}
+.app-shell .dashboard .validation-live-score.needs h3 {
+  color: #8f3f47 !important;
+}
+.app-shell .dashboard .validation-live-score p {
+  margin: 0 !important;
+  color: #5f6d86 !important;
+  font-size: 11.5px !important;
+}
+.app-shell .dashboard .review-notes .owner.system {
+  border: 1px solid #d9e3ee !important;
+  background: #eef3f8 !important;
+  color: #52627c !important;
+}
+.app-shell .dashboard .provenance-card {
+  gap: 8px !important;
+  background: transparent !important;
+}
+.app-shell .dashboard .provenance-card div {
+  padding: 13px 14px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 11px !important;
+  background: #fbfdff !important;
+}
+.app-shell .dashboard .provenance-card small {
+  color: var(--dash-overline) !important;
+  font: 600 9px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .provenance-card b {
+  color: var(--dash-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .timeline {
+  border-left-color: #d6e3ee !important;
+}
+.app-shell .dashboard .timeline time {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .timeline i {
+  border-color: #fff !important;
+  background: #9bb6d2 !important;
+}
+.app-shell .dashboard .timeline i.facts {
+  background: var(--dash-teal) !important;
+}
+.app-shell .dashboard .timeline i.system {
+  background: var(--dash-blue) !important;
+}
+.app-shell .dashboard .timeline i.orchestrator {
+  background: #159fc9 !important;
+}
+.app-shell .dashboard .timeline i.user {
+  background: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .timeline small {
+  color: #5f6d86 !important;
+  font: 600 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .04em !important;
+}
+.app-shell .dashboard .timeline b {
+  color: var(--dash-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .timeline p {
+  color: var(--dash-muted) !important;
+  font-size: 11.5px !important;
+}
+.app-shell .dashboard .history-info {
+  padding: 13px 15px !important;
+  border: 1px solid #d5e7f3 !important;
+  border-radius: 11px !important;
+  background: var(--dash-blue-wash) !important;
+  color: #3f5670 !important;
+}
+.app-shell .dashboard .history-info svg {
+  color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .history-info p {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .history-info b {
+  color: var(--dash-ink) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .publication-live {
+  gap: 12px !important;
+}
+.app-shell .dashboard .publication-live > div {
+  padding: 18px 20px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 13px !important;
+  background: #fbfdff !important;
+}
+.app-shell .dashboard .publication-live h3 {
+  margin: 7px 0 !important;
+  color: var(--dash-ink) !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+  line-height: 1.35 !important;
+}
+.app-shell .dashboard .publication-live p {
+  color: var(--dash-muted) !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .publication-live small {
+  color: var(--dash-overline) !important;
+  font: 600 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .publication-live a {
+  color: var(--dash-blue-deep) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .publication-live aside {
+  padding: 18px !important;
+  border: 1px solid #c7e7e3 !important;
+  border-radius: 13px !important;
+  background: var(--dash-teal-tint) !important;
+}
+.app-shell .dashboard .publication-live aside b {
+  color: var(--dash-teal-dark) !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .publication-live aside span {
+  color: #3f6d70 !important;
+}
+.app-shell .dashboard .publish-layout > section,
+.app-shell .dashboard .publish-layout > aside {
+  padding: 18px 20px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 13px !important;
+  background: #fff !important;
+}
+.app-shell .dashboard .publish-layout small {
+  color: var(--dash-overline) !important;
+  font: 600 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .06em !important;
+}
+.app-shell .dashboard .publish-layout aside strong {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .publish-layout aside em,
+.app-shell .dashboard .publish-layout aside p,
+.app-shell .dashboard .publish-layout aside div {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .publish-layout aside i {
+  background: var(--dash-teal) !important;
+  box-shadow: 0 0 0 4px rgb(18 166 161 / .14) !important;
+}
+.app-shell .dashboard .url-card {
+  margin-top: 9px !important;
+  padding: 12px 14px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 10px !important;
+  background: #f8fbff !important;
+}
+.app-shell .dashboard .url-card span {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .url-card b {
+  color: var(--dash-blue-deep) !important;
+  word-break: break-all !important;
+}
+.app-shell .dashboard .publish-grid {
+  gap: 1px !important;
+  overflow: hidden !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 10px !important;
+  background: var(--dash-border) !important;
+}
+.app-shell .dashboard .publish-grid > div {
+  padding: 11px 12px !important;
+  background: #fbfdff !important;
+}
+.app-shell .dashboard .publish-grid span {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .publish-checks {
+  border-top-color: var(--dash-border) !important;
+}
+.app-shell .dashboard .publish-checks p {
+  border-bottom-color: #e8eef5 !important;
+  color: #44566f !important;
+}
+.app-shell .dashboard .publish-checks .ok {
+  color: var(--dash-teal-dark) !important;
+}
+.app-shell .dashboard .publish-checks .pending {
+  color: #5f6d86 !important;
+}
+.app-shell .dashboard .publish-confirm {
+  padding: 14px 15px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 11px !important;
+  background: #f8fbff !important;
+  color: #44566f !important;
+}
+.app-shell .dashboard .publish-confirm input {
+  accent-color: var(--dash-blue) !important;
+}
+.app-shell .dashboard .published-success {
+  padding: 28px 30px !important;
+  border: 1px solid #bfe4e0 !important;
+  border-radius: 14px !important;
+  background: #eef9f8 !important;
+  color: var(--dash-ink) !important;
+}
+.app-shell .dashboard .published-success > svg {
+  color: var(--dash-teal-deep) !important;
+}
+.app-shell .dashboard .published-success small {
+  color: var(--dash-teal-dark) !important;
+  font-family: Manrope, Arial, sans-serif !important;
+  font-weight: 600 !important;
+  letter-spacing: .07em !important;
+}
+.app-shell .dashboard .published-success h3 {
+  color: #16494c !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .published-success p {
+  color: #4d7476 !important;
+}
+.app-shell .dashboard .published-success a {
+  color: var(--dash-teal-dark) !important;
+  font-family: Manrope, Arial, sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- Pipeline report page ---------- */
+
+.app-shell .dashboard .reports-page {
+  width: 100% !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 8px 0 58px !important;
+}
+.app-shell .dashboard .report-head {
+  align-items: flex-start !important;
+  margin: 0 0 16px !important;
+  padding-bottom: 18px !important;
+  border-bottom: 1px solid var(--dash-line) !important;
+}
+.app-shell .dashboard .report-head small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .085em !important;
+  text-transform: uppercase !important;
+}
+.app-shell .dashboard .report-head h2 {
+  margin: 9px 0 10px !important;
+  color: var(--dash-ink) !important;
+  font: 600 clamp(24px, 2vw, 28px)/1.17 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.024em !important;
+}
+.app-shell .dashboard .report-head .report-production-title em {
+  color: var(--dash-blue) !important;
+  font-style: normal !important;
+  letter-spacing: -.024em !important;
+}
+.app-shell .dashboard .report-head p {
+  max-width: 610px !important;
+  color: var(--dash-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.62 !important;
+}
+.app-shell .dashboard .report-stats {
+  gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+.app-shell .dashboard .report-stats article,
+.app-shell .dashboard .report-panel {
+  padding: 19px 22px !important;
+  border: 1px solid var(--dash-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgb(24 66 112 / .04) !important;
+}
+.app-shell .dashboard .report-status-panel {
+  background: #fff !important;
+}
+.app-shell .dashboard .report-status-panel::before {
+  display: none !important;
+  content: none !important;
+}
+.app-shell .dashboard .report-status-panel .panel-head {
+  margin-bottom: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom-color: var(--dash-line) !important;
+}
+.app-shell .dashboard .report-status-panel .panel-head h2 {
+  color: var(--dash-ink) !important;
+  font: 600 18px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.015em !important;
+}
+.app-shell .dashboard .report-status-panel .panel-head small {
+  color: var(--dash-overline) !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .075em !important;
+}
+.app-shell .dashboard .report-stats small,
+.app-shell .dashboard .report-time {
+  color: #5f6d86 !important;
+  font: 600 10px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: .06em !important;
+}
+.app-shell .dashboard .report-stats b {
+  display: block !important;
+  margin: 11px 0 4px !important;
+  color: var(--dash-ink) !important;
+  font: 600 31px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -.035em !important;
+}
+.app-shell .dashboard .report-stats span {
+  color: #5f6d86 !important;
+  font-size: 12px !important;
+}
+.app-shell .dashboard .status-bars {
+  gap: 12px !important;
+  margin-top: 16px !important;
+}
+.app-shell .dashboard .status-bars article > div {
+  margin-bottom: 6px !important;
+  color: var(--dash-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+}
+.app-shell .dashboard .status-bars article > div span {
+  color: var(--dash-blue-deep) !important;
+  font: 600 11px/1 "DM Mono", monospace !important;
+}
+.app-shell .dashboard .status-bars article > i {
+  height: 6px !important;
+  min-width: 8px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+.app-shell .dashboard .report-time {
+  display: block !important;
+  margin-top: 14px !important;
+}
