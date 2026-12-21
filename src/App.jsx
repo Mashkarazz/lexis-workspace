@@ -572,13 +572,13 @@ function Landing({ go }) {
     { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content across up to three websites.", points: ["Up to 3 websites in one workspace", "Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
     { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Up to 5 websites and a shared article pool", "Queue priority", "Article statuses and history"], featured: true },
     { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Up to 10 websites in one workspace", "Multiple content directions", "Extended team roles"] },
-    { id: "custom", name: "Custom", price: "from 44,900 ₽", volume: "300 / 500 / 1000 articles per month", text: "For agencies and networks: a configurable package with a shared pool, priority and a personal manager.", points: ["300 / 500 / 1000 articles per month", "Up to 10–20+ websites in one workspace", "Shared project pool and priority queue", "API, webhooks and a personal manager"], custom: true },
+    { id: "custom", name: "Custom", price: "from 44,900 ₽", volume: "300 / 500 / 1000 articles per month", text: "For agencies and networks: a configurable package with a shared pool and a priority queue.", points: ["300 / 500 / 1000 articles per month", "Up to 10–20+ websites in one workspace", "Shared project pool and priority queue", "API, webhooks and advanced reports"], custom: true },
   ] : [
     { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "До 2 сайтов в одном кабинете", "Доступ к личному кабинету", "Без привязки карты"] },
     { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент и вести до трёх сайтов.", points: ["До 3 сайтов в одном кабинете", "SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
     { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "До 5 сайтов и общий пул статей", "Приоритет в очереди", "Статусы и история статей"], featured: true },
     { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "До 10 сайтов в одном кабинете", "Несколько контент-направлений", "Расширенные роли команды"] },
-    { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей, приоритетом и персональным менеджером.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и персональный менеджер"], custom: true },
+    { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей и приоритетной очередью.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и расширенные отчёты"], custom: true },
   ];
   const selectHomeFeature = (index) => {
     setActiveFeature(index);
@@ -1667,13 +1667,13 @@ function PublicPage({ kind, go }) {
               { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content across up to three websites.", points: ["Up to 3 websites in one workspace", "Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
               { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Up to 5 websites and a shared article pool", "Queue priority", "Article statuses and history"], featured: true },
               { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Up to 10 websites in one workspace", "Multiple content directions", "Extended team roles"] },
-              { id: "custom", name: "Custom", price: "from 44,900 ₽", volume: "300 / 500 / 1000 articles per month", text: "For agencies and networks: a configurable package with a shared pool, priority and a personal manager.", points: ["300 / 500 / 1000 articles per month", "Up to 10–20+ websites in one workspace", "Shared project pool and priority queue", "API, webhooks and a personal manager"], custom: true },
+              { id: "custom", name: "Custom", price: "from 44,900 ₽", volume: "300 / 500 / 1000 articles per month", text: "For agencies and networks: a configurable package with a shared pool and a priority queue.", points: ["300 / 500 / 1000 articles per month", "Up to 10–20+ websites in one workspace", "Shared project pool and priority queue", "API, webhooks and advanced reports"], custom: true },
             ] : [
               { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "До 2 сайтов в одном кабинете", "Доступ к личному кабинету", "Без привязки карты"] },
               { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент и вести до трёх сайтов.", points: ["До 3 сайтов в одном кабинете", "SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
               { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "До 5 сайтов и общий пул статей", "Приоритет в очереди", "Статусы и история статей"], featured: true },
               { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "До 10 сайтов в одном кабинете", "Несколько контент-направлений", "Расширенные роли команды"] },
-              { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей, приоритетом и персональным менеджером.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и персональный менеджер"], custom: true },
+              { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей и приоритетной очередью.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и расширенные отчёты"], custom: true },
             ]).map((plan) => {
               const recommended = (pricingAudience === "site" && plan.id === "start") || (pricingAudience === "team" && plan.id === "growth") || (pricingAudience === "agency" && plan.id === "scale");
               return <article className={`plan-${plan.id} ${plan.featured ? "featured " : ""}${plan.custom ? "custom-plan " : ""}${recommended ? "recommended" : ""}`} key={plan.id}>
@@ -6822,8 +6822,8 @@ function PricingCalculator({ open, onClose, en }) {
             </h2>
             <p>
               {t(
-                "Менеджер свяжется с вами в течение рабочего дня, уточнит детали и подтвердит стоимость.",
-                "A manager will contact you within one business day to confirm the details and final price.",
+                "Мы свяжемся с вами в течение рабочего дня, уточним детали и подтвердим стоимость.",
+                "We will contact you within one business day to confirm the details and final price.",
               )}
             </p>
             <div className="calculator-success-summary">
@@ -6942,7 +6942,7 @@ function PricingCalculator({ open, onClose, en }) {
                       t("Единый пул статей на все сайты", "Shared article pool for all websites"),
                       t("Подключение WordPress, webhook и лент", "WordPress, webhook and feed connections"),
                       t("Приоритетная очередь и API", "Priority queue and API"),
-                      t("Персональный менеджер", "Personal account manager"),
+                      t("Расширенные отчёты и экспорт данных", "Advanced reports and data export"),
                       t("Помощь с запуском и обучение команды", "Onboarding and team training"),
                     ].map((item) => (
                       <li key={item}>
@@ -7002,8 +7002,8 @@ function PricingCalculator({ open, onClose, en }) {
                 </ul>
                 <p>
                   {t(
-                    "Это предварительная оценка. Итоговую стоимость и условия подтверждает менеджер; заявка ничего не списывает.",
-                    "This is a preliminary estimate. A manager confirms the final price and terms; the request does not charge anything.",
+                    "Это предварительная оценка. Итоговую стоимость и условия подтвердим после получения заявки; заявка ничего не списывает.",
+                    "This is a preliminary estimate. We will confirm the final price and terms after receiving your request; the request does not charge anything.",
                   )}
                 </p>
               </aside>
