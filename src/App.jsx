@@ -5356,7 +5356,7 @@ function HistoryView() {
       "orchestrator",
       "needs_facts",
     ],
-    ["11:18", "Мария", "Создан бриф материала", "user", "brief.v1.json"],
+    ["11:18", "Редактор", "Создан бриф материала", "user", "brief.v1.json"],
   ];
   return (
     <section className="history-view">
@@ -6272,7 +6272,7 @@ function LegacyAuthArchive({ mode, go }) {
     [recoveryNotice, setRecoveryNotice] = useState("");
   const field =
     signup && step === 0
-      ? ["name", en ? "What is your name?" : "Как вас зовут?", en ? "For example: Maria" : "Например: Мария"]
+      ? ["name", en ? "What is your name?" : "Как вас зовут?", en ? "Enter your name" : "Введите имя"]
       : signup && step === 1
         ? ["email", en ? "Your work email" : "Ваш рабочий email", "name@company.com"]
         : signup && step === 2
@@ -6551,7 +6551,7 @@ function Auth({ mode, go }) {
         {recoveryNotice && <p className="auth-notice">{recoveryNotice}</p>}{error && <p className="auth-error" role="alert">{error}</p>}
         <button className="auth-text" onClick={() => setForgotPassword(false)}>{en ? "Back to sign in" : "Вернуться ко входу"}</button>
       </div> : <form className="auth-form" onSubmit={submitAuth}>
-        {signup && <label><span>{en ? "Name" : "Имя"}</span><input autoFocus required autoComplete="name" value={data.name} onChange={(event) => update("name", event.target.value)} placeholder={en ? "For example, Maria" : "Например, Мария"} /></label>}
+        {signup && <label><span>{en ? "Name" : "Имя"}</span><input autoFocus required autoComplete="name" value={data.name} onChange={(event) => update("name", event.target.value)} placeholder={en ? "Enter your name" : "Введите имя"} /></label>}
         <label><span>{en ? "Email" : "E-mail"}</span><input autoFocus={!signup} required type="email" autoComplete="email" value={data.email} onChange={(event) => update("email", event.target.value)} placeholder="name@company.com" /></label>
         <label><span>{en ? "Password" : "Пароль"}</span><input required minLength={signup ? 12 : undefined} type="password" autoComplete={signup ? "new-password" : "current-password"} value={data.password} onChange={(event) => update("password", event.target.value)} placeholder={signup ? (en ? "At least 12 characters" : "Не менее 12 символов") : "••••••••••••"} /></label>
         {error && <p className="auth-error" role="alert">{error}</p>}
@@ -7027,7 +7027,7 @@ function PricingCalculator({ open, onClose, en }) {
                     value={form.name}
                     autoComplete="name"
                     onChange={(event) => setForm({ ...form, name: event.target.value })}
-                    placeholder={t("Например, Мария", "For example, Maria")}
+                    placeholder={t("Введите имя", "Enter your name")}
                   />
                 </label>
                 <label>
@@ -7081,8 +7081,8 @@ function PricingCalculator({ open, onClose, en }) {
               <div className="calculator-form-actions">
                 <small>
                   {t(
-                    "Ответим в течение рабочего дня. Заявка не обязывает к оплате.",
-                    "We reply within one business day. The request is not binding.",
+                    "Заявка поступит команде Askwise. Ответим в течение рабочего дня; заявка не обязывает к оплате.",
+                    "Your request goes to the Askwise team. We reply within one business day; the request is not binding.",
                   )}
                 </small>
                 <button type="submit" className="cta" disabled={submitting}>

@@ -125,8 +125,9 @@
 }
 .calculator-pills button em {
   color: #1565d0;
-  font: 700 10px/1 "DM Mono", monospace;
+  font: 600 11px/1.2 Manrope, Arial, sans-serif;
   font-style: normal;
+  letter-spacing: 0;
 }
 .calculator-pills button:hover {
   border-color: #9ccbe8;
@@ -176,7 +177,8 @@
 .calculator-extras b {
   flex: 0 0 auto;
   color: #1565d0;
-  font: 700 11px/1.2 "DM Mono", monospace;
+  font: 600 11.5px/1.2 Manrope, Arial, sans-serif;
+  letter-spacing: 0;
   white-space: nowrap;
 }
 .calculator-included {
@@ -268,7 +270,7 @@
 .calculator-summary li b {
   flex: 0 0 auto;
   color: #26374d;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 .calculator-summary > p {
