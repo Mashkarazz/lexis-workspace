@@ -39,6 +39,13 @@ const removeStorageValue = (key) => {
 };
 let csrfToken = storageValue("lexis_csrf");
 let accessToken = storageValue("lexis_access_token");
+export const hasAuthSession = () => Boolean(accessToken || storageValue("lexis_access_token"));
+export const clearLocalSession = () => {
+  accessToken = "";
+  csrfToken = "";
+  removeStorageValue("lexis_csrf");
+  removeStorageValue("lexis_access_token");
+};
 const saveAuthSession = (body) => {
   csrfToken = body.csrfToken || "";
   accessToken = body.accessToken || "";
@@ -180,23 +187,48 @@ export const pipelineApi = {
   getPublicationPreview: (id) =>
     request("/requests/" + encodeURIComponent(id) + "/preview"),
   getSiteIntegration: () => request("/site-integration"),
-  saveSiteIntegration: (payload) =>
+  createSiteIntegration: (payload) =>
     request("/site-integration", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  updateSiteIntegration: (id, payload) =>
+    request("/site-integration/" + encodeURIComponent(id), {
       method: "PUT",
       body: JSON.stringify(payload),
     }),
-  testSiteIntegration: () =>
-    request("/site-integration/test", {
+  testSiteIntegration: (id) =>
+    request(
+      id
+        ? "/site-integration/" + encodeURIComponent(id) + "/test"
+        : "/site-integration/test",
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    ),
+  rotateSiteIntegrationSecret: (id) =>
+    request(
+      id
+        ? "/site-integration/" + encodeURIComponent(id) + "/rotate-secret"
+        : "/site-integration/rotate-secret",
+      {
+        method: "POST",
+        body: JSON.stringify({}),
+      },
+    ),
+  deleteSiteIntegration: (id) =>
+    request(
+      id ? "/site-integration/" + encodeURIComponent(id) : "/site-integration",
+      { method: "DELETE" },
+    ),
+  setPrimarySiteIntegration: (id) =>
+    request("/site-integration/" + encodeURIComponent(id) + "/primary", {
       method: "POST",
       body: JSON.stringify({}),
     }),
-  rotateSiteIntegrationSecret: () =>
-    request("/site-integration/rotate-secret", {
-      method: "POST",
-      body: JSON.stringify({}),
-    }),
-  deleteSiteIntegration: () =>
-    request("/site-integration", { method: "DELETE" }),
+  submitLead: (payload) =>
+    request("/leads", { method: "POST", body: JSON.stringify(payload) }),
   listTopics: (params = {}) =>
     request("/content-plan?" + new URLSearchParams(params)),
   getWorkspaceContentPlan: () => request("/workspace/content-plan"),

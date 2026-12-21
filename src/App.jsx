@@ -16,6 +16,7 @@ import {
   Globe2,
   LayoutDashboard,
   Layers3,
+  Loader2,
   LogOut,
   Menu,
   MoreHorizontal,
@@ -37,7 +38,8 @@ import "./analytics.css";
 import "./dashboard-clarity.css";
 import "./dashboard-brand.css";
 import "./site-integration.css";
-import { pipelineApi, pipelineLiveEnabled } from "./pipeline-api";
+import "./pricing-calculator.css";
+import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
 import Analytics from "./analytics";
 import SiteIntegration from "./SiteIntegration";
 import askwiseLogo from "./assets/askwise-avatar.svg";
@@ -381,7 +383,7 @@ function LanguageSwitcher() {
     </button>
   );
 }
-function Header({ go, setMenu }) {
+function Header({ go, setMenu, sessionActive }) {
   const { lang } = useLanguage();
   const nav = lang === "ru"
     ? [["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"]]
@@ -394,8 +396,13 @@ function Header({ go, setMenu }) {
       </nav>
       <div className="head-actions">
         <LanguageSwitcher />
-        <button className="login" onClick={() => go("login")}>
-          {lang === "ru" ? "Войти" : "Sign in"}
+        <button
+          className={sessionActive ? "login signed-in" : "login"}
+          onClick={() => go(sessionActive ? "app" : "login")}
+        >
+          {lang === "ru"
+            ? (sessionActive ? "Личный кабинет" : "Войти")
+            : (sessionActive ? "Workspace" : "Sign in")}
         </button>
         <button className="mini cta" onClick={() => go("signup")}>
           {lang === "ru" ? "Получить 10 статей бесплатно" : "Get 10 articles free"} <ArrowRight size={14} />
@@ -438,6 +445,7 @@ function Landing({ go }) {
   const [activeWorkspaceTab, setActiveWorkspaceTab] = useState(0);
   const [pricingAudience, setPricingAudience] = useState("site");
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
   const t = en ? {
     label: "AI EDITORIAL WORKFLOW FOR SEO", hero: "SEO content for your site — from search demand to ready-to-review articles", lead: "Askwise learns your niche and website, builds a content plan, and prepares SEO articles with fact, structure, and search-intent checks. You make the final approval before anything is published.", benefits: ["A plan for your site", "Articles grounded in evidence and SEO logic", "Your approval before publishing"], cta: "Get 10 articles free", example: "See an example result", micro: "7 days of access · 10 articles · no card required", processLabel: "HOW IT WORKS", process: "From your website to a ready-to-review article — in one clear workflow", processLead: "Askwise handles the repeatable editorial work. You can see every stage and step in whenever your context or decision is needed.", steps: [["Add your site and goal", "Tell us what your business does and who the content is for."], ["Get topics and a content plan", "Each topic connects search demand with your product and site structure."], ["Review a prepared article", "The AI editorial workflow researches the topic, builds the logic, and prepares the draft."], ["Approve before publishing", "Check the outcome and comments, then make the final decision."]], getLabel: "YOUR CONTENT SYSTEM", get: "Not a pile of drafts — a content system you can manage", value: [["A plan for your website", "Topics reflect your niche, product, audience, and search demand."], ["Connected SEO articles", "Materials work as a series, not as a random publishing list."], ["A visible workflow", "See research, structure, drafting, review, and comments for every topic."], ["Quality checks", "Facts, clarity, SEO fields, and internal links are checked before release."], ["Your final word", "Askwise never publishes on its own; the decision stays with you or your team."], ["Your brand context", "Include your products, audience, voice, competitors, and editorial rules."]], compare: "Do more than write a draft. Understand what to write — and why.", quality: "Quality is checked before release — not after something goes wrong", audience: "For teams that need content regularly — without chaos in topics and drafts", pricing: "Try 10 articles first. Then choose the pace that fits.", faq: "Frequently asked questions", final: "Start with 10 free articles — see the whole workflow in your niche" } : {
     label: "ИИ-РЕДАКЦИЯ ДЛЯ SEO-КОНТЕНТА", hero: "SEO-контент для вашего сайта — от анализа спроса до готовых статей", lead: "Askwise изучает вашу нишу и сайт, собирает контент-план и готовит SEO-статьи с проверкой фактов, структуры и поисковой логики. Вы утверждаете результат перед публикацией.", benefits: ["Контент-план под ваш сайт", "Статьи с фактами и SEO-логикой", "Контроль перед публикацией"], cta: "Получить 10 статей бесплатно", example: "Посмотреть пример результата", micro: "7 дней доступа · 10 статей · без привязки карты", processLabel: "КАК ЭТО РАБОТАЕТ", process: "От адреса сайта до готовой статьи — в понятном процессе", processLead: "Askwise берёт на себя повторяющиеся редакционные этапы. Вы видите ход работы и подключаетесь там, где нужен ваш контекст или решение.", steps: [["Добавляете сайт и задачу", "Расскажите, чем занимается бизнес и для кого вы пишете."], ["Получаете темы и контент-план", "Темы связываются со спросом, продуктом и структурой сайта."], ["Получаете подготовленный материал", "ИИ-редакция исследует тему, выстраивает логику и готовит статью."], ["Утверждаете перед публикацией", "Проверяете результат, комментарии и принимаете финальное решение."]], getLabel: "ВАША КОНТЕНТ-СИСТЕМА", get: "Не набор черновиков, а управляемую контент-систему", value: [["Контент-план для вашего сайта", "Темы учитывают нишу, продукт, аудиторию и поисковый спрос."], ["Связанные SEO-статьи", "Материалы работают как серия, а не как случайный список публикаций."], ["Прозрачный процесс", "Видно исследование, структуру, текст, проверку и комментарии."], ["Контроль качества", "Факты, ясность, SEO-поля и внутренние ссылки проверяются до публикации."], ["Ваше финальное слово", "Askwise не публикует материалы самостоятельно — решение остаётся за вами."], ["Контекст бренда", "Учитывайте продукты, аудиторию, стиль, конкурентов и редакционные ограничения."]], compare: "Не просто написать текст. Сначала понять, что и зачем писать.", quality: "Качество проверяется до публикации, а не после проблем", audience: "Для тех, кому нужен контент регулярно — без хаоса в темах и черновиках", pricing: "Сначала попробуйте 10 статей. Затем выберите нужный темп.", faq: "Частые вопросы", final: "Начните с 10 бесплатных статей — увидите весь процесс на своей нише" };
@@ -560,17 +568,17 @@ function Landing({ go }) {
     ["Вопрос пользователя раскрыт не полностью", "Проверено", "checked"],
   ];
   const homePlans = en ? [
-    { id: "explore", name: "Explore", price: "Free", volume: "10 articles free", text: "Create up to 10 materials, experience the full route, and see whether Askwise works for you.", points: ["Up to 10 articles from brief to result", "Workspace access", "No card required"] },
-    { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content for one website.", points: ["Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
-    { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Queue priority", "Article statuses and history"], featured: true },
-    { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Multiple content directions", "Extended team roles"] },
-    { id: "custom", name: "Custom", price: "On request", volume: "from 300 articles per month", text: "For enterprise teams, agencies, and non-standard processes.", points: ["Multiple websites and projects", "Custom rules", "Integrations and support"], custom: true },
+    { id: "explore", name: "Explore", price: "Free", volume: "10 articles free", text: "Create up to 10 materials, experience the full route, and see whether Askwise works for you.", points: ["Up to 10 articles from brief to result", "Up to 2 websites in one workspace", "Workspace access", "No card required"] },
+    { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content across up to three websites.", points: ["Up to 3 websites in one workspace", "Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
+    { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Up to 5 websites and a shared article pool", "Queue priority", "Article statuses and history"], featured: true },
+    { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Up to 10 websites in one workspace", "Multiple content directions", "Extended team roles"] },
+    { id: "custom", name: "Custom", price: "from 44,900 ₽", volume: "300 / 500 / 1000 articles per month", text: "For agencies and networks: a configurable package with a shared pool, priority and a personal manager.", points: ["300 / 500 / 1000 articles per month", "Up to 10–20+ websites in one workspace", "Shared project pool and priority queue", "API, webhooks and a personal manager"], custom: true },
   ] : [
-    { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "Доступ к личному кабинету", "Без привязки карты"] },
-    { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент для одного сайта.", points: ["SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
-    { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "Приоритет в очереди", "Статусы и история статей"], featured: true },
-    { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "Несколько контент-направлений", "Расширенные роли команды"] },
-    { id: "custom", name: "Индивидуальный", price: "По запросу", volume: "от 300 статей в месяц", text: "Для корпоративных команд, агентств и нестандартных процессов.", points: ["Несколько сайтов и проектов", "Индивидуальные правила", "Интеграции и сопровождение"], custom: true },
+    { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "До 2 сайтов в одном кабинете", "Доступ к личному кабинету", "Без привязки карты"] },
+    { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент и вести до трёх сайтов.", points: ["До 3 сайтов в одном кабинете", "SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
+    { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "До 5 сайтов и общий пул статей", "Приоритет в очереди", "Статусы и история статей"], featured: true },
+    { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "До 10 сайтов в одном кабинете", "Несколько контент-направлений", "Расширенные роли команды"] },
+    { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей, приоритетом и персональным менеджером.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и персональный менеджер"], custom: true },
   ];
   const selectHomeFeature = (index) => {
     setActiveFeature(index);
@@ -836,7 +844,7 @@ function Landing({ go }) {
       <article className="free-plan">
         <small>{en ? "EXPLORE" : "ЗНАКОМСТВО"}</small>
         <strong>{en ? "Free" : "0 ₽"}</strong>
-        <p>{en ? "10 articles · 7 days of access · no card required" : "10 статей · 7 дней доступа · без привязки карты"}</p>
+        <p>{en ? "10 articles · 2 websites · 7 days of access · no card required" : "10 статей · 2 сайта · 7 дней доступа · без привязки карты"}</p>
         <button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight/></button>
       </article>
       <div className="home-plans-grid">
@@ -845,12 +853,12 @@ function Landing({ go }) {
           return <article className={`home-plan-card ${plan.featured ? "featured " : ""}${plan.custom ? "custom-plan " : ""}${recommended ? "recommended" : ""}`} key={plan.id}>
             {plan.featured && <b className="pricing-badge">{en ? "MOST POPULAR" : "ОСНОВНОЙ ВЫБОР"}</b>}
             <small>{plan.name.toUpperCase()}</small>
-            <h3>{plan.price}{plan.custom ? "" : <em>{en ? "per month" : "в месяц"}</em>}</h3>
+            <h3>{plan.price}{plan.id === "explore" ? "" : <em>{en ? "per month" : "в месяц"}</em>}</h3>
             <strong>{plan.volume}</strong>
             <p>{plan.text}</p>
             <ul>{plan.points.map((point) => <li key={point}><Check size={14}/>{point}</li>)}</ul>
-            <button type="button" className={plan.featured ? "cta" : "ghost"} onClick={() => setSelectedPlan(plan)}>
-              {plan.custom ? (en ? "Discuss a plan" : "Обсудить тариф") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={15} />
+            <button type="button" className={plan.featured ? "cta" : "ghost"} onClick={() => plan.custom ? setCalculatorOpen(true) : setSelectedPlan(plan)}>
+              {plan.custom ? (en ? "Calculate plan" : "Рассчитать тариф") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={15} />
             </button>
           </article>;
         })}
@@ -869,6 +877,7 @@ function Landing({ go }) {
           </section>
         </div>
       )}
+      <PricingCalculator open={calculatorOpen} onClose={() => setCalculatorOpen(false)} go={go} en={en} />
     </section>
 
     <section className="landing-section faq">
@@ -1352,6 +1361,7 @@ function PublicPage({ kind, go }) {
   const [activeFeature, setActiveFeature] = useState(0);
   const featureDetailRef = useRef(null);
   const [selectedPlan, setSelectedPlan] = useState(null);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [pricingAudience, setPricingAudience] = useState("site");
   const featureDetails = [
     {
@@ -1653,28 +1663,28 @@ function PublicPage({ kind, go }) {
           </div>
           <section className="pricing-cards reveal" aria-label={en ? "Askwise plans" : "Тарифы Askwise"}>
             {(en ? [
-              { id: "explore", name: "Explore", price: "Free", volume: "10 articles free", text: "Create up to 10 materials, experience the full route, and see whether Askwise works for you.", points: ["Up to 10 articles from brief to result", "Workspace access", "No card required"] },
-              { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content for one website.", points: ["Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
-              { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Queue priority", "Article statuses and history"], featured: true },
-              { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Multiple content directions", "Extended team roles"] },
-              { id: "custom", name: "Custom", price: "On request", volume: "from 300 articles per month", text: "For enterprise teams, agencies, and non-standard processes.", points: ["Multiple websites and projects", "Custom rules", "Integrations and support"], custom: true },
+              { id: "explore", name: "Explore", price: "Free", volume: "10 articles free", text: "Create up to 10 materials, experience the full route, and see whether Askwise works for you.", points: ["Up to 10 articles from brief to result", "Up to 2 websites in one workspace", "Workspace access", "No card required"] },
+              { id: "start", name: "Start", price: "4,950 ₽", volume: "up to 30 articles per month", text: "For launching regular SEO content across up to three websites.", points: ["Up to 3 websites in one workspace", "Niche SEO research", "Content plan and queue", "Full AI-agent workflow"] },
+              { id: "growth", name: "Growth", price: "12,450 ₽", volume: "up to 50 articles per month", text: "For businesses that need a stable flow of materials.", points: ["Everything in Start", "Up to 5 websites and a shared article pool", "Queue priority", "Article statuses and history"], featured: true },
+              { id: "scale", name: "Scale", price: "24,950 ₽", volume: "up to 150 articles per month", text: "For teams and agencies managing several directions.", points: ["Everything in Growth", "Up to 10 websites in one workspace", "Multiple content directions", "Extended team roles"] },
+              { id: "custom", name: "Custom", price: "from 44,900 ₽", volume: "300 / 500 / 1000 articles per month", text: "For agencies and networks: a configurable package with a shared pool, priority and a personal manager.", points: ["300 / 500 / 1000 articles per month", "Up to 10–20+ websites in one workspace", "Shared project pool and priority queue", "API, webhooks and a personal manager"], custom: true },
             ] : [
-              { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "Доступ к личному кабинету", "Без привязки карты"] },
-              { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент для одного сайта.", points: ["SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
-              { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "Приоритет в очереди", "Статусы и история статей"], featured: true },
-              { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "Несколько контент-направлений", "Расширенные роли команды"] },
-              { id: "custom", name: "Индивидуальный", price: "По запросу", volume: "от 300 статей в месяц", text: "Для корпоративных команд, агентств и нестандартных процессов.", points: ["Несколько сайтов и проектов", "Индивидуальные правила", "Интеграции и сопровождение"], custom: true },
+              { id: "explore", name: "Знакомство", price: "Бесплатно", volume: "до 10 статей без оплаты", text: "Чтобы создать до 10 материалов, пройти весь путь и понять, подходит ли вам Askwise.", points: ["До 10 статей от брифа до результата", "До 2 сайтов в одном кабинете", "Доступ к личному кабинету", "Без привязки карты"] },
+              { id: "start", name: "Старт", price: "4 950 ₽", volume: "до 30 статей в месяц", text: "Чтобы запустить регулярный SEO-контент и вести до трёх сайтов.", points: ["До 3 сайтов в одном кабинете", "SEO-анализ ниши", "Контент-план и очередь", "Полный цикл ИИ-агентов"] },
+              { id: "growth", name: "Рост", price: "12 450 ₽", volume: "до 50 статей в месяц", text: "Для бизнеса, которому нужен стабильный поток материалов.", points: ["Всё из тарифа «Старт»", "До 5 сайтов и общий пул статей", "Приоритет в очереди", "Статусы и история статей"], featured: true },
+              { id: "scale", name: "Масштаб", price: "24 950 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "До 10 сайтов в одном кабинете", "Несколько контент-направлений", "Расширенные роли команды"] },
+              { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей, приоритетом и персональным менеджером.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и персональный менеджер"], custom: true },
             ]).map((plan) => {
               const recommended = (pricingAudience === "site" && plan.id === "start") || (pricingAudience === "team" && plan.id === "growth") || (pricingAudience === "agency" && plan.id === "scale");
               return <article className={`plan-${plan.id} ${plan.featured ? "featured " : ""}${plan.custom ? "custom-plan " : ""}${recommended ? "recommended" : ""}`} key={plan.id}>
                 {plan.featured && <b className="pricing-badge">{en ? "MOST POPULAR" : "ОСНОВНОЙ ВЫБОР"}</b>}
                 <small>{plan.name.toUpperCase()}</small>
-                <h2>{plan.price}<em>{plan.custom ? "" : (en ? <>/<br />month</> : <><br />в месяц</>)}</em></h2>
+                <h2>{plan.price}<em>{plan.id === "explore" ? "" : (en ? <>/<br />month</> : <><br />в месяц</>)}</em></h2>
                 <strong>{plan.volume}</strong>
                 <p>{plan.text}</p>
                 <ul>{plan.points.map((point) => <li key={point}><Check size={15} />{point}</li>)}</ul>
-                <button className={plan.featured ? "cta" : "ghost"} onClick={() => setSelectedPlan(plan)}>
-                  {plan.custom ? (en ? "Discuss a plan" : "Обсудить тариф") : plan.id === "explore" ? (en ? "Start for free" : "Начать бесплатно") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={16} />
+                <button className={plan.featured ? "cta" : "ghost"} onClick={() => plan.custom ? setCalculatorOpen(true) : setSelectedPlan(plan)}>
+                  {plan.custom ? (en ? "Calculate plan" : "Рассчитать тариф") : plan.id === "explore" ? (en ? "Start for free" : "Начать бесплатно") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={16} />
                 </button>
               </article>;
             })}
@@ -1693,6 +1703,7 @@ function PublicPage({ kind, go }) {
               </section>
             </div>
           )}
+          <PricingCalculator open={calculatorOpen} onClose={() => setCalculatorOpen(false)} go={go} en={en} />
         </>
       )}
       {kind === "journal" && (
@@ -2545,10 +2556,10 @@ function SubscriptionStatus({ go, createdCount, user }) {
     growth: { name: "Growth", limit: 50, price: "12,450 ₽", description: "For stable monthly content production." },
     scale: { name: "Scale", limit: 150, price: "24,950 ₽", description: "For multiple directions and a larger editorial workload." },
   } : {
-    explore: { name: "Знакомство", limit: 10, price: "Бесплатно", description: "До 10 статей, чтобы пройти путь материала и оценить Askwise." },
-    start: { name: "Старт", limit: 30, price: "4 950 ₽", description: "Для одного сайта и первого регулярного потока." },
-    growth: { name: "Рост", limit: 50, price: "12 450 ₽", description: "Для стабильного выпуска материалов каждый месяц." },
-    scale: { name: "Масштаб", limit: 150, price: "24 950 ₽", description: "Для нескольких направлений и большой редакционной нагрузки." },
+    explore: { name: "Знакомство", limit: 10, price: "Бесплатно", description: "До 10 статей и до 2 сайтов, чтобы пройти путь материала и оценить Askwise." },
+    start: { name: "Старт", limit: 30, price: "4 950 ₽", description: "До 3 сайтов и первого регулярного потока статей." },
+    growth: { name: "Рост", limit: 50, price: "12 450 ₽", description: "До 5 сайтов и стабильного выпуска материалов каждый месяц." },
+    scale: { name: "Масштаб", limit: 150, price: "24 950 ₽", description: "До 10 сайтов, несколько направлений и большая редакционная нагрузка." },
   };
   const plan = plans[selectedPlan];
   const used = Math.min(plan.limit, selectedPlan === "explore" ? createdCount : 18 + createdCount);
@@ -6472,7 +6483,35 @@ function Auth({ mode, go }) {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [recoveryNotice, setRecoveryNotice] = useState("");
+  const [checkingSession, setCheckingSession] = useState(
+    () => pipelineLiveEnabled && hasAuthSession(),
+  );
   const update = (key, value) => { setError(""); setData((current) => ({ ...current, [key]: value })); };
+  useEffect(() => {
+    if (!pipelineLiveEnabled || !hasAuthSession()) return;
+    let active = true;
+    pipelineApi.me()
+      .then(() => { if (active) go("app"); })
+      .catch((error) => {
+        if (!active) return;
+        if (error?.status === 401) clearLocalSession();
+        setCheckingSession(false);
+      });
+    return () => { active = false; };
+  }, [go]);
+  if (checkingSession) {
+    return (
+      <main className="auth-page auth-page-light">
+        <div className="auth-top">
+          <Logo go={go} />
+          <button onClick={() => go("home")}>← {en ? "Back to home" : "На главную"}</button>
+        </div>
+        <section className="auth-card auth-card-light">
+          <div className="api-state">{en ? "Checking your session…" : "Проверяем доступ…"}</div>
+        </section>
+      </main>
+    );
+  }
   const openDemoWorkspace = () => {
     try { window.sessionStorage.setItem("askwise-demo-workspace", "true"); } catch {}
     go("app");
@@ -6589,11 +6628,482 @@ function Onboarding({ go }) {
     </section>
   </main>;
 }
+const calculatorArticleOptions = [
+  { id: "300", articles: 300, ru: "300 статей", en: "300 articles" },
+  { id: "500", articles: 500, ru: "500 статей", en: "500 articles" },
+  { id: "750", articles: 750, ru: "750 статей", en: "750 articles" },
+  { id: "1000", articles: 1000, ru: "1 000 статей", en: "1,000 articles" },
+  { id: "more", articles: null, ru: "Больше 1 000", en: "Over 1,000" },
+];
+const calculatorSiteOptions = [
+  { id: "10", sites: 10, ru: "до 10 сайтов", en: "up to 10 websites", price: 0 },
+  { id: "20", sites: 20, ru: "до 20 сайтов", en: "up to 20 websites", price: 4900 },
+  { id: "unlimited", sites: null, ru: "без ограничения сайтов", en: "unlimited websites", price: 8900 },
+];
+const calculatorSeatOptions = [
+  { id: "5", seats: 5, ru: "5 участников", en: "5 seats", price: 0 },
+  { id: "10", seats: 10, ru: "10 участников", en: "10 seats", price: 2900 },
+  { id: "20", seats: 20, ru: "20 участников", en: "20 seats", price: 4900 },
+];
+const calculatorExtras = [
+  { id: "sla", ru: "Приоритетная поддержка · SLA 4 часа", en: "Priority support · 4-hour SLA", price: 7900 },
+  { id: "white_label", ru: "White-label отчёты для клиентов", en: "White-label client reports", price: 4900 },
+  { id: "strategy", ru: "Ежемесячная сессия по контент-стратегии", en: "Monthly content strategy session", price: 5900 },
+];
+
+function calculatorArticlesPrice(articles) {
+  if (articles <= 300) return 44900;
+  if (articles <= 500) return 44900 + (articles - 300) * 100;
+  return 44900 + 200 * 100 + (articles - 500) * 90;
+}
+
+function formatRub(value) {
+  return new Intl.NumberFormat("ru-RU").format(Math.round(value)) + " ₽";
+}
+
+function PricingCalculator({ open, onClose, en }) {
+  const t = (ru, enText) => (en ? enText : ru);
+  const [articleId, setArticleId] = useState("300");
+  const [siteId, setSiteId] = useState("10");
+  const [seatId, setSeatId] = useState("5");
+  const [extras, setExtras] = useState([]);
+  const [form, setForm] = useState({
+    name: "",
+    contact: "",
+    company: "",
+    site: "",
+    comment: "",
+    website: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const close = () => {
+    setSubmitted(false);
+    setError("");
+    setSubmitting(false);
+    onClose?.();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        setSubmitted(false);
+        setError("");
+        setSubmitting(false);
+        onClose?.();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
+  const articleOption =
+    calculatorArticleOptions.find((item) => item.id === articleId) ||
+    calculatorArticleOptions[0];
+  const siteOption =
+    calculatorSiteOptions.find((item) => item.id === siteId) ||
+    calculatorSiteOptions[0];
+  const seatOption =
+    calculatorSeatOptions.find((item) => item.id === seatId) ||
+    calculatorSeatOptions[0];
+  const selectedExtras = calculatorExtras.filter((item) => extras.includes(item.id));
+  const extrasSum = selectedExtras.reduce((sum, item) => sum + item.price, 0);
+  const basePrice =
+    articleOption.articles !== null ? calculatorArticlesPrice(articleOption.articles) : null;
+  const total =
+    basePrice !== null ? basePrice + siteOption.price + seatOption.price + extrasSum : null;
+  const perArticle =
+    total !== null && articleOption.articles
+      ? Math.round(total / articleOption.articles)
+      : null;
+  const summaryText = [
+    articleOption.articles !== null
+      ? t(articleOption.ru, articleOption.en)
+      : t("более 1 000 статей", "over 1,000 articles"),
+    t(siteOption.ru, siteOption.en),
+    t(seatOption.ru, seatOption.en),
+    ...selectedExtras.map((item) => t(item.ru, item.en)),
+  ].join(" · ");
+
+  const toggleExtra = (id) => {
+    setExtras((current) =>
+      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+    );
+  };
+
+  const submitLead = async (event) => {
+    event.preventDefault();
+    const name = form.name.trim();
+    const contact = form.contact.trim();
+    if (!name) {
+      setError(t("Укажите имя.", "Enter your name."));
+      return;
+    }
+    if (!contact) {
+      setError(t("Укажите e-mail или Telegram для связи.", "Enter an e-mail or Telegram contact."));
+      return;
+    }
+    if (contact.includes("@") && !/^\S+@\S+\.\S+$/.test(contact)) {
+      setError(t("Укажите корректный e-mail или Telegram.", "Enter a valid e-mail or Telegram."));
+      return;
+    }
+    setSubmitting(true);
+    setError("");
+    try {
+      if (pipelineLiveEnabled) {
+        await pipelineApi.submitLead({
+          type: "custom_plan",
+          name,
+          contact,
+          company: form.company.trim(),
+          site: form.site.trim(),
+          comment: form.comment.trim(),
+          website: form.website,
+          plan: {
+            articles: articleOption.articles,
+            articlesLabel: articleOption.articles !== null ? articleOption.ru : "более 1000",
+            sites: siteOption.id,
+            sitesLabel: siteOption.ru,
+            seats: seatOption.seats,
+            seatsLabel: seatOption.ru,
+            extras: selectedExtras.map((item) => item.ru),
+            extrasIds: extras,
+            total,
+            perArticle,
+            summary: summaryText,
+          },
+        });
+      }
+      setSubmitted(true);
+    } catch (reason) {
+      setError(
+        reason.message ||
+          t(
+            "Не удалось отправить заявку. Попробуйте ещё раз или напишите в Telegram.",
+            "Could not send the request. Try again or message us on Telegram.",
+          ),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (!open) return null;
+
+  return (
+    <div className="calculator-backdrop" role="presentation" onMouseDown={close}>
+      <section
+        className="calculator-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="calculator-title"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <button
+          type="button"
+          className="pricing-dialog-close"
+          onClick={close}
+          aria-label={t("Закрыть", "Close")}
+        >
+          <X size={18} />
+        </button>
+
+        {submitted ? (
+          <div className="calculator-success">
+            <span>
+              <Check size={24} />
+            </span>
+            <small>{t("ЗАЯВКА ПРИНЯТА", "REQUEST RECEIVED")}</small>
+            <h2 id="calculator-title">
+              {t("Спасибо! Заявка отправлена.", "Thank you! Your request has been sent.")}
+            </h2>
+            <p>
+              {t(
+                "Менеджер свяжется с вами в течение рабочего дня, уточнит детали и подтвердит стоимость.",
+                "A manager will contact you within one business day to confirm the details and final price.",
+              )}
+            </p>
+            <div className="calculator-success-summary">
+              <b>{t("Ваша конфигурация", "Your configuration")}</b>
+              <span>{summaryText}</span>
+              {total !== null && (
+                <strong>
+                  {t("Предварительно: ", "Estimated: ")}от {formatRub(total)}/{t("мес", "mo")}
+                </strong>
+              )}
+            </div>
+            <div className="calculator-success-actions">
+              <a className="ghost" href="https://t.me/romrss" target="_blank" rel="noreferrer">
+                {t("Написать в Telegram", "Message us on Telegram")}
+              </a>
+              <button type="button" className="cta" onClick={close}>
+                {t("Готово", "Done")} <ArrowRight size={15} />
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <div className="calculator-head">
+              <small>{t("ТАРИФ «ПО ВЫБОРУ»", "CUSTOM PLAN")}</small>
+              <h2 id="calculator-title">
+                {t("Соберите тариф под свой объём", "Build a plan for your volume")}
+              </h2>
+              <p>
+                {t(
+                  "Выберите объём статей, количество сайтов и участников — стоимость пересчитается сразу. Для агентств и сетей с несколькими проектами.",
+                  "Choose the article volume, number of websites and team seats — the price updates instantly. Built for agencies and multi-site networks.",
+                )}
+              </p>
+            </div>
+
+            <div className="calculator-layout">
+              <div className="calculator-controls">
+                <fieldset>
+                  <legend>{t("Статей в месяц", "Articles per month")}</legend>
+                  <div className="calculator-pills">
+                    {calculatorArticleOptions.map((option) => (
+                      <button
+                        type="button"
+                        key={option.id}
+                        className={articleId === option.id ? "active" : ""}
+                        aria-pressed={articleId === option.id}
+                        onClick={() => setArticleId(option.id)}
+                      >
+                        {t(option.ru, option.en)}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend>{t("Сайтов в одном кабинете", "Websites in one workspace")}</legend>
+                  <div className="calculator-pills">
+                    {calculatorSiteOptions.map((option) => (
+                      <button
+                        type="button"
+                        key={option.id}
+                        className={siteId === option.id ? "active" : ""}
+                        aria-pressed={siteId === option.id}
+                        onClick={() => setSiteId(option.id)}
+                      >
+                        {t(option.ru, option.en)}
+                        {option.price > 0 && <em>+{formatRub(option.price)}</em>}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend>{t("Участников команды", "Team seats")}</legend>
+                  <div className="calculator-pills">
+                    {calculatorSeatOptions.map((option) => (
+                      <button
+                        type="button"
+                        key={option.id}
+                        className={seatId === option.id ? "active" : ""}
+                        aria-pressed={seatId === option.id}
+                        onClick={() => setSeatId(option.id)}
+                      >
+                        {t(option.ru, option.en)}
+                        {option.price > 0 && <em>+{formatRub(option.price)}</em>}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend>{t("Дополнительные опции", "Optional add-ons")}</legend>
+                  <div className="calculator-extras">
+                    {calculatorExtras.map((option) => (
+                      <label
+                        key={option.id}
+                        className={extras.includes(option.id) ? "checked" : ""}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={extras.includes(option.id)}
+                          onChange={() => toggleExtra(option.id)}
+                        />
+                        <span>{t(option.ru, option.en)}</span>
+                        <b>+{formatRub(option.price)}</b>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="calculator-included">
+                  <small>{t("ВО ВСЕ ПАКЕТЫ ВХОДИТ", "INCLUDED IN EVERY PACKAGE")}</small>
+                  <ul>
+                    {[
+                      t("Все возможности тарифа «Масштаб»", "Everything in Scale"),
+                      t("Единый пул статей на все сайты", "Shared article pool for all websites"),
+                      t("Подключение WordPress, webhook и лент", "WordPress, webhook and feed connections"),
+                      t("Приоритетная очередь и API", "Priority queue and API"),
+                      t("Персональный менеджер", "Personal account manager"),
+                      t("Помощь с запуском и обучение команды", "Onboarding and team training"),
+                    ].map((item) => (
+                      <li key={item}>
+                        <Check size={14} /> {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <aside className="calculator-summary">
+                <small>{t("ПРЕДВАРИТЕЛЬНЫЙ РАСЧЁТ", "ESTIMATE")}</small>
+                {total !== null ? (
+                  <>
+                    <strong>
+                      {formatRub(total)}
+                      <em>{t("/мес", "/mo")}</em>
+                    </strong>
+                    <span>
+                      {t(`≈ ${perArticle} ₽ за статью`, `≈ ${perArticle} ₽ per article`)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <strong className="custom">{t("Индивидуальный расчёт", "Custom quote")}</strong>
+                    <span>
+                      {t(
+                        "Для объёмов больше 1 000 статей подготовим предложение под ваш поток.",
+                        "We will prepare a proposal for volumes above 1,000 articles.",
+                      )}
+                    </span>
+                  </>
+                )}
+                <ul>
+                  <li>
+                    <span>{t("Статьи", "Articles")}</span>
+                    <b>
+                      {articleOption.articles !== null
+                        ? t(articleOption.ru, articleOption.en)
+                        : t("более 1 000", "over 1,000")}
+                    </b>
+                  </li>
+                  <li>
+                    <span>{t("Сайты", "Websites")}</span>
+                    <b>{t(siteOption.ru, siteOption.en)}</b>
+                  </li>
+                  <li>
+                    <span>{t("Участники", "Seats")}</span>
+                    <b>{t(seatOption.ru, seatOption.en)}</b>
+                  </li>
+                  {selectedExtras.map((option) => (
+                    <li key={option.id}>
+                      <span>{t(option.ru, option.en)}</span>
+                      <b>+{formatRub(option.price)}</b>
+                    </li>
+                  ))}
+                </ul>
+                <p>
+                  {t(
+                    "Это предварительная оценка. Итоговую стоимость и условия подтверждает менеджер; заявка ничего не списывает.",
+                    "This is a preliminary estimate. A manager confirms the final price and terms; the request does not charge anything.",
+                  )}
+                </p>
+              </aside>
+            </div>
+
+            <form className="calculator-form" onSubmit={submitLead}>
+              <div className="calculator-form-head">
+                <small>{t("ЗАЯВКА НА ТАРИФ", "REQUEST THIS PLAN")}</small>
+                <b>{t("Куда отправить расчёт и договор", "Where should we send the quote")}</b>
+              </div>
+              {error && (
+                <p className="calculator-error" role="alert">
+                  <AlertCircle size={15} /> {error}
+                </p>
+              )}
+              <div className="calculator-form-grid">
+                <label>
+                  <span>{t("Имя", "Name")} *</span>
+                  <input
+                    required
+                    value={form.name}
+                    autoComplete="name"
+                    onChange={(event) => setForm({ ...form, name: event.target.value })}
+                    placeholder={t("Например, Мария", "For example, Maria")}
+                  />
+                </label>
+                <label>
+                  <span>{t("E-mail или Telegram", "E-mail or Telegram")} *</span>
+                  <input
+                    required
+                    value={form.contact}
+                    onChange={(event) => setForm({ ...form, contact: event.target.value })}
+                    placeholder="name@company.com / @username"
+                  />
+                </label>
+                <label>
+                  <span>{t("Компания", "Company")}</span>
+                  <input
+                    value={form.company}
+                    autoComplete="organization"
+                    onChange={(event) => setForm({ ...form, company: event.target.value })}
+                    placeholder={t("Название агентства или компании", "Agency or company name")}
+                  />
+                </label>
+                <label>
+                  <span>{t("Сайт", "Website")}</span>
+                  <input
+                    value={form.site}
+                    onChange={(event) => setForm({ ...form, site: event.target.value })}
+                    placeholder="https://example.com"
+                  />
+                </label>
+                <label className="calculator-form-wide">
+                  <span>{t("Комментарий", "Comment")}</span>
+                  <textarea
+                    rows={2}
+                    value={form.comment}
+                    onChange={(event) => setForm({ ...form, comment: event.target.value })}
+                    placeholder={t(
+                      "Сколько проектов, сроки запуска, особые требования",
+                      "Number of projects, launch timeline, special requirements",
+                    )}
+                  />
+                </label>
+                <label className="calculator-honeypot" aria-hidden="true">
+                  Website
+                  <input
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
+                    onChange={(event) => setForm({ ...form, website: event.target.value })}
+                  />
+                </label>
+              </div>
+              <div className="calculator-form-actions">
+                <small>
+                  {t(
+                    "Ответим в течение рабочего дня. Заявка не обязывает к оплате.",
+                    "We reply within one business day. The request is not binding.",
+                  )}
+                </small>
+                <button type="submit" className="cta" disabled={submitting}>
+                  {submitting ? <Loader2 size={15} className="site-spin" /> : <ArrowRight size={15} />}{" "}
+                  {submitting ? t("Отправляем…", "Sending…") : t("Оставить заявку", "Send request")}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export default function App() {
   const initialLocation = pageFromLocation();
   const [page, setPage] = useState(initialLocation.page),
     [lang, setLangState] = useState(() => savedLanguage() || initialLocation.lang),
     [menu, setMenu] = useState(false),
+    [sessionActive, setSessionActive] = useState(() => pipelineLiveEnabled && hasAuthSession()),
     [accessChecked, setAccessChecked] = useState(!pipelineLiveEnabled);
   useEffect(() => {
     const onScroll = () =>
@@ -6633,6 +7143,31 @@ export default function App() {
     setLangState(nextLang);
     go(page, nextLang);
   };
+  useEffect(() => {
+    if (!pipelineLiveEnabled) return;
+    let active = true;
+    const sync = (value) => queueMicrotask(() => { if (active) setSessionActive(value); });
+    if (!hasAuthSession()) {
+      sync(false);
+      return () => { active = false; };
+    }
+    // Sign-in / sign-up pages verify the session themselves and redirect to
+    // the workspace when it is still valid.
+    if (page === "login" || page === "signup") return;
+    if (page === "app" || page === "onboarding" || isDemoWorkspace()) {
+      sync(true);
+      return () => { active = false; };
+    }
+    sync(true);
+    pipelineApi.me().catch((error) => {
+      if (!active) return;
+      if (error?.status === 401) {
+        clearLocalSession();
+        setSessionActive(false);
+      }
+    });
+    return () => { active = false; };
+  }, [page]);
   useEffect(() => {
     if (!pipelineLiveEnabled || isDemoWorkspace() || page !== "app" || accessChecked) return;
     let active = true;
@@ -6674,7 +7209,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">{lang === "en" ? "Skip to content" : "Перейти к содержимому"}</a>
       <div className="ambient a" />
       <div className="ambient b" />
-      <Header go={go} setMenu={setMenu} />
+      <Header go={go} setMenu={setMenu} sessionActive={sessionActive} />
       {menu && (
         <div className="mobile-menu">
           {(lang === "en"
@@ -6688,6 +7223,16 @@ export default function App() {
                 {n}
               </button>
             ),
+          )}
+          {sessionActive && (
+            <button onClick={() => { setMenu(false); go("app"); }}>
+              {lang === "en" ? "Open workspace" : "Личный кабинет"}
+            </button>
+          )}
+          {!sessionActive && (
+            <button onClick={() => { setMenu(false); go("login"); }}>
+              {lang === "en" ? "Sign in" : "Войти"}
+            </button>
           )}
           <button className="cta" onClick={() => go("signup")}>
             {lang === "en" ? "Get 10 articles free" : "Получить 10 статей бесплатно"} <ArrowRight />

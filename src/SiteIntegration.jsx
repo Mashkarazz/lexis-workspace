@@ -12,6 +12,7 @@ import {
   FileJson,
   Globe2,
   Loader2,
+  Plus,
   RefreshCw,
   ShieldCheck,
   Trash2,
@@ -60,6 +61,14 @@ const providerNames = {
   feed: { ru: "Лента публикаций", en: "Publication feed" },
 };
 
+const planNames = {
+  explore: { ru: "Знакомство", en: "Explore" },
+  start: { ru: "Старт", en: "Start" },
+  growth: { ru: "Рост", en: "Growth" },
+  scale: { ru: "Масштаб", en: "Scale" },
+  custom: { ru: "По выбору", en: "Custom" },
+};
+
 const statusLabels = {
   connected: { ru: "Подключено", en: "Connected" },
   pending: { ru: "Ждёт проверки", en: "Pending check" },
@@ -77,6 +86,15 @@ const emptyForm = {
 
 function text(en, ru, enText) {
   return en ? enText : ru;
+}
+
+function siteWord(value) {
+  const mod10 = value % 10;
+  const mod100 = value % 100;
+  if (mod10 === 1 && mod100 !== 11) return "сайт";
+  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100))
+    return "сайта";
+  return "сайтов";
 }
 
 function formatDateTime(value, en) {
@@ -116,7 +134,7 @@ async function copyValue(value) {
   }
 }
 
-function CopyField({ label, value, hint, en, masked = false }) {
+function CopyField({ label, value, hint, en }) {
   const [copied, setCopied] = useState(false);
   const [failed, setFailed] = useState(false);
   const copy = async () => {
@@ -127,15 +145,13 @@ function CopyField({ label, value, hint, en, masked = false }) {
       window.setTimeout(() => setCopied(false), 1800);
     }
   };
-  const shown =
-    masked && !copied ? "•".repeat(Math.max(12, value.length - 4)) + value.slice(-4) : value;
   return (
     <label className="site-copy-field">
       <span>{label}</span>
       <div>
         <input
           readOnly
-          value={shown}
+          value={value}
           onFocus={(event) => event.target.select()}
           spellCheck="false"
           aria-label={label}
@@ -157,31 +173,46 @@ function CopyField({ label, value, hint, en, masked = false }) {
 export default function SiteIntegration({ data, loading, en, demoMode, onChange, refresh }) {
   const live = pipelineLiveEnabled && !demoMode;
   const [editing, setEditing] = useState(false);
+  const [editingId, setEditingId] = useState(null);
   const [provider, setProvider] = useState(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
   const [notice, setNotice] = useState({ text: "", kind: "ok" });
   const [credentials, setCredentials] = useState(null);
-  const [testing, setTesting] = useState(false);
-  const [testResult, setTestResult] = useState(null);
-  const [rotateOpen, setRotateOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [rotating, setRotating] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  const [testResults, setTestResults] = useState({});
+  const [testingId, setTestingId] = useState("");
+  const [confirm, setConfirm] = useState(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
   const [busyError, setBusyError] = useState("");
   const [loadingRetry, setLoadingRetry] = useState(false);
+  const [guideId, setGuideId] = useState(null);
 
-  const integration = data?.integration || null;
+  const integrationList = data?.integrations || (data?.integration ? [data.integration] : []);
   const deliveries = data?.deliveries || [];
   const canManage = Boolean(data?.canManage);
   const legacyPublishing = Boolean(data?.legacyPublishing);
+  const siteLimit = data?.siteLimit || 1;
+  const plan = data?.plan || "explore";
+  const atLimit = integrationList.length >= siteLimit;
+  const planName = text(en, planNames[plan]?.ru || planNames.explore.ru, planNames[plan]?.en || planNames.explore.en);
+  const guideIntegration =
+    integrationList.find((item) => item.id === guideId) || integrationList[0] || null;
+  const editedIntegration = editingId
+    ? integrationList.find((item) => item.id === editingId) || null
+    : null;
 
   const setMessage = (value, kind = "ok") => setNotice({ text: value, kind });
 
-  const updateIntegration = (nextIntegration) => {
+  const applyIntegrations = (nextIntegrations, extra = {}) => {
     if (!data) return;
-    onChange({ ...data, integration: nextIntegration });
+    const list = Array.isArray(nextIntegrations) ? nextIntegrations : [];
+    onChange({
+      ...data,
+      ...extra,
+      integrations: list,
+      integration: list[0] || null,
+    });
   };
 
   const reload = async () => {
@@ -193,10 +224,21 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
     }
   };
 
+  const startCreate = (nextProvider = null) => {
+    setEditing(true);
+    setEditingId(null);
+    setProvider(nextProvider);
+    setForm(emptyForm);
+    setFormError("");
+    setBusyError("");
+    setConfirm(null);
+    setCredentials(null);
+  };
+
   const startEdit = (current) => {
     setEditing(true);
+    setEditingId(current.id);
     setProvider(current.provider);
-    setCredentials(null);
     setForm({
       name: current.name || "",
       siteUrl: current.siteUrl || "",
@@ -207,13 +249,14 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
     });
     setFormError("");
     setBusyError("");
-    setTestResult(null);
-    setRotateOpen(false);
-    setDeleteOpen(false);
+    setConfirm(null);
+    setCredentials(null);
+    setGuideId(current.id);
   };
 
   const cancelEdit = () => {
     setEditing(false);
+    setEditingId(null);
     setProvider(null);
     setFormError("");
   };
@@ -235,23 +278,27 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
     setSaving(true);
     setFormError("");
     setBusyError("");
+    const payload = {
+      provider,
+      name: form.name.trim(),
+      siteUrl: form.siteUrl.trim(),
+      endpointUrl: provider === "webhook" ? form.endpointUrl.trim() : undefined,
+      postStatus: provider === "wordpress" ? form.postStatus : "publish",
+      category: provider === "wordpress" ? form.category.trim() : "",
+      authorName: provider === "wordpress" ? form.authorName.trim() : "",
+    };
     try {
-      const result = await pipelineApi.saveSiteIntegration({
-        provider,
-        name: form.name.trim(),
-        siteUrl: form.siteUrl.trim(),
-        endpointUrl: provider === "webhook" ? form.endpointUrl.trim() : undefined,
-        postStatus: provider === "wordpress" ? form.postStatus : "publish",
-        category: provider === "wordpress" ? form.category.trim() : "",
-        authorName: provider === "wordpress" ? form.authorName.trim() : "",
-      });
-      updateIntegration(result.integration);
-      setCredentials(result.credentials || null);
+      const result = editingId
+        ? await pipelineApi.updateSiteIntegration(editingId, payload)
+        : await pipelineApi.createSiteIntegration(payload);
+      if (result.integrations) applyIntegrations(result.integrations);
       setEditing(false);
+      setEditingId(null);
       setProvider(null);
-      setTestResult(null);
-      // If an edit keeps the existing secret, the previous one-time panel is
-      // no longer relevant; a new one appears only when credentials changed.
+      setCredentials(
+        result.credentials ? { integration: result.integration, credentials: result.credentials } : null,
+      );
+      setGuideId(result.integration.id);
       if (result.credentials) {
         setMessage(
           text(
@@ -261,7 +308,7 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
           ),
         );
       } else {
-        setMessage(text(en, "Настройки подключения сохранены.", "Connection settings saved."));
+        setMessage(text(en, "Настройки сайта сохранены.", "Website settings saved."));
       }
       await refresh?.();
     } catch (error) {
@@ -269,19 +316,29 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
         error.message ||
           text(en, "Не удалось сохранить подключение.", "Could not save the connection."),
       );
+      // If the backend rejected the save because of a plan limit, refresh
+      // the list so the limit banner and disabled button stay in sync.
+      if (error.status === 403) await refresh?.();
     } finally {
       setSaving(false);
     }
   };
 
-  const testConnection = async () => {
-    setTesting(true);
+  const testConnection = async (id) => {
+    setTestingId(id);
     setBusyError("");
-    setTestResult(null);
+    setTestResults((previous) => {
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
     try {
-      const result = await pipelineApi.testSiteIntegration();
-      setTestResult({ ok: result.ok, summary: result.summary });
-      if (result.integration) updateIntegration(result.integration);
+      const result = await pipelineApi.testSiteIntegration(id);
+      setTestResults((previous) => ({
+        ...previous,
+        [id]: { ok: result.ok, summary: result.summary },
+      }));
+      if (result.integrations) applyIntegrations(result.integrations);
       if (result.ok) {
         setMessage(
           text(en, "Соединение проверено — сайт доступен.", "Connection checked — the site is reachable."),
@@ -290,34 +347,42 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
         setMessage(
           text(
             en,
-            "Проверка не прошла. Посмотрите причину ниже и исправьте настройки.",
-            "The check failed. See the reason below and fix the settings.",
+            "Проверка не прошла. Посмотрите причину в карточке сайта и исправьте настройки.",
+            "The check failed. See the reason in the website card and fix the settings.",
           ),
           "error",
         );
       }
       await refresh?.();
     } catch (error) {
-      setTestResult({
-        ok: false,
-        summary:
-          error.message ||
-          text(en, "Не удалось проверить соединение.", "Could not test the connection."),
-      });
+      setTestResults((previous) => ({
+        ...previous,
+        [id]: {
+          ok: false,
+          summary:
+            error.message ||
+            text(en, "Не удалось проверить соединение.", "Could not test the connection."),
+        },
+      }));
     } finally {
-      setTesting(false);
+      setTestingId("");
     }
   };
 
-  const rotateSecret = async () => {
-    setRotating(true);
+  const rotateSecret = async (id) => {
+    setConfirmBusy(true);
     setBusyError("");
     try {
-      const result = await pipelineApi.rotateSiteIntegrationSecret();
-      updateIntegration(result.integration);
-      setCredentials(result.credentials || null);
-      setRotateOpen(false);
-      setTestResult(null);
+      const result = await pipelineApi.rotateSiteIntegrationSecret(id);
+      if (result.integrations) applyIntegrations(result.integrations);
+      setCredentials({ integration: result.integration, credentials: result.credentials });
+      setConfirm(null);
+      setGuideId(id);
+      setTestResults((previous) => {
+        const next = { ...previous };
+        delete next[id];
+        return next;
+      });
       setMessage(
         text(
           en,
@@ -332,26 +397,24 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
           text(en, "Не удалось сменить токен.", "Could not rotate the secret."),
       );
     } finally {
-      setRotating(false);
+      setConfirmBusy(false);
     }
   };
 
-  const disconnect = async () => {
-    setDeleting(true);
+  const disconnect = async (id) => {
+    setConfirmBusy(true);
     setBusyError("");
     try {
-      await pipelineApi.deleteSiteIntegration();
-      onChange({ ...(data || {}), integration: null, deliveries: [] });
-      setCredentials(null);
-      setDeleteOpen(false);
-      setEditing(false);
-      setProvider(null);
-      setTestResult(null);
+      const result = await pipelineApi.deleteSiteIntegration(id);
+      applyIntegrations(result.integrations || []);
+      if (credentials?.integration?.id === id) setCredentials(null);
+      setConfirm(null);
+      if (guideId === id) setGuideId(null);
       setMessage(
         text(
           en,
           "Сайт отключён. Материалы больше не отправляются на него до нового подключения.",
-          "The website is disconnected. Materials will not be sent to it until you connect a site again.",
+          "The website is disconnected. Materials will not be sent to it until you connect it again.",
         ),
       );
       await refresh?.();
@@ -361,7 +424,31 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
           text(en, "Не удалось отключить сайт.", "Could not disconnect the website."),
       );
     } finally {
-      setDeleting(false);
+      setConfirmBusy(false);
+    }
+  };
+
+  const makePrimary = async (id) => {
+    setBusyError("");
+    try {
+      const result = await pipelineApi.setPrimarySiteIntegration(id);
+      if (result.integrations) applyIntegrations(result.integrations);
+      const target = result.integrations?.find((item) => item.id === id);
+      setMessage(
+        target
+          ? text(
+              en,
+              `Основной сайт для публикации: «${target.name}».`,
+              `Primary website for publishing: “${target.name}”.`,
+            )
+          : text(en, "Основной сайт изменён.", "Primary website changed."),
+      );
+      await refresh?.();
+    } catch (error) {
+      setBusyError(
+        error.message ||
+          text(en, "Не удалось выбрать основной сайт.", "Could not set the primary website."),
+      );
     }
   };
 
@@ -369,19 +456,19 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
     <>
       <header className="workspace-settings-head">
         <div>
-          <small>{text(en, "ИНТЕГРАЦИЯ С САЙТОМ", "WEBSITE INTEGRATION")}</small>
+          <small>{text(en, "ИНТЕГРАЦИЯ С САЙТАМИ", "WEBSITE INTEGRATIONS")}</small>
           <h2>
             {en ? (
               <>
                 Publish articles
                 <br />
-                <em>to your site.</em>
+                <em>to your sites.</em>
               </>
             ) : (
               <>
                 Публикация статей
                 <br />
-                <em>на ваш сайт.</em>
+                <em>на ваши сайты.</em>
               </>
             )}
           </h2>
@@ -394,8 +481,8 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
         <p>
           {text(
             en,
-            "Подключите WordPress, собственный webhook или ленту публикаций. После этого одобренные материалы будут уходить на ваш сайт по кнопке «Опубликовать» — без ручного копирования.",
-            "Connect WordPress, your own webhook or a publication feed. Approved materials will then go to your site with the Publish button — no manual copy-paste.",
+            "Подключите один или несколько сайтов: WordPress, собственный webhook или ленту публикаций. Одобренные материалы уходят на основной сайт по кнопке «Опубликовать» — без ручного копирования.",
+            "Connect one or several websites: WordPress, your own webhook or a publication feed. Approved materials go to the primary website with the Publish button — no manual copy-paste.",
           )}
         </p>
       </div>
@@ -412,15 +499,15 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
             <b>
               {text(
                 en,
-                "Подключение сайта доступно в рабочем пространстве",
-                "Website connection is available in the live workspace",
+                "Подключение сайтов доступно в рабочем пространстве",
+                "Website connections are available in the live workspace",
               )}
             </b>
             <span>
               {text(
                 en,
-                "Сейчас открыт демо-режим: настройки не сохраняются. Войдите в рабочее пространство, чтобы подключить сайт и публиковать материалы.",
-                "You are viewing demo mode, so settings are not saved. Sign in to your workspace to connect a site and publish materials.",
+                "Сейчас открыт демо-режим: настройки не сохраняются. Войдите в рабочее пространство, чтобы подключить сайты и публиковать материалы.",
+                "You are viewing demo mode, so settings are not saved. Sign in to your workspace to connect websites and publish materials.",
               )}
             </span>
           </div>
@@ -480,9 +567,38 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
     );
   }
 
-  const InfoIcon = provider ? providerInfo[provider].icon : Globe2;
-  const activeProvider = integration ? providerInfo[integration.provider] : null;
-  const ActiveIcon = activeProvider?.icon || Globe2;
+  const FormIcon = provider ? providerInfo[provider].icon : Globe2;
+
+  const providerCards = (onSelect, selected) => (
+    <div
+      className="site-provider-grid"
+      role="radiogroup"
+      aria-label={text(en, "Способ подключения", "Connection method")}
+    >
+      {Object.entries(providerInfo).map(([id, info]) => {
+        const Icon = info.icon;
+        const isSelected = selected === id;
+        return (
+          <button
+            type="button"
+            role="radio"
+            aria-checked={isSelected}
+            key={id}
+            className={`site-provider-card ${isSelected ? "selected" : ""}`}
+            onClick={() => onSelect(id)}
+          >
+            <span className="site-provider-icon">
+              <Icon size={20} />
+            </span>
+            <small>{text(en, info.ruBadge, info.enBadge)}</small>
+            <h3>{text(en, info.ru, info.en)}</h3>
+            <p>{text(en, info.ruDescription, info.enDescription)}</p>
+            <span className="site-provider-check">{isSelected ? <Check size={14} /> : null}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <section className="workspace-settings site-page reveal shown">
@@ -502,7 +618,7 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
         </div>
       )}
 
-      {legacyPublishing && !integration && (
+      {legacyPublishing && integrationList.length === 0 && (
         <div className="site-info-banner">
           <ShieldCheck size={17} />
           <div>
@@ -524,299 +640,185 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
         </div>
       )}
 
-      {integration && !editing && (
+      {!editing && (
         <>
-          <article className="site-card site-status-card">
-            <div className="site-status-main">
-              <span className={`site-provider-mark ${integration.provider}`}>
-                <ActiveIcon size={21} />
-              </span>
-              <div className="site-status-title">
-                <small>{text(en, activeProvider?.ru, activeProvider?.en)}</small>
-                <h3>{integration.name}</h3>
-                <a href={integration.siteUrl} target="_blank" rel="noreferrer">
-                  {displayHost(integration.siteUrl)} <ArrowUpRight size={13} />
-                </a>
-              </div>
-              <span className={`site-status-pill ${integration.status}`}>
-                <i /> {text(en, statusLabels[integration.status]?.ru, statusLabels[integration.status]?.en)}
-              </span>
-            </div>
-
-            <dl className="site-meta">
-              <div>
-                <dt>{text(en, "Способ подключения", "Connection method")}</dt>
-                <dd>{text(en, providerNames[integration.provider]?.ru, providerNames[integration.provider]?.en)}</dd>
-              </div>
-              {integration.provider === "wordpress" && (
-                <div>
-                  <dt>{text(en, "Статус новых записей", "Status for new posts")}</dt>
-                  <dd>
-                    {integration.postStatus === "draft"
-                      ? text(en, "Черновик", "Draft")
-                      : text(en, "Опубликовать сразу", "Publish immediately")}
-                  </dd>
-                </div>
-              )}
-              {integration.provider === "wordpress" && integration.category && (
-                <div>
-                  <dt>{text(en, "Рубрика", "Category")}</dt>
-                  <dd>{integration.category}</dd>
-                </div>
-              )}
-              {integration.provider === "wordpress" && integration.authorName && (
-                <div>
-                  <dt>{text(en, "Автор", "Author")}</dt>
-                  <dd>{integration.authorName}</dd>
-                </div>
-              )}
-              {integration.provider === "webhook" && integration.endpointUrl && (
-                <div className="site-meta-wide">
-                  <dt>{text(en, "URL приёмника", "Receiver URL")}</dt>
-                  <dd>{displayHost(integration.endpointUrl)}</dd>
-                </div>
-              )}
-              {["wordpress", "webhook"].includes(integration.provider) && (
-                <div>
-                  <dt>{text(en, "Токен", "Secret")}</dt>
-                  <dd className="site-mono">••••••{integration.secretHint}</dd>
-                </div>
-              )}
-              {integration.provider === "feed" && (
-                <div>
-                  <dt>{text(en, "Ключ ленты", "Feed key")}</dt>
-                  <dd className="site-mono">••••••{integration.secretHint}</dd>
-                </div>
-              )}
-              <div>
-                <dt>{text(en, "Последняя проверка", "Last check")}</dt>
-                <dd>
-                  {integration.lastCheckedAt
-                    ? formatDateTime(integration.lastCheckedAt, en)
-                    : text(en, "ещё не проверялось", "not checked yet")}
-                </dd>
-              </div>
-              <div>
-                <dt>{text(en, "Последняя публикация", "Last publication")}</dt>
-                <dd>
-                  {integration.lastPublishedAt
-                    ? formatDateTime(integration.lastPublishedAt, en)
-                    : text(en, "ещё не было", "none yet")}
-                </dd>
-              </div>
-            </dl>
-
-            {integration.lastError && (
-              <div className="site-error" role="alert">
-                <AlertCircle size={16} />
-                <div>
-                  <b>{text(en, "Последняя ошибка", "Last error")}</b>
-                  <span>{integration.lastError}</span>
-                </div>
-              </div>
-            )}
-
-            <div className="site-status-actions">
-              <button
-                type="button"
-                className="cta"
-                disabled={!canManage || testing}
-                onClick={testConnection}
-              >
-                {testing ? (
-                  <Loader2 size={15} className="site-spin" />
-                ) : (
-                  <RefreshCw size={15} />
-                )}{" "}
-                {testing
-                  ? text(en, "Проверяем…", "Checking…")
-                  : text(en, "Проверить соединение", "Test connection")}
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                disabled={!canManage}
-                onClick={() => startEdit(integration)}
-              >
-                {text(en, "Изменить настройки", "Edit settings")}
-              </button>
-              <button
-                type="button"
-                className="ghost"
-                disabled={!canManage || testing}
-                onClick={() => {
-                  setRotateOpen(true);
-                  setDeleteOpen(false);
-                  setTestResult(null);
-                }}
-              >
-                {integration.provider === "feed"
-                  ? text(en, "Перевыпустить ссылку", "Reissue feed link")
-                  : text(en, "Сменить токен", "Rotate secret")}
-              </button>
-              <button
-                type="button"
-                className="ghost site-danger"
-                disabled={!canManage}
-                onClick={() => {
-                  setDeleteOpen(true);
-                  setRotateOpen(false);
-                  setTestResult(null);
-                }}
-              >
-                <Trash2 size={15} /> {text(en, "Отключить", "Disconnect")}
-              </button>
-            </div>
-
-            {!canManage && (
-              <p className="site-readonly-note">
-                <ShieldCheck size={14} />{" "}
-                {text(
-                  en,
-                  "Изменять подключение может только администратор рабочего пространства.",
-                  "Only a workspace administrator can change this connection.",
-                )}
-              </p>
-            )}
-
-            {testResult && (
-              <div className={`site-test-result ${testResult.ok ? "ok" : "fail"}`} role="status">
-                {testResult.ok ? <CircleCheck size={17} /> : <AlertCircle size={17} />}
-                <span>{testResult.summary}</span>
-              </div>
-            )}
-
-            {rotateOpen && (
-              <div className="site-confirm">
-                <div>
-                  <b>
-                    {integration.provider === "feed"
-                      ? text(en, "Выпустить новую ссылку на ленту?", "Issue a new feed link?")
-                      : text(en, "Сменить токен подключения?", "Rotate the connection secret?")}
-                  </b>
-                  <p>
-                    {text(
-                      en,
-                      "Старые данные подключения сразу перестанут работать. Новые нужно будет сохранить и обновить в настройках сайта или плагина.",
-                      "The old connection details will stop working immediately. Save the new ones and update them in your site or plugin settings.",
-                    )}
-                  </p>
-                </div>
-                <button type="button" className="ghost" onClick={() => setRotateOpen(false)}>
-                  {text(en, "Отмена", "Cancel")}
-                </button>
-                <button type="button" className="cta" disabled={rotating} onClick={rotateSecret}>
-                  {rotating ? text(en, "Выпускаем…", "Issuing…") : text(en, "Подтвердить", "Confirm")}
-                </button>
-              </div>
-            )}
-
-            {deleteOpen && (
-              <div className="site-confirm">
-                <div>
-                  <b>{text(en, "Отключить сайт?", "Disconnect the website?")}</b>
-                  <p>
-                    {text(
-                      en,
-                      `Материалы больше не будут отправляться на «${integration.name}». Уже опубликованные статьи останутся на сайте.`,
-                      `Materials will no longer be sent to “${integration.name}”. Already published articles will stay on your site.`,
-                    )}
-                  </p>
-                </div>
-                <button type="button" className="ghost" onClick={() => setDeleteOpen(false)}>
-                  {text(en, "Отмена", "Cancel")}
-                </button>
-                <button
-                  type="button"
-                  className="cta site-danger-solid"
-                  disabled={deleting}
-                  onClick={disconnect}
-                >
-                  {deleting
-                    ? text(en, "Отключаем…", "Disconnecting…")
-                    : text(en, "Да, отключить", "Yes, disconnect")}
-                </button>
-              </div>
-            )}
-            {busyError && (
-              <div className="site-error" role="alert">
-                <AlertCircle size={16} />
-                <div>
-                  <b>{text(en, "Не получилось", "Something went wrong")}</b>
-                  <span>{busyError}</span>
-                </div>
-              </div>
-            )}
-          </article>
-
           {credentials && (
             <CredentialsPanel
               en={en}
-              integration={integration}
-              credentials={credentials}
-              testing={testing}
-              onTest={testConnection}
+              integration={credentials.integration}
+              credentials={credentials.credentials}
+              testing={testingId === credentials.integration.id}
+              onTest={() => testConnection(credentials.integration.id)}
               onDismiss={() => setCredentials(null)}
             />
           )}
 
-          <HelpCard en={en} integration={integration} />
-          <HistoryCard en={en} deliveries={deliveries} />
+          {integrationList.length === 0 ? (
+            <>
+              <div className="site-section-head">
+                <small>{text(en, "НОВОЕ ПОДКЛЮЧЕНИЕ", "NEW CONNECTION")}</small>
+                <h3>{text(en, "Выберите, как публиковать статьи", "Choose how to publish articles")}</h3>
+                <p className="site-section-sub">
+                  {text(
+                    en,
+                    `На тарифе «${planName}» можно подключить до ${siteLimit} ${siteLimit === 1 ? "сайта" : "сайтов"}.`,
+                    `Your ${planName} plan includes up to ${siteLimit} ${siteLimit === 1 ? "website" : "websites"}.`,
+                  )}
+                </p>
+              </div>
+              {providerCards((id) => startCreate(id), null)}
+            </>
+          ) : (
+            <>
+              <div className="site-list-head">
+                <div>
+                  <small>{text(en, "ПОДКЛЮЧЁННЫЕ САЙТЫ", "CONNECTED WEBSITES")}</small>
+                  <h3>
+                    {text(en, "Ваши сайты", "Your websites")}{" "}
+                    <span className="site-list-count">
+                      {integrationList.length} / {siteLimit}
+                    </span>
+                  </h3>
+                  <p>
+                    {text(
+                      en,
+                      "Новые публикации уходят на основной сайт. Его можно сменить в любой момент.",
+                      "New publications go to the primary website. You can change it at any time.",
+                    )}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="cta site-add-button"
+                  onClick={() => startCreate(null)}
+                  disabled={!canManage || atLimit}
+                  title={
+                    atLimit
+                      ? text(en, "Достигнут лимит сайтов на тарифе", "Website limit for your plan reached")
+                      : undefined
+                  }
+                >
+                  <Plus size={16} /> {text(en, "Добавить сайт", "Add website")}
+                </button>
+              </div>
+
+              {atLimit && (
+                <div className="site-limit-note">
+                  <ShieldCheck size={16} />
+                  <span>
+                    {text(
+                      en,
+                      `Достигнут лимит тарифа «${planName}»: ${siteLimit} ${siteWord(siteLimit)}. Чтобы подключить больше, выберите тариф выше или отключите лишний сайт.`,
+                      `Your ${planName} plan limit is reached: ${siteLimit} ${siteLimit === 1 ? "website" : "websites"}. Upgrade your plan or disconnect an extra website to add more.`,
+                    )}
+                  </span>
+                </div>
+              )}
+
+              {!canManage && (
+                <p className="site-readonly-note">
+                  <ShieldCheck size={14} />{" "}
+                  {text(
+                    en,
+                    "Изменять подключения может только администратор рабочего пространства.",
+                    "Only a workspace administrator can change these connections.",
+                  )}
+                </p>
+              )}
+
+              <div className="site-list">
+                {integrationList.map((item, index) => (
+                  <SiteCard
+                    key={item.id}
+                    en={en}
+                    integration={item}
+                    isPrimary={index === 0}
+                    canManage={canManage}
+                    testing={testingId === item.id}
+                    testResult={testResults[item.id]}
+                    confirm={confirm && confirm.id === item.id ? confirm.type : null}
+                    confirmBusy={confirmBusy}
+                    onTest={() => testConnection(item.id)}
+                    onEdit={() => startEdit(item)}
+                    onRotate={() => {
+                      setBusyError("");
+                      setConfirm({ type: "rotate", id: item.id });
+                    }}
+                    onDelete={() => {
+                      setBusyError("");
+                      setConfirm({ type: "delete", id: item.id });
+                    }}
+                    onCancelConfirm={() => setConfirm(null)}
+                    onConfirmRotate={() => rotateSecret(item.id)}
+                    onConfirmDelete={() => disconnect(item.id)}
+                    onMakePrimary={() => makePrimary(item.id)}
+                    onGuide={() => {
+                      setGuideId(item.id);
+                      window.setTimeout(() => {
+                        document.querySelector(".site-help-card")?.scrollIntoView({
+                          behavior: "smooth",
+                          block: "start",
+                        });
+                      }, 30);
+                    }}
+                  />
+                ))}
+              </div>
+
+              {busyError && (
+                <div className="site-error site-list-error" role="alert">
+                  <AlertCircle size={16} />
+                  <div>
+                    <b>{text(en, "Не получилось", "Something went wrong")}</b>
+                    <span>{busyError}</span>
+                  </div>
+                </div>
+              )}
+
+              {guideIntegration && <HelpCard en={en} integration={guideIntegration} />}
+              <HistoryCard en={en} deliveries={deliveries} integrations={integrationList} />
+            </>
+          )}
         </>
       )}
 
-      {(!integration || editing) && (
-        <>
-          {integration && editing && (
-            <div className="site-edit-return">
-              <button type="button" className="back-link" onClick={cancelEdit}>
-                ← {text(en, "Вернуться к подключённому сайту", "Back to the connected website")}
-              </button>
-            </div>
-          )}
-          {!editing && (
-            <div className="site-section-head">
-              <small>{text(en, "НОВОЕ ПОДКЛЮЧЕНИЕ", "NEW CONNECTION")}</small>
-              <h3>{text(en, "Выберите, как публиковать статьи", "Choose how to publish articles")}</h3>
-            </div>
-          )}
-          {(!integration || editing) && (
-            <div className="site-provider-grid" role="radiogroup" aria-label={text(en, "Способ подключения", "Connection method")}>
-              {Object.entries(providerInfo).map(([id, info]) => {
-                const Icon = info.icon;
-                const selected = provider === id;
-                return (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    key={id}
-                    className={`site-provider-card ${selected ? "selected" : ""}`}
-                    onClick={() => {
-                      setProvider(id);
-                      setFormError("");
-                    }}
-                  >
-                    <span className="site-provider-icon">
-                      <Icon size={20} />
-                    </span>
-                    <small>{text(en, info.ruBadge, info.enBadge)}</small>
-                    <h3>{text(en, info.ru, info.en)}</h3>
-                    <p>{text(en, info.ruDescription, info.enDescription)}</p>
-                    <span className="site-provider-check">
-                      {selected ? <Check size={14} /> : null}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+      {editing && (
+        <div className="site-editor">
+          <div className="site-edit-return">
+            <button type="button" className="back-link" onClick={cancelEdit}>
+              ←{" "}
+              {integrationList.length > 0
+                ? text(en, "Вернуться к списку сайтов", "Back to the website list")
+                : text(en, "Отмена", "Cancel")}
+            </button>
+          </div>
+          <div className="site-section-head">
+            <small>
+              {editingId
+                ? text(en, "НАСТРОЙКИ САЙТА", "WEBSITE SETTINGS")
+                : text(en, "НОВЫЙ САЙТ", "NEW WEBSITE")}
+            </small>
+            <h3>
+              {editedIntegration
+                ? text(
+                    en,
+                    `Редактирование: ${editedIntegration.name}`,
+                    `Edit: ${editedIntegration.name}`,
+                  )
+                : text(en, "Выберите, как публиковать статьи", "Choose how to publish articles")}
+            </h3>
+          </div>
+
+          {providerCards((id) => {
+            setProvider(id);
+            setFormError("");
+          }, provider)}
 
           {provider && (
             <form className="site-card site-form" onSubmit={submit}>
               <div className="site-form-head">
                 <span className={`site-provider-mark ${provider}`}>
-                  <InfoIcon size={19} />
+                  <FormIcon size={19} />
                 </span>
                 <div>
                   <small>{text(en, "НАСТРОЙКИ ПОДКЛЮЧЕНИЯ", "CONNECTION SETTINGS")}</small>
@@ -970,14 +972,10 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
                   {text(en, "Отмена", "Cancel")}
                 </button>
                 <button type="submit" className="cta" disabled={saving}>
-                  {saving ? (
-                    <Loader2 size={15} className="site-spin" />
-                  ) : (
-                    <ArrowRight size={15} />
-                  )}{" "}
+                  {saving ? <Loader2 size={15} className="site-spin" /> : <ArrowRight size={15} />}{" "}
                   {saving
-                    ? text(en, "Подключаем…", "Connecting…")
-                    : editing && integration
+                    ? text(en, "Сохраняем…", "Saving…")
+                    : editingId
                       ? text(en, "Сохранить настройки", "Save settings")
                       : provider === "feed"
                         ? text(en, "Создать ленту", "Create feed")
@@ -986,9 +984,224 @@ export default function SiteIntegration({ data, loading, en, demoMode, onChange,
               </div>
             </form>
           )}
-        </>
+        </div>
       )}
     </section>
+  );
+}
+
+function SiteCard({
+  en,
+  integration,
+  isPrimary,
+  canManage,
+  testing,
+  testResult,
+  confirm,
+  confirmBusy,
+  onTest,
+  onEdit,
+  onRotate,
+  onDelete,
+  onCancelConfirm,
+  onConfirmRotate,
+  onConfirmDelete,
+  onMakePrimary,
+  onGuide,
+}) {
+  const provider = integration.provider;
+  const info = providerInfo[provider] || providerInfo.wordpress;
+  const Icon = info.icon;
+  return (
+    <article className="site-card site-status-card" id={`site-card-${integration.id}`}>
+      <div className="site-status-main">
+        <span className={`site-provider-mark ${provider}`}>
+          <Icon size={21} />
+        </span>
+        <div className="site-status-title">
+          <small>{text(en, providerNames[provider]?.ru, providerNames[provider]?.en)}</small>
+          <h3>{integration.name}</h3>
+          <a href={integration.siteUrl} target="_blank" rel="noreferrer">
+            {displayHost(integration.siteUrl)} <ArrowUpRight size={13} />
+          </a>
+        </div>
+        <span className={`site-status-pill ${integration.status}`}>
+          <i /> {text(en, statusLabels[integration.status]?.ru, statusLabels[integration.status]?.en)}
+        </span>
+      </div>
+
+      {isPrimary && (
+        <div className="site-primary-badge">
+          <Check size={13} /> {text(en, "Основной сайт для публикации", "Primary website for publishing")}
+        </div>
+      )}
+
+      <dl className="site-meta">
+        <div>
+          <dt>{text(en, "Способ подключения", "Connection method")}</dt>
+          <dd>{text(en, providerNames[provider]?.ru, providerNames[provider]?.en)}</dd>
+        </div>
+        {provider === "wordpress" && (
+          <div>
+            <dt>{text(en, "Статус новых записей", "Status for new posts")}</dt>
+            <dd>
+              {integration.postStatus === "draft"
+                ? text(en, "Черновик", "Draft")
+                : text(en, "Опубликовать сразу", "Publish immediately")}
+            </dd>
+          </div>
+        )}
+        {provider === "wordpress" && integration.category && (
+          <div>
+            <dt>{text(en, "Рубрика", "Category")}</dt>
+            <dd>{integration.category}</dd>
+          </div>
+        )}
+        {provider === "wordpress" && integration.authorName && (
+          <div>
+            <dt>{text(en, "Автор", "Author")}</dt>
+            <dd>{integration.authorName}</dd>
+          </div>
+        )}
+        {provider === "webhook" && integration.endpointUrl && (
+          <div className="site-meta-wide">
+            <dt>{text(en, "URL приёмника", "Receiver URL")}</dt>
+            <dd>{displayHost(integration.endpointUrl)}</dd>
+          </div>
+        )}
+        {["wordpress", "webhook"].includes(provider) && (
+          <div>
+            <dt>{text(en, "Токен", "Secret")}</dt>
+            <dd className="site-mono">••••••{integration.secretHint}</dd>
+          </div>
+        )}
+        {provider === "feed" && (
+          <div>
+            <dt>{text(en, "Ключ ленты", "Feed key")}</dt>
+            <dd className="site-mono">••••••{integration.secretHint}</dd>
+          </div>
+        )}
+        <div>
+          <dt>{text(en, "Последняя проверка", "Last check")}</dt>
+          <dd>
+            {integration.lastCheckedAt
+              ? formatDateTime(integration.lastCheckedAt, en)
+              : text(en, "ещё не проверялось", "not checked yet")}
+          </dd>
+        </div>
+        <div>
+          <dt>{text(en, "Последняя публикация", "Last publication")}</dt>
+          <dd>
+            {integration.lastPublishedAt
+              ? formatDateTime(integration.lastPublishedAt, en)
+              : text(en, "ещё не было", "none yet")}
+          </dd>
+        </div>
+      </dl>
+
+      {integration.lastError && (
+        <div className="site-error" role="alert">
+          <AlertCircle size={16} />
+          <div>
+            <b>{text(en, "Последняя ошибка", "Last error")}</b>
+            <span>{integration.lastError}</span>
+          </div>
+        </div>
+      )}
+
+      <div className="site-status-actions">
+        <button type="button" className="cta" disabled={!canManage || testing} onClick={onTest}>
+          {testing ? <Loader2 size={15} className="site-spin" /> : <RefreshCw size={15} />}{" "}
+          {testing
+            ? text(en, "Проверяем…", "Checking…")
+            : text(en, "Проверить соединение", "Test connection")}
+        </button>
+        <button type="button" className="ghost" disabled={!canManage} onClick={onEdit}>
+          {text(en, "Изменить настройки", "Edit settings")}
+        </button>
+        {!isPrimary && (
+          <button type="button" className="ghost" disabled={!canManage} onClick={onMakePrimary}>
+            {text(en, "Сделать основным", "Make primary")}
+          </button>
+        )}
+        <button
+          type="button"
+          className="ghost"
+          disabled={!canManage || testing}
+          onClick={onRotate}
+        >
+          {provider === "feed"
+            ? text(en, "Перевыпустить ссылку", "Reissue feed link")
+            : text(en, "Сменить токен", "Rotate secret")}
+        </button>
+        <button type="button" className="ghost" onClick={onGuide}>
+          <Cable size={15} /> {text(en, "Инструкция", "Setup guide")}
+        </button>
+        <button type="button" className="ghost site-danger" disabled={!canManage} onClick={onDelete}>
+          <Trash2 size={15} /> {text(en, "Отключить", "Disconnect")}
+        </button>
+      </div>
+
+      {testResult && (
+        <div className={`site-test-result ${testResult.ok ? "ok" : "fail"}`} role="status">
+          {testResult.ok ? <CircleCheck size={17} /> : <AlertCircle size={17} />}
+          <span>{testResult.summary}</span>
+        </div>
+      )}
+
+      {confirm === "rotate" && (
+        <div className="site-confirm">
+          <div>
+            <b>
+              {provider === "feed"
+                ? text(en, "Выпустить новую ссылку на ленту?", "Issue a new feed link?")
+                : text(en, "Сменить токен подключения?", "Rotate the connection secret?")}
+            </b>
+            <p>
+              {text(
+                en,
+                "Старые данные подключения сразу перестанут работать. Новые нужно будет сохранить и обновить в настройках сайта или плагина.",
+                "The old connection details will stop working immediately. Save the new ones and update them in your site or plugin settings.",
+              )}
+            </p>
+          </div>
+          <button type="button" className="ghost" onClick={onCancelConfirm} disabled={confirmBusy}>
+            {text(en, "Отмена", "Cancel")}
+          </button>
+          <button type="button" className="cta" disabled={confirmBusy} onClick={onConfirmRotate}>
+            {confirmBusy ? text(en, "Выпускаем…", "Issuing…") : text(en, "Подтвердить", "Confirm")}
+          </button>
+        </div>
+      )}
+
+      {confirm === "delete" && (
+        <div className="site-confirm">
+          <div>
+            <b>{text(en, "Отключить сайт?", "Disconnect the website?")}</b>
+            <p>
+              {text(
+                en,
+                `Материалы больше не будут отправляться на «${integration.name}». Уже опубликованные статьи останутся на сайте.`,
+                `Materials will no longer be sent to “${integration.name}”. Already published articles will stay on your site.`,
+              )}
+            </p>
+          </div>
+          <button type="button" className="ghost" onClick={onCancelConfirm} disabled={confirmBusy}>
+            {text(en, "Отмена", "Cancel")}
+          </button>
+          <button
+            type="button"
+            className="cta site-danger-solid"
+            disabled={confirmBusy}
+            onClick={onConfirmDelete}
+          >
+            {confirmBusy
+              ? text(en, "Отключаем…", "Disconnecting…")
+              : text(en, "Да, отключить", "Yes, disconnect")}
+          </button>
+        </div>
+      )}
+    </article>
   );
 }
 
@@ -1001,7 +1214,9 @@ function CredentialsPanel({ en, integration, credentials, onDismiss, onTest, tes
           <ShieldCheck size={19} />
         </span>
         <div>
-          <small>{text(en, "ТОЛЬКО СЕЙЧАС", "SHOWN ONLY NOW")}</small>
+          <small>
+            {text(en, "ТОЛЬКО СЕЙЧАС", "SHOWN ONLY NOW")} · {integration.name}
+          </small>
           <h3>{text(en, "Сохраните данные подключения", "Save your connection details")}</h3>
           <p>
             {text(
@@ -1074,16 +1289,12 @@ function CredentialsPanel({ en, integration, credentials, onDismiss, onTest, tes
           onClick={() => {
             onTest?.();
             document
-              .querySelector(".site-status-card")
+              .getElementById(`site-card-${integration.id}`)
               ?.scrollIntoView({ behavior: "smooth", block: "start" });
           }}
           disabled={testing}
         >
-          {testing ? (
-            <Loader2 size={15} className="site-spin" />
-          ) : (
-            <ArrowRight size={15} />
-          )}{" "}
+          {testing ? <Loader2 size={15} className="site-spin" /> : <ArrowRight size={15} />}{" "}
           {testing
             ? text(en, "Проверяем…", "Checking…")
             : text(en, "Проверить соединение", "Test connection")}
@@ -1099,7 +1310,9 @@ function HelpCard({ en, integration }) {
     <article className="site-card site-help-card">
       <div className="site-card-heading">
         <div>
-          <small>{text(en, "ИНСТРУКЦИЯ", "SETUP GUIDE")}</small>
+          <small>
+            {text(en, "ИНСТРУКЦИЯ", "SETUP GUIDE")} · {integration.name}
+          </small>
           <h3>
             {provider === "wordpress"
               ? text(en, "Как подключить WordPress", "How to connect WordPress")
@@ -1147,8 +1360,8 @@ function HelpCard({ en, integration }) {
                 <em>
                   {text(
                     en,
-                    "Нажмите «Проверить соединение» выше — статус сменится на «Подключено».",
-                    "Click “Test connection” above — the status will switch to “Connected”.",
+                    "Нажмите «Проверить соединение» в карточке сайта — статус сменится на «Подключено».",
+                    "Click “Test connection” in the website card — the status will switch to “Connected”.",
                   )}
                 </em>
               </p>
@@ -1242,8 +1455,8 @@ function HelpCard({ en, integration }) {
                 <em>
                   {text(
                     en,
-                    "Лента отдаёт опубликованные статьи и материалы на мониторинге; поддерживается ETag для экономии трафика.",
-                    "The feed lists published and monitored articles; ETag is supported to save traffic.",
+                    "Лента каждого сайта содержит только статьи, опубликованные на этот сайт; поддерживается ETag для экономии трафика.",
+                    "Each website feed contains only articles published to that website; ETag is supported to save traffic.",
                   )}
                 </em>
               </p>
@@ -1262,19 +1475,26 @@ function HelpCard({ en, integration }) {
   );
 }
 
-function HistoryCard({ en, deliveries }) {
+function HistoryCard({ en, deliveries, integrations }) {
+  const nameById = new Map(integrations.map((item) => [item.id, item.name]));
   const actionLabel = (item) => {
-    if (item.action === "test") return text(en, "Проверка соединения", "Connection test");
-    return item.requestId
+    const siteName = nameById.get(item.integrationId);
+    if (item.action === "test") {
+      return siteName
+        ? `${text(en, "Проверка соединения", "Connection test")} · ${siteName}`
+        : text(en, "Проверка соединения", "Connection test");
+    }
+    const base = item.requestId
       ? `${text(en, "Публикация", "Publication")} · ${item.requestId}`
       : text(en, "Публикация", "Publication");
+    return siteName ? `${base} · ${siteName}` : base;
   };
   return (
     <article className="site-card site-history-card">
       <div className="site-card-heading">
         <div>
           <small>{text(en, "ЖУРНАЛ ОТПРАВОК", "DELIVERY LOG")}</small>
-          <h3>{text(en, "Последние события подключения", "Recent connection events")}</h3>
+          <h3>{text(en, "Последние события подключений", "Recent connection events")}</h3>
         </div>
         <span className="site-history-count">{deliveries.length}</span>
       </div>
