@@ -64,7 +64,7 @@ const stages = [
 ];
 const pages = {
   product: {
-    eyebrow: "01 - ПРОДУКТ",
+    eyebrow: "01 – ПРОДУКТ",
     title: "ИИ-конвейер статей|для роста сайта.",
     lead: "Askwise помогает выпускать статьи сериями: команда ИИ-агентов исследует темы, работает с фактами, строит структуру, пишет материал и проверяет его перед публикацией. Вы видите весь процесс в одном кабинете.",
     cards: [
@@ -83,32 +83,32 @@ const pages = {
     ],
   },
   how: {
-    eyebrow: "02 - КАК ЭТО РАБОТАЕТ",
+    eyebrow: "02 – КАК ЭТО РАБОТАЕТ",
     title: "От задачи бизнеса|к потоку статей.",
     lead: "Команда ИИ-агентов ведёт каждый материал по понятному маршруту: от темы и фактов до проверки. Вы видите текущий этап, результат и следующий шаг.",
   },
   quality: {
-    eyebrow: "03 - КАЧЕСТВО",
+    eyebrow: "03 – КАЧЕСТВО",
     title: "Полезно людям.|Понятно поиску.",
     lead: "Регулярный выпуск не должен снижать качество. Поэтому ИИ-команда проверяет факты, ясность текста, структуру, поисковую логику и готовность материала к публикации.",
   },
   pricing: {
-    eyebrow: "04 - ТАРИФЫ",
+    eyebrow: "04 – ТАРИФЫ",
     title: "Платите за объём|готовых материалов.",
     lead: "Стоимость зависит от того, сколько статей вам нужно выпускать в месяц. Начните с первого потока и оцените, как работает система на вашей нише.",
   },
   journal: {
-    eyebrow: "05 - JOURNAL",
+    eyebrow: "05 – ЖУРНАЛ",
     title: "Как создавать контент,|который находят.",
     lead: "Практичные заметки о SEO-анализе, выборе тем, контент-плане и качестве материалов для сайта.",
   },
 };
 const pagesEn = {
-  product: { eyebrow: "01 - PRODUCT", title: "AI workflow for SEO content|that grows your site.", lead: "Askwise helps you publish articles in series: an AI team researches topics, works with evidence, builds structure, writes the draft, and reviews it before publication. You see the entire process in one workspace.", cards: [["Topics with evidence", "Demand research shows what your audience is looking for, the questions they ask, and where your site can give a useful answer."], ["A plan instead of chaos", "Topics become a content plan: every article has a purpose, a place in the series, and links to related materials."], ["A team, not one prompt", "Specialised AI agents create and review articles in stages, so you can publish consistently without losing quality."]] },
-  how: { eyebrow: "02 - HOW IT WORKS", title: "From a business goal|to a flow of articles.", lead: "An AI team takes each article through a clear path: from topic and evidence to review. You see the current stage, the outcome, and the next step." },
-  quality: { eyebrow: "03 - QUALITY", title: "Useful to people.|Clear to search.", lead: "Publishing regularly should not reduce quality. That is why the AI team checks facts, clarity, structure, search logic, and publication readiness." },
-  pricing: { eyebrow: "04 - PRICING", title: "Pay for the volume|of finished articles.", lead: "Pricing depends on how many articles you need to publish every month. Start with your first workflow and see how the system works for your niche." },
-  journal: { eyebrow: "05 - JOURNAL", title: "How to create content|people can find.", lead: "Practical notes on SEO research, topic selection, content planning, and article quality for your site." },
+  product: { eyebrow: "01 – PRODUCT", title: "AI workflow for SEO content|that grows your site.", lead: "Askwise helps you publish articles in series: an AI team researches topics, works with evidence, builds structure, writes the draft, and reviews it before publication. You see the entire process in one workspace.", cards: [["Topics with evidence", "Demand research shows what your audience is looking for, the questions they ask, and where your site can give a useful answer."], ["A plan instead of chaos", "Topics become a content plan: every article has a purpose, a place in the series, and links to related materials."], ["A team, not one prompt", "Specialised AI agents create and review articles in stages, so you can publish consistently without losing quality."]] },
+  how: { eyebrow: "02 – HOW IT WORKS", title: "From a business goal|to a flow of articles.", lead: "An AI team takes each article through a clear path: from topic and evidence to review. You see the current stage, the outcome, and the next step." },
+  quality: { eyebrow: "03 – QUALITY", title: "Useful to people.|Clear to search.", lead: "Publishing regularly should not reduce quality. That is why the AI team checks facts, clarity, structure, search logic, and publication readiness." },
+  pricing: { eyebrow: "04 – PRICING", title: "Pay for the volume|of finished articles.", lead: "Pricing depends on how many articles you need to publish every month. Start with your first workflow and see how the system works for your niche." },
+  journal: { eyebrow: "05 – ЖУРНАЛ", title: "How to create content|people can find.", lead: "Practical notes on SEO research, topic selection, content planning, and article quality for your site." },
 };
 const publicPaths = {
   home: "/",
@@ -404,8 +404,8 @@ function Landing({ go }) {
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const t = en ? {
-    label: "AI EDITORIAL WORKFLOW FOR SEO", hero: "Ready-to-publish SEO articles for your site", lead: "Askwise studies your niche and website, builds a content plan, and prepares articles with fact and structure checks. You approve and publish.", benefits: ["A content plan for your site", "Facts and SEO logic checked", "You approve before publishing"], cta: "Get 10 articles free", example: "See how it works", micro: "7 days of access · 10 articles · no card required", processLabel: "01 — HOW IT WORKS", process: "From your website to a ready-to-review article — in one clear workflow", processLead: "Askwise handles the repeatable editorial work. You can see every stage and step in whenever your context or decision is needed.", steps: [["Add your site and goal", "Tell us what your business does and who the content is for."], ["Get topics and a content plan", "Each topic connects search demand with your product and site structure."], ["Review a prepared article", "The AI editorial workflow researches the topic, builds the logic, and prepares the draft."], ["Approve before publishing", "Check the outcome and comments, then make the final decision."]], getLabel: "02 — YOUR CONTENT SYSTEM", get: "Not a pile of drafts — a content system you can manage", value: [["A plan for your website", "Topics reflect your niche, product, audience, and search demand."], ["Connected SEO articles", "Materials work as a series, not as a random publishing list."], ["A visible workflow", "See research, structure, drafting, review, and comments for every topic."], ["Quality checks", "Facts, clarity, SEO fields, and internal links are checked before release."], ["Your final word", "Askwise never publishes on its own; the decision stays with you or your team."], ["Your brand context", "Include your products, audience, voice, competitors, and editorial rules."]], compare: "Do more than write a draft. Understand what to write — and why.", quality: "Quality is checked before release — not after something goes wrong", audience: "For teams that need content regularly — without chaos in topics and drafts", pricing: "Try 10 articles first. Then choose the pace that fits.", faq: "Frequently asked questions", final: "Start with 10 free articles — see the whole workflow in your niche" } : {
-    label: "ИИ-РЕДАКЦИЯ ДЛЯ SEO-КОНТЕНТА", hero: "Готовые SEO-статьи для вашего сайта", lead: "Askwise изучает вашу нишу и сайт, собирает контент-план и готовит статьи с проверкой фактов и структуры. Вам остаётся утвердить и опубликовать.", benefits: ["Контент-план под ваш сайт", "Факты и SEO-логика проверены", "Публикацию утверждаете вы"], cta: "Получить 10 статей бесплатно", example: "Как это работает", micro: "7 дней доступа · 10 статей · без привязки карты", processLabel: "01 — КАК ЭТО РАБОТАЕТ", process: "От адреса сайта до готовой статьи — в понятном процессе", processLead: "Askwise берёт на себя повторяющиеся редакционные этапы. Вы видите ход работы и подключаетесь там, где нужен ваш контекст или решение.", steps: [["Добавляете сайт и задачу", "Расскажите, чем занимается бизнес и для кого вы пишете."], ["Получаете темы и контент-план", "Темы связываются со спросом, продуктом и структурой сайта."], ["Получаете подготовленный материал", "ИИ-редакция исследует тему, выстраивает логику и готовит статью."], ["Утверждаете перед публикацией", "Проверяете результат, комментарии и принимаете финальное решение."]], getLabel: "02 — ВАША КОНТЕНТ-СИСТЕМА", get: "Не набор черновиков, а управляемую контент-систему", value: [["Контент-план для вашего сайта", "Темы учитывают нишу, продукт, аудиторию и поисковый спрос."], ["Связанные SEO-статьи", "Материалы работают как серия, а не как случайный список публикаций."], ["Прозрачный процесс", "Видно исследование, структуру, текст, проверку и комментарии."], ["Контроль качества", "Факты, ясность, SEO-поля и внутренние ссылки проверяются до публикации."], ["Ваше финальное слово", "Askwise не публикует материалы самостоятельно — решение остаётся за вами."], ["Контекст бренда", "Учитывайте продукты, аудиторию, стиль, конкурентов и редакционные ограничения."]], compare: "Не просто написать текст. Сначала понять, что и зачем писать.", quality: "Качество проверяется до публикации, а не после проблем", audience: "Для тех, кому нужен контент регулярно — без хаоса в темах и черновиках", pricing: "Сначала попробуйте 10 статей. Затем выберите нужный темп.", faq: "Частые вопросы", final: "Начните с 10 бесплатных статей — увидите весь процесс на своей нише" };
+    label: "AI EDITORIAL WORKFLOW FOR SEO", hero: "Ready-to-publish SEO articles for your site", lead: "Askwise studies your niche and website, builds a content plan, and prepares articles with fact and structure checks. You approve and publish.", benefits: ["A content plan for your site", "Facts and SEO logic checked", "You approve before publishing"], cta: "Get 10 articles free", example: "See how it works", micro: "7 days of access · 10 articles · no card required", processLabel: "01 – HOW IT WORKS", process: "From your website to a ready-to-review article — in one clear workflow", processLead: "Askwise handles the repeatable editorial work. You can see every stage and step in whenever your context or decision is needed.", steps: [["Add your site and goal", "Tell us what your business does and who the content is for."], ["Get topics and a content plan", "Each topic connects search demand with your product and site structure."], ["Review a prepared article", "The AI editorial workflow researches the topic, builds the logic, and prepares the draft."], ["Approve before publishing", "Check the outcome and comments, then make the final decision."]], getLabel: "02 – YOUR CONTENT SYSTEM", get: "Not a pile of drafts — a content system you can manage", value: [["A plan for your website", "Topics reflect your niche, product, audience, and search demand."], ["Connected SEO articles", "Materials work as a series, not as a random publishing list."], ["A visible workflow", "See research, structure, drafting, review, and comments for every topic."], ["Quality checks", "Facts, clarity, SEO fields, and internal links are checked before release."], ["Your final word", "Askwise never publishes on its own; the decision stays with you or your team."], ["Your brand context", "Include your products, audience, voice, competitors, and editorial rules."]], compare: "Do more than write a draft. Understand what to write — and why.", quality: "Quality is checked before release — not after something goes wrong", audience: "For teams that need content regularly — without chaos in topics and drafts", pricing: "Try 10 articles first. Then choose the pace that fits.", faq: "Frequently asked questions", final: "Start with 10 free articles — see the whole workflow in your niche" } : {
+    label: "ИИ-РЕДАКЦИЯ ДЛЯ SEO-КОНТЕНТА", hero: "Готовые SEO-статьи для вашего сайта", lead: "Askwise изучает вашу нишу и сайт, собирает контент-план и готовит статьи с проверкой фактов и структуры. Вам остаётся утвердить и опубликовать.", benefits: ["Контент-план под ваш сайт", "Факты и SEO-логика проверены", "Публикацию утверждаете вы"], cta: "Получить 10 статей бесплатно", example: "Как это работает", micro: "7 дней доступа · 10 статей · без привязки карты", processLabel: "01 – КАК ЭТО РАБОТАЕТ", process: "От адреса сайта до готовой статьи — в понятном процессе", processLead: "Askwise берёт на себя повторяющиеся редакционные этапы. Вы видите ход работы и подключаетесь там, где нужен ваш контекст или решение.", steps: [["Добавляете сайт и задачу", "Расскажите, чем занимается бизнес и для кого вы пишете."], ["Получаете темы и контент-план", "Темы связываются со спросом, продуктом и структурой сайта."], ["Получаете подготовленный материал", "ИИ-редакция исследует тему, выстраивает логику и готовит статью."], ["Утверждаете перед публикацией", "Проверяете результат, комментарии и принимаете финальное решение."]], getLabel: "02 – ВАША КОНТЕНТ-СИСТЕМА", get: "Не набор черновиков, а управляемую контент-систему", value: [["Контент-план для вашего сайта", "Темы учитывают нишу, продукт, аудиторию и поисковый спрос."], ["Связанные SEO-статьи", "Материалы работают как серия, а не как случайный список публикаций."], ["Прозрачный процесс", "Видно исследование, структуру, текст, проверку и комментарии."], ["Контроль качества", "Факты, ясность, SEO-поля и внутренние ссылки проверяются до публикации."], ["Ваше финальное слово", "Askwise не публикует материалы самостоятельно — решение остаётся за вами."], ["Контекст бренда", "Учитывайте продукты, аудиторию, стиль, конкурентов и редакционные ограничения."]], compare: "Не просто написать текст. Сначала понять, что и зачем писать.", quality: "Качество проверяется до публикации, а не после проблем", audience: "Для тех, кому нужен контент регулярно — без хаоса в темах и черновиках", pricing: "Сначала попробуйте 10 статей. Затем выберите нужный темп.", faq: "Частые вопросы", final: "Начните с 10 бесплатных статей — увидите весь процесс на своей нише" };
   t.cta = en ? "Get it free" : "Получить бесплатно";
   if (!en) t.quality = <><span>Качество проверяется</span><span className="quality-title-accent">до публикации</span><span>а не после проблем</span></>;
   const scroll = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -527,7 +527,7 @@ function Landing({ go }) {
       </div>
 
       <div className="aw-hero-copy">
-        <span className="hero-eyebrow"><i />{t.label}</span>
+        <span className="hero-eyebrow">{t.label}</span>
         <h1 id="hero-title" className={en ? "hero-title" : "hero-title hero-title-ru"}>
           {en ? (
             <>Ready-to-publish <span className="hero-grad">SEO articles</span><br />for your site</>
@@ -730,7 +730,7 @@ function Landing({ go }) {
     <section className="aw-section aw-product reveal" id="product">
       <div className="aw-shell">
         <div className="aw-head reveal">
-          <span className="aw-eyebrow">{en ? "03 — PRODUCT" : "03 — ПРОДУКТ"}</span>
+          <span className="aw-eyebrow">{en ? "03 – PRODUCT" : "03 – ПРОДУКТ"}</span>
           <h2 className="aw-display">
             {en ? <>AI workflow for SEO content <span className="aw-grad">that grows your site.</span></> : <>ИИ-конвейер статей <span className="aw-grad">для роста сайта.</span></>}
           </h2>
@@ -823,7 +823,7 @@ function Landing({ go }) {
     <section className="aw-section aw-compare reveal" id="difference">
       <div className="aw-shell">
         <div className="aw-head reveal">
-          <span className="aw-eyebrow">{en ? "04 — THE DIFFERENCE" : "04 — В ЧЁМ РАЗНИЦА"}</span>
+          <span className="aw-eyebrow">{en ? "04 – THE DIFFERENCE" : "04 – В ЧЁМ РАЗНИЦА"}</span>
           <h2 className="aw-display">
             {en ? <>Do more than write a draft.<br /><span className="aw-grad">Understand what to write — and why.</span></> : <>Не просто написать текст.<br /><span className="aw-grad">Сначала понять, что и зачем писать.</span></>}
           </h2>
@@ -875,7 +875,7 @@ function Landing({ go }) {
     <section className="aw-section aw-quality reveal" id="quality">
       <div className="aw-shell aw-quality-grid">
         <div className="aw-quality-copy reveal">
-          <span className="aw-eyebrow">{en ? "05 — CHECKS BEFORE PUBLISHING" : "05 — ПРОВЕРКА ДО ПУБЛИКАЦИИ"}</span>
+          <span className="aw-eyebrow">{en ? "05 – CHECKS BEFORE PUBLISHING" : "05 – ПРОВЕРКА ДО ПУБЛИКАЦИИ"}</span>
           <h2 className="aw-display aw-quality-title">
             <span>Качество проверяется</span>
             <span><span className="aw-grad">до публикации</span>,</span>
@@ -925,7 +925,7 @@ function Landing({ go }) {
     <section className={`aw-section aw-pricing${calculatorOpen || selectedPlan ? " dialog-open" : ""}`} id="pricing">
       <div className="aw-shell">
         <div className="aw-head">
-          <span className="aw-eyebrow">{en ? "06 — PRICING" : "06 — ТАРИФЫ"}</span>
+          <span className="aw-eyebrow">{en ? "06 – PRICING" : "06 – ТАРИФЫ"}</span>
           <h2 className="aw-display">
             {en ? t.pricing.replace("10 articles", "10\u00A0articles") : <>Сначала попробуйте 10{"\u00A0"}статей.<br /><span className="aw-grad">Затем выберите нужный темп.</span></>}
           </h2>
@@ -1002,7 +1002,7 @@ function Landing({ go }) {
     <section className="aw-section aw-faq" id="faq">
       <div className="aw-shell aw-faq-grid">
         <div className="aw-faq-intro reveal">
-          <span className="aw-eyebrow">07 — FAQ</span>
+          <span className="aw-eyebrow">07 – FAQ</span>
           <h2 className="aw-display">{t.faq}</h2>
           <p className="aw-lead">{en ? "Short answers about workflow, checks, and what stays under your control." : "Коротко о процессе, проверках и том, что остаётся под вашим контролем."}</p>
           <div className="aw-glass-card">
