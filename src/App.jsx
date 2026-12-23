@@ -1305,7 +1305,7 @@ function PublicPage({ kind, go }) {
             <article key={article.title}>
               <small>{article.label} · {en ? "EDITORIAL PRACTICE" : "ПРАКТИКА РЕДАКЦИИ"}</small>
               <h3>{article.title}</h3>
-              <button onClick={() => go("journal/" + i)}>
+              <button className="ghost journal-read" onClick={() => go("journal/" + i)}>
                 {en ? "Read" : "Читать"} <ArrowRight size={15} />
               </button>
             </article>
@@ -1353,7 +1353,7 @@ function ProductDetailModules({ en, go }) {
 }
 function HowDetailModules({ en, go }) {
   const stages = en ? [["Site context", "Your website, business goal, audience and constraints.", "Add context"], ["Demand and evidence", "Questions, sources and search demand are collected.", "Check direction"], ["Topics and plan", "Topics receive a role and a place in the content plan.", "Approve priorities"], ["Research and structure", "The material gets a reader path and grounded claims.", "Add comments"], ["Draft and checks", "Text, SEO fields and internal links are prepared and reviewed.", "Review feedback"], ["Approval", "You make the publishing decision when the material is ready.", "Make the final decision"]] : [["Контекст сайта", "Ваш сайт, задача бизнеса, аудитория и ограничения.", "Добавляете контекст"], ["Спрос и факты", "Собираются вопросы, источники и поисковый спрос.", "Проверяете направление"], ["Темы и план", "Темы получают роль и место в контент-плане.", "Утверждаете приоритеты"], ["Исследование и структура", "У материала появляется путь читателя и основания для утверждений.", "Добавляете комментарии"], ["Черновик и проверки", "Готовятся текст, SEO-поля и внутренние ссылки, затем проходит проверка.", "Проверяете замечания"], ["Утверждение", "Когда материал готов, решение о публикации принимаете вы.", "Принимаете финальное решение"]];
-  return <section className="timeline-module"><small>{en ? "THE DETAILED ROUTE" : "ПОДРОБНЫЙ МАРШРУТ"}</small><h2>{en ? "Each stage has a result — and a clear place for your decision." : <>У каждого этапа есть результат —<br/> и понятное место для вашего решения.</>}</h2>{stages.map(([title,text,human],i)=><article key={title}><b>{String(i+1).padStart(2,"0")}</b><div><h3>{title}</h3><p>{text}</p></div><span>{human}</span></article>)}<aside><ShieldCheck/><div><h3>{en ? "You keep control" : "Вы сохраняете контроль"}</h3><p>{en ? "Topics, brand rules, comments and the final publishing decision remain with you or your team." : "Темы, правила бренда, комментарии и финальное решение о публикации остаются у вас или вашей команды."}</p></div><button onClick={()=>go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight size={16}/></button></aside></section>;
+  return <section className="timeline-module"><small>{en ? "THE DETAILED ROUTE" : "ПОДРОБНЫЙ МАРШРУТ"}</small><h2>{en ? "Each stage has a result — and a clear place for your decision." : <>У каждого этапа есть результат —<br/> и понятное место для вашего решения.</>}</h2>{stages.map(([title,text,human],i)=><article key={title}><b>{String(i+1).padStart(2,"0")}</b><div><h3>{title}</h3><p>{text}</p></div><span>{human}</span></article>)}<aside><ShieldCheck/><div><h3>{en ? "You keep control" : "Вы сохраняете контроль"}</h3><p>{en ? "Topics, brand rules, comments and the final publishing decision remain with you or your team." : "Темы, правила бренда, комментарии и финальное решение о публикации остаются у вас или вашей команды."}</p></div><button className="cta" onClick={()=>go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight size={16}/></button></aside></section>;
 }
 function QualityDetailModules({ en, go }) {
   const notes = en ? ["This claim needs a source", "The conclusion goes beyond the evidence", "Add a link to the service page", "The reader’s question is not fully answered"] : ["Утверждение требует источника", "Вывод шире, чем позволяют данные", "Добавьте внутреннюю ссылку на страницу услуги", "Вопрос пользователя раскрыт не полностью"];
@@ -6150,7 +6150,7 @@ function Auth({ mode, go }) {
       <main className="auth-page auth-page-light">
         <div className="auth-top">
           <Logo go={go} />
-          <button onClick={() => go("home")}>← {en ? "Back to home" : "На главную"}</button>
+          <button className="auth-back" onClick={() => go("home")}>← {en ? "Back to home" : "На главную"}</button>
         </div>
         <section className="auth-card auth-card-light">
           <div className="api-state">{en ? "Checking your session…" : "Проверяем доступ…"}</div>
@@ -6183,7 +6183,7 @@ function Auth({ mode, go }) {
     finally { setLoading(false); }
   };
   return <main className="auth-page auth-page-light">
-    <div className="auth-top"><Logo go={go} /><button onClick={() => go("home")}>← {en ? "Back to home" : "На главную"}</button></div>
+    <div className="auth-top"><Logo go={go} /><button className="auth-back" onClick={() => go("home")}>← {en ? "Back to home" : "На главную"}</button></div>
     <section className="auth-card auth-card-light">
       <div className="auth-orbit"><i/><i/><b>✦</b></div>
       <small>{signup ? (en ? "START WITH YOUR FIRST RESULT" : "НАЧНИТЕ С ПЕРВОГО РЕЗУЛЬТАТА") : (en ? "YOUR ASKWISE WORKSPACE" : "ВАШЕ РАБОЧЕЕ ПРОСТРАНСТВО")}</small>
@@ -6232,7 +6232,7 @@ function PasswordReset({ token, go }) {
       setLoading(false);
     }
   };
-  return <main className="auth-page"><div className="auth-top"><Logo go={go} /><button onClick={() => go("login")}>← {en ? "Back to sign in" : "Ко входу"}</button></div><section className="auth-card"><div className="auth-orbit"><i /><i /><b>⌁</b></div><small>ASKWISE ACCOUNT</small><h1>{complete ? (en ? "Password updated." : "Пароль обновлён.") : (en ? "Set a new password." : "Задайте новый пароль.")}</h1>{complete ? <><p>{en ? "All active sessions were ended for security. Sign in with your new password." : "Все активные сессии завершены для безопасности. Войдите с новым паролем."}</p><button className="cta wide" onClick={() => go("login")}>{en ? "Go to sign in" : "Перейти ко входу"} <ArrowRight /></button></> : <form onSubmit={submit}><p>{en ? "Create a password with at least 12 characters." : "Придумайте пароль длиной не менее 12 символов."}</p><label><span>{en ? "New password" : "Новый пароль"}</span><input required minLength={12} autoFocus type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label><label><span>{en ? "Repeat password" : "Повторите пароль"}</span><input required minLength={12} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>{error && <p className="auth-error" role="alert">{error}</p>}<button className="cta wide" disabled={loading}>{loading ? (en ? "Saving password…" : "Сохраняем пароль…") : (en ? "Save new password" : "Сохранить новый пароль")} <ArrowRight /></button></form>}</section></main>;
+  return <main className="auth-page"><div className="auth-top"><Logo go={go} /><button className="auth-back" onClick={() => go("login")}>← {en ? "Back to sign in" : "Ко входу"}</button></div><section className="auth-card"><div className="auth-orbit"><i /><i /><b>⌁</b></div><small>ASKWISE ACCOUNT</small><h1>{complete ? (en ? "Password updated." : "Пароль обновлён.") : (en ? "Set a new password." : "Задайте новый пароль.")}</h1>{complete ? <><p>{en ? "All active sessions were ended for security. Sign in with your new password." : "Все активные сессии завершены для безопасности. Войдите с новым паролем."}</p><button className="cta wide" onClick={() => go("login")}>{en ? "Go to sign in" : "Перейти ко входу"} <ArrowRight /></button></> : <form onSubmit={submit}><p>{en ? "Create a password with at least 12 characters." : "Придумайте пароль длиной не менее 12 символов."}</p><label><span>{en ? "New password" : "Новый пароль"}</span><input required minLength={12} autoFocus type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} /></label><label><span>{en ? "Repeat password" : "Повторите пароль"}</span><input required minLength={12} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} /></label>{error && <p className="auth-error" role="alert">{error}</p>}<button className="cta wide" disabled={loading}>{loading ? (en ? "Saving password…" : "Сохраняем пароль…") : (en ? "Save new password" : "Сохранить новый пароль")} <ArrowRight /></button></form>}</section></main>;
 }
 function Onboarding({ go }) {
   const { lang } = useLanguage();
