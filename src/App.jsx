@@ -42,6 +42,7 @@ import "./site-integration.css";
 import "./pricing-calculator.css";
 import "./mobile-centering.css";
 import "./landing-refresh.css";
+import "./aw-hero.css";
 import "./liquid-buttons.css";
 import "./workspace-extras.css";
 import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
@@ -576,20 +577,125 @@ function Landing({ go }) {
   }, []);
   return <main className="new-landing">
     <div className="landing-progress" aria-hidden="true"><i style={{ width: `${readingProgress}%` }}/></div>
-    <section className="landing-hero landing-hero-centered">
-      <div className="hero-glow hero-glow-one"/><div className="hero-glow hero-glow-two"/>
-      <div className="landing-copy reveal">
-        <small>{t.label}</small>
-        <h1 className={en ? "" : "landing-title-ru"}>{en ? <>Ready-to-publish <span className="hero-site-word">SEO articles</span>{" "}for your site</> : <>Готовые <span className="hero-site-word">SEO-статьи</span>{" "}для вашего сайта</>}</h1>
-        <p>{t.lead}</p>
-        <ul className="hero-trust">{t.benefits.map((x) => <li key={x}><Check size={16}/>{x}</li>)}</ul>
-        <div className="hero-actions-area">
-          <div className="hero-primary-action">
-            <button className="cta" onClick={() => go("signup")}>{t.cta}<ArrowRight /></button>
-            <em>{t.micro}</em>
-          </div>
-          <button className="landing-link" onClick={() => scroll("process")}>{t.example}<ArrowDownIcon /></button>
+    <section className="aw-hero" aria-labelledby="hero-title">
+      <div className="aw-hero-bg" aria-hidden="true">
+        <i className="hero-grid" />
+        <i className="hero-wash hero-wash-a" />
+        <i className="hero-wash hero-wash-b" />
+        <i className="hero-ring hero-ring-a" />
+        <i className="hero-ring hero-ring-b" />
+      </div>
+
+      <div className="aw-hero-copy">
+        <span className="hero-eyebrow"><i />{t.label}</span>
+        <h1 id="hero-title" className={en ? "hero-title" : "hero-title hero-title-ru"}>
+          {en ? (
+            <>Ready-to-publish <span className="hero-grad">SEO articles</span><br />for your site</>
+          ) : (
+            <>Готовые <span className="hero-grad">SEO-статьи</span><br />для вашего сайта</>
+          )}
+        </h1>
+        <p className="hero-lead">{t.lead}</p>
+        <div className="hero-cta-row">
+          <button className="cta hero-cta" onClick={() => go("signup")}>
+            {t.cta}<ArrowRight />
+          </button>
+          <a
+            className="hero-text-link"
+            href="#process"
+            onClick={(event) => {
+              event.preventDefault();
+              scroll("process");
+            }}
+          >
+            {t.example}<ArrowDownIcon />
+          </a>
         </div>
+        <p className="hero-meta">{t.micro}</p>
+      </div>
+
+      <div
+        className="aw-hero-visual"
+        role="img"
+        aria-label={en ? "Askwise workspace preview: content plan, article draft and quality checks" : "Превью рабочего пространства Askwise: контент-план, черновик статьи и проверка качества"}
+      >
+        <div className="hero-app">
+          <div className="hero-app-bar">
+            <div className="hero-app-brand">
+              <img src={askwiseLogo} alt="" />
+              <b>Askwise</b>
+              <span>{en ? "Workspace" : "Рабочее пространство"}</span>
+            </div>
+            <div className="hero-app-flow">
+              {(en ? ["Topic", "Facts", "Structure", "Review"] : ["Тема", "Факты", "Структура", "Проверка"]).map((label, i) => (
+                <span key={label} className={i === 3 ? "is-current" : "is-done"}>
+                  {i === 3 ? <i /> : <Check size={11} />}{label}
+                </span>
+              ))}
+            </div>
+            <div className="hero-app-live"><i />{en ? "AI editorial team is active" : "ИИ-редакция работает"}</div>
+          </div>
+
+          <div className="hero-app-body">
+            <aside className="hero-plan">
+              <div className="hero-panel-head">
+                <small>{en ? "CONTENT PLAN" : "КОНТЕНТ-ПЛАН"}</small>
+                <span>{en ? "12 topics" : "12 тем"}</span>
+              </div>
+              <ul>
+                <li className="is-active">
+                  <span className="hero-plan-dot"><Check size={12} /></span>
+                  <div><b>{en ? "CRM for the sales team" : "CRM для отдела продаж"}</b><em>{en ? "Ready for review" : "Готово к проверке"}</em></div>
+                </li>
+                <li>
+                  <span className="hero-plan-dot">02</span>
+                  <div><b>{en ? "Automating sales reports" : "Автоматизация отчётов"}</b><em>{en ? "Research and structure" : "Исследование и структура"}</em></div>
+                </li>
+                <li>
+                  <span className="hero-plan-dot">03</span>
+                  <div><b>{en ? "CRM rollout in 30 days" : "Внедрение CRM за 30 дней"}</b><em>{en ? "In the queue" : "В очереди"}</em></div>
+                </li>
+              </ul>
+              <div className="hero-plan-foot"><Sparkles size={12} />{en ? "Connected to search demand" : "Связано с поисковым спросом"}</div>
+            </aside>
+
+            <div className="hero-article">
+              <div className="hero-article-top">
+                <span className="hero-article-state"><i />{en ? "Draft ready for review" : "Черновик готов к проверке"}</span>
+                <span className="hero-article-time">{en ? "Just now" : "Только что"}</span>
+              </div>
+              <div className="hero-article-title">{en ? "How to choose a CRM for a sales team" : "Как выбрать CRM для отдела продаж"}</div>
+              <p>{en ? "We compare rollout scenarios, telephony integrations and reporting that shows the real pipeline without manual spreadsheets." : "Сравниваем сценарии внедрения, интеграцию с телефонией и отчётность, которая показывает воронку без ручных таблиц."}</p>
+              <div className="hero-article-tags">
+                <span>{en ? "SEO structure" : "SEO-структура"}</span>
+                <span>{en ? "6 sources" : "6 источников"}</span>
+                <span>{en ? "1,240 words" : "1 240 слов"}</span>
+              </div>
+              <div className="hero-article-foot">
+                <span className="hero-await"><i />{en ? "Waiting for your approval" : "Ждёт вашего утверждения"}</span>
+                <span className="hero-ui-actions" aria-hidden="true">
+                  <span className="hero-ui-btn primary">{en ? "Approve" : "Утвердить"}</span>
+                  <span className="hero-ui-btn">{en ? "Comment" : "Комментарий"}</span>
+                </span>
+              </div>
+            </div>
+
+            <aside className="hero-checks">
+              <div className="hero-check-head">
+                <span className="hero-check-medal"><ShieldCheck size={18} /></span>
+                <div><small>{en ? "QUALITY CHECK" : "ПРОВЕРКА КАЧЕСТВА"}</small><b>{en ? "4 of 4 passed" : "4 из 4 пройдено"}</b></div>
+              </div>
+              <ul>
+                {(en ? ["Facts and sources", "Logic and structure", "Search intent", "Clarity of text"] : ["Факты и источники", "Логика и структура", "Поисковый интент", "Ясность текста"]).map((label) => (
+                  <li key={label}><span><Check size={11} /></span>{label}</li>
+                ))}
+              </ul>
+            </aside>
+          </div>
+        </div>
+
+        <div className="hero-badge hero-badge-one" aria-hidden="true"><span><Sparkles size={13} /></span>{en ? "Plan built from your site" : "План собран под ваш сайт"}</div>
+        <div className="hero-badge hero-badge-two" aria-hidden="true"><span><Check size={13} /></span>{en ? "Facts checked before publishing" : "Факты проверены до публикации"}</div>
       </div>
     </section>
 
