@@ -20,8 +20,8 @@ jobs:
     # These are public build-time settings, not secrets. Keep API tokens and
     # administrator credentials exclusively on the VPS.
     env:
-      VITE_PIPELINE_LIVE: ${{ vars.VITE_PIPELINE_LIVE }}
-      VITE_PIPELINE_API_URL: ${{ vars.VITE_PIPELINE_API_URL }}
+      VITE_PIPELINE_LIVE: ${{ vars.VITE_PIPELINE_LIVE || 'true' }}
+      VITE_PIPELINE_API_URL: ${{ vars.VITE_PIPELINE_API_URL || 'https://api.askwise.ru/api' }}
     steps:
       - name: Check out the site
         uses: actions/checkout@v4

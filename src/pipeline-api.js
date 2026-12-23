@@ -72,7 +72,12 @@ async function request(path, options = {}) {
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(body.error || "Pipeline API request failed");
+    const error = new Error(
+      body.error ||
+        (response.status >= 500
+          ? "Сервер временно недоступен. Попробуйте ещё раз."
+          : "Сервис обработки запросов недоступен."),
+    );
     error.issues = body.issues || [];
     error.status = response.status;
     throw error;

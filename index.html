@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="ru">
   <head>
+    <script>
+      if (location.protocol === "http:" && /(^|\.)askwise\.ru$/i.test(location.hostname)) {
+        location.replace("https://" + location.host + location.pathname + location.search + location.hash);
+      }
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
     <link rel="icon" type="image/png" sizes="64x64" href="/askwise-favicon.png?v=3" />

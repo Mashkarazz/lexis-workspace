@@ -6642,7 +6642,12 @@ function Auth({ mode, go }) {
       if (signup) { await pipelineApi.register(data); go("onboarding"); }
       else { await pipelineApi.login(data.email, data.password); go("app"); }
     } catch (reason) {
-      setError(reason.status === 401 ? (en ? "Incorrect e-mail or password." : "Неверный e-mail или пароль.") : reason.message || (en ? "Could not sign in. Check the API connection." : "Не удалось войти. Проверьте подключение к API."));
+      const message = reason.status === 401
+        ? (en ? "Incorrect e-mail or password." : "Неверный e-mail или пароль.")
+        : reason.status
+          ? (reason.message || (en ? "Could not sign in." : "Не удалось войти."))
+          : (en ? "Could not reach the server. Check your connection and try again." : "Не удалось связаться с сервером. Проверьте подключение к интернету и попробуйте ещё раз.");
+      setError(message);
     } finally { setLoading(false); }
   };
   const requestPasswordReset = async () => {
