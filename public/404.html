@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f7fb" />
+    <title>Страница не найдена — Askwise</title>
+    <link rel="icon" type="image/png" href="/askwise-favicon.png" />
+    <link rel="preload" href="/fonts/manrope-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: "Manrope";
+        font-style: normal;
+        font-weight: 600 800;
+        font-display: swap;
+        src: url(/fonts/manrope-700-cyrillic.woff2) format("woff2");
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px 16px;
+        background:
+          radial-gradient(560px 340px at 50% -10%, rgb(26 115 232 / 0.12), transparent 72%),
+          radial-gradient(420px 300px at 100% 100%, rgb(18 166 161 / 0.1), transparent 72%),
+          #f4f7fb;
+        color: #18243e;
+        font-family: "Manrope", Manrope, Arial, sans-serif;
+      }
+      main {
+        width: min(560px, 100%);
+        padding: 40px 32px 34px;
+        border: 1px solid #dce6f5;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 24px 60px rgb(28 55 104 / 0.12);
+        text-align: center;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 26px;
+        color: #18243e;
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand i {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #1a73e8, #12a6a1);
+        color: #fff;
+        font-size: 15px;
+        font-style: normal;
+      }
+      small {
+        display: block;
+        margin-bottom: 12px;
+        color: #5b79c5;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+      .code {
+        margin: 0;
+        background: linear-gradient(135deg, #1a73e8, #12a6a1);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-size: clamp(64px, 16vw, 92px);
+        font-weight: 800;
+        line-height: 0.95;
+        letter-spacing: -0.06em;
+      }
+      h1 {
+        margin: 16px 0 10px;
+        font-size: clamp(22px, 5vw, 28px);
+        font-weight: 700;
+        line-height: 1.18;
+        letter-spacing: -0.035em;
+      }
+      p {
+        max-width: 400px;
+        margin: 0 auto 24px;
+        color: #5b6a86;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.58;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+      }
+      a.btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 22px;
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #1a73e8, #1685e3 52%, #12a6a1);
+        box-shadow: 0 10px 22px rgb(26 115 232 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.32);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      a.btn.secondary {
+        border-color: rgb(26 115 232 / 0.18);
+        background: linear-gradient(180deg, #fff, #f2f8ff);
+        box-shadow: 0 6px 16px rgb(24 84 140 / 0.08);
+        color: #18509a;
+      }
+      a.btn:focus-visible {
+        outline: 3px solid rgb(26 115 232 / 0.3);
+        outline-offset: 3px;
+      }
+      @media (max-width: 420px) {
+        main { padding: 32px 20px 26px; border-radius: 20px; }
+        .actions { flex-direction: column; }
+        a.btn { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="/"><i>A</i> Askwise</a>
+      <small>404 — PAGE NOT FOUND</small>
+      <div class="code" aria-hidden="true">404</div>
+      <h1>Такой страницы нет</h1>
+      <p>
+        Возможно, ссылка устарела или в адресе опечатка. Вернитесь на главную — там
+        можно посмотреть, как работают готовые SEO-статьи, тарифы и личный кабинет.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/">На главную</a>
+        <a class="btn secondary" href="/#signup">Получить 10 статей бесплатно</a>
+      </div>
+    </main>
+  </body>
+</html>

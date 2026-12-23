@@ -1,0 +1,365 @@
+/* Apple-like liquid pill buttons for public pages.
+   Brand palette is unchanged: blue #1a73e8, teal #12a6a1, white glass. */
+
+:root body .public-theme.public-theme :is(
+  .cta,
+  .mini,
+  .ghost,
+  .login,
+  .secondary-page-link,
+  .landing-link,
+  .text-button,
+  .pricing-dialog-close,
+  footer .footer-brand button,
+  .home-workspace-tabs button,
+  .pricing-audience button,
+  .home-pricing-audience button,
+  .calculator-pills button,
+  .hamb
+),
+:root body .auth-page.auth-page :is(
+  .cta,
+  .ghost,
+  .auth-text,
+  .demo-workspace-button
+) {
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 999px !important;
+  font-family: Manrope, Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+  text-decoration: none !important;
+  transform: translate3d(var(--liquid-tx, 0px), var(--liquid-ty, 0px), 0)
+    scale(var(--liquid-scale, 1)) !important;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.45, 0.64, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    color 0.22s ease,
+    opacity 0.22s ease !important;
+  will-change: transform;
+}
+
+/* Primary brand CTA: pill + soft top light + highlight following the pointer. */
+:root body .public-theme.public-theme :is(.cta, footer .footer-brand button) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 44px !important;
+  padding: 0 20px !important;
+  border: 0 !important;
+  background:
+    radial-gradient(
+      90px circle at var(--liquid-x, 50%) var(--liquid-y, 0%),
+      rgb(255 255 255 / 0.38),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #1a73e8 0%, #1685e3 52%, #12a6a1 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(8 65 130 / 0.16),
+    0 8px 20px rgb(18 104 200 / 0.22) !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+:root body .public-theme.public-theme :is(.cta, footer .footer-brand button):hover:not(:disabled) {
+  background:
+    radial-gradient(
+      110px circle at var(--liquid-x, 50%) var(--liquid-y, 20%),
+      rgb(255 255 255 / 0.46),
+      transparent 72%
+    ),
+    linear-gradient(135deg, #1769d6 0%, #137bd5 52%, #0f9894 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(8 65 130 / 0.18),
+    0 11px 24px rgb(18 104 200 / 0.27) !important;
+}
+:root body .public-theme.public-theme .mini {
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  font-size: 12px !important;
+}
+:root body .public-theme.public-theme .cta:disabled,
+:root body .public-theme.public-theme .mini:disabled {
+  opacity: 0.55 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Glass secondary buttons. */
+:root body .public-theme.public-theme :is(
+  .ghost,
+  .login,
+  .secondary-page-link,
+  .landing-link,
+  .text-button,
+  .pricing-dialog-close,
+  .lang
+),
+:root body .auth-page.auth-page :is(.ghost, .auth-text, .demo-workspace-button) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 42px !important;
+  padding: 0 18px !important;
+  border: 1px solid rgb(26 115 232 / 0.18) !important;
+  background:
+    radial-gradient(
+      80px circle at var(--liquid-x, 50%) var(--liquid-y, 20%),
+      rgb(255 255 255 / 0.95),
+      transparent 72%
+    ),
+    linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(242 248 255 / 0.88)) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    0 6px 16px rgb(24 84 140 / 0.08) !important;
+  color: #18509a !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+:root body .public-theme.public-theme :is(
+  .ghost,
+  .login,
+  .secondary-page-link,
+  .landing-link,
+  .text-button,
+  .pricing-dialog-close,
+  .lang
+):hover:not(:disabled),
+:root body .auth-page.auth-page :is(.ghost, .auth-text, .demo-workspace-button):hover:not(:disabled) {
+  border-color: rgb(26 115 232 / 0.34) !important;
+  background:
+    radial-gradient(
+      90px circle at var(--liquid-x, 50%) var(--liquid-y, 20%),
+      #fff,
+      transparent 72%
+    ),
+    linear-gradient(180deg, #ffffff, #edf6ff) !important;
+  color: #1565d0 !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 9px 20px rgb(24 84 140 / 0.12) !important;
+}
+:root body .public-theme.public-theme .lang {
+  min-width: 40px !important;
+  padding: 0 11px !important;
+  font-family: "DM Mono", monospace !important;
+  font-size: 10.5px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+}
+:root body .public-theme.public-theme :is(.secondary-page-link, .landing-link, .text-button) {
+  width: max-content !important;
+  max-width: 100% !important;
+  min-height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 12.5px !important;
+}
+:root body .public-theme.public-theme :is(.secondary-page-link, .text-button)::after {
+  display: none !important;
+  content: none !important;
+}
+:root body .public-theme.public-theme .pricing-dialog-close {
+  width: 38px !important;
+  height: 38px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+:root body .public-theme.public-theme .hamb {
+  display: grid !important;
+  place-items: center !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgb(26 115 232 / 0.18) !important;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(242 248 255 / 0.88)) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 16px rgb(24 84 140 / 0.08) !important;
+  color: #18509a !important;
+}
+
+/* Segmented pills and calculator options. */
+:root body .public-theme.public-theme :is(
+  .home-workspace-tabs button,
+  .pricing-audience button,
+  .home-pricing-audience button,
+  .calculator-pills button
+) {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border: 1px solid rgb(26 115 232 / 0.14) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(244 249 255 / 0.64)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8) !important;
+  color: #4c6084 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  transform: translate3d(var(--liquid-tx, 0px), var(--liquid-ty, 0px), 0)
+    scale(var(--liquid-scale, 1)) !important;
+  transition:
+    transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease !important;
+}
+:root body .public-theme.public-theme :is(
+  .home-workspace-tabs button.active,
+  .pricing-audience button.active,
+  .home-pricing-audience button.active
+) {
+  border-color: transparent !important;
+  background:
+    radial-gradient(
+      70px circle at var(--liquid-x, 50%) var(--liquid-y, 0%),
+      rgb(255 255 255 / 0.32),
+      transparent 72%
+    ),
+    linear-gradient(135deg, #1a73e8 0%, #1685e3 52%, #12a6a1 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 5px 12px rgb(18 104 200 / 0.2) !important;
+  color: #fff !important;
+}
+:root body .public-theme.public-theme .calculator-pills button.active {
+  border-color: #1a73e8 !important;
+  background: linear-gradient(180deg, #f3f9ff, #e7f3ff) !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 2px rgb(26 115 232 / 0.1) !important;
+  color: #1565d0 !important;
+}
+
+/* Auth page primary buttons. */
+:root body .auth-page.auth-page .cta {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 46px !important;
+  padding: 0 22px !important;
+  border: 0 !important;
+  background:
+    radial-gradient(
+      90px circle at var(--liquid-x, 50%) var(--liquid-y, 0%),
+      rgb(255 255 255 / 0.36),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #1a73e8 0%, #1685e3 52%, #12a6a1 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    0 8px 20px rgb(18 104 200 / 0.22) !important;
+  color: #fff !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+:root body .auth-page.auth-page .cta:hover:not(:disabled) {
+  background:
+    radial-gradient(
+      110px circle at var(--liquid-x, 50%) var(--liquid-y, 20%),
+      rgb(255 255 255 / 0.46),
+      transparent 72%
+    ),
+    linear-gradient(135deg, #1769d6 0%, #137bd5 52%, #0f9894 100%) !important;
+}
+:root body .auth-page.auth-page .auth-text {
+  min-height: 36px !important;
+  padding: 0 14px !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #1565d0 !important;
+  font-size: 12px !important;
+}
+:root body .auth-page.auth-page .auth-text:hover {
+  background: rgb(26 115 232 / 0.07) !important;
+  box-shadow: none !important;
+}
+:root body .auth-page.auth-page .cta:disabled {
+  opacity: 0.55 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:root body .public-theme.public-theme button:focus-visible,
+:root body .auth-page.auth-page button:focus-visible {
+  outline: 3px solid rgb(26 115 232 / 0.3) !important;
+  outline-offset: 3px !important;
+}
+
+/* Pressed feedback: subtle spring + glow under the pointer. */
+.public-theme [data-liquid-pressed="true"],
+.auth-page [data-liquid-pressed="true"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 4px 10px rgb(18 104 200 / 0.2) !important;
+}
+
+@media (max-width: 640px) {
+  :root body .public-theme.public-theme .cta,
+  :root body .public-theme.public-theme footer .footer-brand button,
+  :root body .auth-page.auth-page .cta {
+    min-height: 44px !important;
+    padding: 0 18px !important;
+    font-size: 12.5px !important;
+  }
+  :root body .public-theme.public-theme .mini {
+    min-height: 36px !important;
+    padding: 0 14px !important;
+    font-size: 11.5px !important;
+  }
+  :root body .public-theme.public-theme .lang {
+    min-width: 34px !important;
+    padding: 0 7px !important;
+    font-size: 10px !important;
+  }
+  :root body .public-theme.public-theme :is(
+    .ghost,
+    .login,
+    .secondary-page-link,
+    .landing-link,
+    .text-button
+  ) {
+    min-height: 40px !important;
+    padding: 0 15px !important;
+    font-size: 12px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root body .public-theme.public-theme :is(
+    .cta,
+    .mini,
+    .ghost,
+    .login,
+    .secondary-page-link,
+    .landing-link,
+    .text-button,
+    .pricing-dialog-close,
+    footer .footer-brand button,
+    .home-workspace-tabs button,
+    .pricing-audience button,
+    .home-pricing-audience button,
+    .calculator-pills button,
+    .hamb
+  ),
+  :root body .auth-page.auth-page :is(.cta, .ghost, .auth-text, .demo-workspace-button) {
+    transform: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+  }
+}

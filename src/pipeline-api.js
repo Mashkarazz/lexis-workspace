@@ -227,6 +227,7 @@ export const pipelineApi = {
       method: "POST",
       body: JSON.stringify({}),
     }),
+  getLeads: () => request("/leads"),
   submitLead: (payload) =>
     request("/leads", { method: "POST", body: JSON.stringify(payload) }),
   listTopics: (params = {}) =>
