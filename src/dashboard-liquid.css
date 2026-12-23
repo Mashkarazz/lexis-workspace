@@ -1,0 +1,2104 @@
+/* ==========================================================================
+   Askwise Workspace — Apple-inspired bento dashboard (video 2 reference)
+   Brand palette stays blue #1a73e8 + teal #12a6a1 on light pastel surfaces.
+   Loaded last to sit above the previous dashboard layers.
+   ========================================================================== */
+
+.app-shell {
+  --dash-ink: #13203b;
+  --dash-muted: #61708a;
+  --dash-line: rgb(26 115 232 / 0.1);
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 260px minmax(0, 1fr) !important;
+  align-items: start;
+  min-height: 100vh;
+  padding-bottom: 0 !important;
+  overflow-x: clip;
+  background:
+    radial-gradient(900px 620px at 88% -8%, rgb(170 204 255 / 0.55), transparent 62%),
+    radial-gradient(760px 620px at 12% 6%, rgb(210 234 255 / 0.62), transparent 64%),
+    radial-gradient(820px 640px at 58% 104%, rgb(178 244 238 / 0.48), transparent 66%),
+    linear-gradient(135deg, #f8f9ff 0%, #f2f6ff 46%, #eef8fb 100%) !important;
+  background-attachment: fixed !important;
+}
+
+.app-shell::before {
+  position: fixed;
+  inset: -25%;
+  z-index: 0;
+  background:
+    radial-gradient(38% 42% at 30% 34%, rgb(152 198 255 / 0.3), transparent 70%),
+    radial-gradient(34% 38% at 72% 62%, rgb(156 238 226 / 0.26), transparent 70%),
+    radial-gradient(30% 34% at 60% 20%, rgb(196 186 255 / 0.18), transparent 70%);
+  filter: blur(30px);
+  animation: dash-aura 26s ease-in-out infinite alternate;
+  content: "";
+  pointer-events: none;
+}
+
+@keyframes dash-aura {
+  from {
+    transform: translate3d(-2%, -1%, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) rotate(6deg) scale(1.05);
+  }
+}
+
+.app-shell > .dashboard {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Floating dark navy rail ---------- */
+
+.app-shell .app-nav {
+  position: sticky !important;
+  top: 14px !important;
+  z-index: 20;
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: start;
+  width: auto !important;
+  height: calc(100vh - 28px) !important;
+  margin: 14px 0 14px 14px !important;
+  padding: 18px 12px 12px !important;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  border-radius: 26px !important;
+  background: linear-gradient(180deg, #141e38 0%, #0e162b 52%, #0b1222 100%) !important;
+  box-shadow:
+    0 28px 60px -20px rgb(8 22 52 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.14) !important;
+}
+
+.app-shell .app-nav .logo {
+  margin: 2px 8px 18px !important;
+  color: #fff !important;
+  font-size: 19px !important;
+  letter-spacing: -0.03em !important;
+}
+
+.app-shell .app-nav .logo .logo-mark {
+  box-shadow:
+    0 6px 16px rgb(0 0 0 / 0.3),
+    0 0 0 1px rgb(255 255 255 / 0.18);
+  border-radius: 50%;
+}
+
+.app-shell .app-nav .logo-dot {
+  color: #6fe7df !important;
+}
+
+.app-shell .app-nav > small {
+  display: block !important;
+  margin: 0 10px 10px !important;
+  color: rgb(154 178 219 / 0.58) !important;
+  font: 700 9px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.14em !important;
+}
+
+.app-shell .app-nav > button {
+  position: relative;
+  min-height: 42px !important;
+  margin: 2px 0 !important;
+  padding: 0 11px !important;
+  gap: 11px !important;
+  justify-content: flex-start !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  color: rgb(206 220 243 / 0.68) !important;
+  font: 600 13px/1.15 Manrope, Arial, sans-serif !important;
+  box-shadow: none !important;
+  transition:
+    background 0.22s ease,
+    color 0.22s ease,
+    box-shadow 0.22s ease !important;
+}
+
+.app-shell .app-nav > button .nav-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .app-nav > button svg {
+  flex: none;
+  color: rgb(153 180 224 / 0.72) !important;
+  transition:
+    color 0.22s ease,
+    transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1) !important;
+}
+
+.app-shell .app-nav > button:hover {
+  background: rgb(255 255 255 / 0.075) !important;
+  color: #fff !important;
+}
+
+.app-shell .app-nav > button:hover svg {
+  color: #b9d6ff !important;
+  transform: scale(1.06);
+}
+
+.app-shell .app-nav > button.selected {
+  background: linear-gradient(135deg, rgb(60 130 255 / 0.34), rgb(24 166 161 / 0.24)) !important;
+  color: #fff !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 10px 22px -10px rgb(0 24 70 / 0.65) !important;
+}
+
+.app-shell .app-nav > button.selected svg {
+  color: #9fdcff !important;
+}
+
+.app-shell .app-nav > button.selected::before {
+  position: absolute !important;
+  top: 12px !important;
+  bottom: 12px !important;
+  left: -12px !important;
+  display: block !important;
+  width: 3px !important;
+  border: 0 !important;
+  border-radius: 0 4px 4px 0 !important;
+  background: linear-gradient(180deg, #6fc7ff, #38e0d2) !important;
+  box-shadow: 0 0 10px rgb(111 199 255 / 0.8);
+  content: "" !important;
+}
+
+.app-shell .app-nav > button em {
+  margin-left: auto !important;
+  min-width: 20px;
+  padding: 3px 6px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #2f8cff, #18b8b0) !important;
+  color: #fff !important;
+  font: 700 9.5px/1 Manrope, Arial, sans-serif !important;
+  text-align: center;
+  box-shadow: 0 4px 10px rgb(10 70 170 / 0.45) !important;
+}
+
+.app-shell .app-nav .nav-bottom {
+  display: grid !important;
+  gap: 2px !important;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.09) !important;
+}
+
+.app-shell .nav-bottom > button,
+.app-shell .nav-bottom .nav-tour,
+.app-shell .nav-bottom .nav-support {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 10px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: rgb(200 215 240 / 0.66) !important;
+  font: 600 12px/1.2 Manrope, Arial, sans-serif !important;
+  box-shadow: none !important;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease !important;
+}
+
+.app-shell .nav-bottom > button:hover,
+.app-shell .nav-bottom .nav-tour:hover,
+.app-shell .nav-bottom .nav-support:hover {
+  background: rgb(255 255 255 / 0.075) !important;
+  color: #fff !important;
+}
+
+.app-shell .nav-bottom .nav-tour svg {
+  color: #8bcfee;
+}
+
+.app-shell .nav-bottom .nav-tour svg:last-child {
+  margin-left: auto;
+}
+
+.app-shell .nav-bottom .nav-support {
+  color: #9be6e0 !important;
+}
+
+.app-shell .profile-wrap {
+  position: relative;
+  margin: 4px 0 8px !important;
+}
+
+.app-shell .profile-trigger {
+  width: 100%;
+  padding: 8px 9px !important;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-radius: 16px !important;
+  background: rgb(255 255 255 / 0.065) !important;
+  color: #fff !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1) !important;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease !important;
+}
+
+.app-shell .profile-trigger:hover {
+  border-color: rgb(255 255 255 / 0.2) !important;
+  background: rgb(255 255 255 / 0.1) !important;
+}
+
+.app-shell .profile-avatar {
+  border: 1px solid rgb(255 255 255 / 0.32) !important;
+  background: linear-gradient(140deg, #49a8ff, #19c2b8) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 10px rgb(0 30 90 / 0.4);
+}
+
+.app-shell .profile-trigger b {
+  color: #fff !important;
+}
+
+.app-shell .profile-trigger em {
+  color: rgb(180 200 235 / 0.68) !important;
+}
+
+.app-shell .profile-menu {
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-radius: 16px !important;
+  background: #121c34 !important;
+  box-shadow: 0 20px 44px rgb(2 10 28 / 0.55) !important;
+}
+
+.app-shell .profile-menu > div {
+  border-bottom-color: rgb(255 255 255 / 0.1) !important;
+}
+
+.app-shell .profile-menu > div b {
+  color: #fff !important;
+}
+
+.app-shell .profile-menu > div small {
+  color: rgb(180 200 235 / 0.68) !important;
+}
+
+.app-shell .profile-menu button {
+  border-radius: 10px !important;
+  color: rgb(220 232 250 / 0.85) !important;
+}
+
+.app-shell .profile-menu button:hover {
+  background: rgb(255 255 255 / 0.08) !important;
+  color: #fff !important;
+}
+
+/* ---------- Canvas + top bar ---------- */
+
+.app-shell .dashboard {
+  width: auto !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 28px clamp(20px, 3.4vw, 48px) 64px !important;
+  background: transparent !important;
+  color: var(--dash-ink) !important;
+}
+
+.app-shell .dashboard .dash-head,
+.app-shell .dashboard .workspace-context {
+  max-width: 1200px;
+  margin-right: auto !important;
+  margin-left: auto !important;
+}
+
+.app-shell .dashboard .dash-head {
+  align-items: center !important;
+  margin-top: 0 !important;
+  margin-bottom: 16px !important;
+  padding: 0 0 4px !important;
+  border-bottom: 0 !important;
+}
+
+.app-shell .dashboard .dash-head > div > small:first-child {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  margin-bottom: 10px !important;
+  padding: 0 11px;
+  border: 1px solid rgb(255 255 255 / 0.92);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.68);
+  box-shadow: 0 4px 12px rgb(28 72 140 / 0.07);
+  color: #56698c !important;
+  font: 700 9.5px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.1em !important;
+  backdrop-filter: blur(10px);
+}
+
+.app-shell .dashboard .dash-head > div > small:first-child::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a73e8, #12a6a1);
+  box-shadow: 0 0 0 2px rgb(26 115 232 / 0.12);
+  content: "";
+}
+
+.app-shell .dashboard .dash-head h1 {
+  margin: 0 !important;
+  color: #12203b !important;
+  font: 700 clamp(32px, 3.2vw, 44px) / 1.02 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.055em !important;
+}
+
+.app-shell .dashboard .dash-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px !important;
+}
+
+.app-shell .dashboard .dash-actions .section-guide-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 16px !important;
+  border: 1px solid rgb(255 255 255 / 0.92) !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(240 247 255 / 0.84)) !important;
+  box-shadow:
+    0 8px 20px rgb(30 70 140 / 0.09),
+    inset 0 1px 0 #fff !important;
+  color: #2a4b80 !important;
+  font: 600 12.5px/1 Manrope, Arial, sans-serif !important;
+  backdrop-filter: blur(12px);
+}
+
+.app-shell .dashboard .dash-actions .section-guide-trigger:hover {
+  color: #1565d0 !important;
+  box-shadow:
+    0 10px 24px rgb(30 70 140 / 0.13),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .dash-actions .cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, #1a73e8 0%, #1685e3 52%, #12a6a1 100%) !important;
+  box-shadow:
+    0 10px 22px -6px rgb(18 104 200 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.34) !important;
+  color: #fff !important;
+  font: 600 12.5px/1 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .workspace-context {
+  grid-template-columns: 40px auto auto minmax(180px, 1fr) !important;
+  gap: 11px !important;
+  margin-bottom: 22px !important;
+  padding: 12px 16px !important;
+  border: 1px solid rgb(255 255 255 / 0.92) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.82), rgb(243 249 255 / 0.68)) !important;
+  box-shadow:
+    0 12px 30px -16px rgb(30 80 160 / 0.24),
+    inset 0 1px 0 #fff !important;
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.app-shell .dashboard .workspace-context-mark {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 13px !important;
+  background: linear-gradient(140deg, #1a73e8, #12a6a1) !important;
+  color: #fff !important;
+  box-shadow:
+    0 8px 16px -6px rgb(18 104 200 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.app-shell .dashboard .workspace-context small {
+  color: #7c8aa4 !important;
+  font: 700 8.5px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.09em !important;
+}
+
+.app-shell .dashboard .workspace-context b {
+  color: #1b2a45 !important;
+  font-weight: 700;
+}
+
+.app-shell .dashboard .workspace-context p {
+  color: #61708a !important;
+  border-left-color: rgb(26 115 232 / 0.12) !important;
+}
+
+.app-shell .dashboard .workspace-context .workspace-mode {
+  border-radius: 999px !important;
+  background: #eaf8f4 !important;
+  color: #1f8377 !important;
+}
+
+.app-shell .dashboard .workspace-context .workspace-mode.demo {
+  background: #fff2e3 !important;
+  color: #a3601b !important;
+}
+
+/* ---------- Overview ---------- */
+
+.app-shell .dashboard .control-center {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding-bottom: 44px !important;
+}
+
+.app-shell .dashboard .control-intro {
+  display: flex !important;
+  align-items: flex-end !important;
+  gap: 32px !important;
+  margin: 8px 0 22px !important;
+  padding: 0 !important;
+  border-bottom: 0 !important;
+}
+
+.app-shell .dashboard .control-intro small {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #2b62c4 !important;
+  font: 700 10px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.11em !important;
+}
+
+.app-shell .dashboard .control-intro small::before {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #1a73e8, #12a6a1);
+  content: "";
+}
+
+.app-shell .dashboard .control-intro h2 {
+  max-width: 700px !important;
+  margin: 10px 0 0 !important;
+  color: #12203b !important;
+  font: 700 clamp(34px, 3.3vw, 48px) / 1.03 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.055em !important;
+}
+
+.app-shell .dashboard .control-intro h2 em {
+  background: linear-gradient(100deg, #1a73e8 0%, #1685e3 46%, #12a6a1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  font-style: normal;
+}
+
+.app-shell .dashboard .control-intro > p {
+  max-width: 400px !important;
+  margin: 0 0 4px !important;
+  color: #5f6f8a !important;
+  font: 500 13.5px/1.65 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .first-result-card {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.04fr) minmax(320px, 0.96fr) !important;
+  gap: 22px;
+  align-items: center;
+  min-height: 0 !important;
+  margin-bottom: 16px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.95) !important;
+  border-radius: 28px !important;
+  background:
+    radial-gradient(90% 130% at 100% 0%, rgb(146 198 255 / 0.42), transparent 56%),
+    radial-gradient(80% 120% at 0% 100%, rgb(170 240 232 / 0.34), transparent 58%),
+    linear-gradient(135deg, #ffffff 0%, #f4f9ff 52%, #eefbfa 100%) !important;
+  box-shadow:
+    0 26px 60px -26px rgb(24 76 158 / 0.34),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .first-result-card::before {
+  position: absolute;
+  top: -140px;
+  left: 38%;
+  width: 320px;
+  height: 320px;
+  border: 1px solid rgb(26 115 232 / 0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 34px rgb(26 115 232 / 0.035);
+  content: "";
+  pointer-events: none;
+}
+
+.app-shell .dashboard .first-result-card > div {
+  position: relative;
+  z-index: 1;
+  padding: 28px 4px 28px 30px !important;
+}
+
+.app-shell .dashboard .first-result-card > div > small {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 11px 0 9px;
+  border: 1px solid rgb(26 115 232 / 0.14);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 4px 10px rgb(26 80 160 / 0.06);
+  color: #2a5fc2 !important;
+  font: 700 9.5px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.085em !important;
+}
+
+.app-shell .dashboard .first-result-card > div > small::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a73e8, #12a6a1);
+  box-shadow: 0 0 0 2px rgb(26 115 232 / 0.1);
+  content: "";
+}
+
+.app-shell .dashboard .first-result-card h2 {
+  max-width: 520px !important;
+  margin: 14px 0 10px !important;
+  color: #12203b !important;
+  font: 700 clamp(24px, 2.2vw, 32px) / 1.12 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.04em !important;
+}
+
+.app-shell .dashboard .first-result-card p {
+  max-width: 470px;
+  margin: 0 0 20px !important;
+  color: #5f6f8a !important;
+  font: 500 13.5px/1.62 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .first-result-card .cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px !important;
+  padding: 0 20px !important;
+  border-radius: 999px !important;
+  font-size: 13px !important;
+}
+
+/* Dark monitor-style preview card (signature contrast from the reference). */
+.app-shell .dashboard .result-preview {
+  position: relative;
+  margin: 16px 16px 16px 0 !important;
+  padding: 18px !important;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(80% 90% at 100% 0%, rgb(58 104 214 / 0.45), transparent 60%),
+    linear-gradient(160deg, #17233f 0%, #0d1730 100%) !important;
+  box-shadow:
+    0 26px 44px -18px rgb(6 22 58 / 0.62),
+    inset 0 1px 0 rgb(255 255 255 / 0.16) !important;
+  color: #fff !important;
+}
+
+.app-shell .dashboard .result-preview::after {
+  border-color: rgb(255 255 255 / 0.14) !important;
+  box-shadow:
+    0 0 0 26px rgb(255 255 255 / 0.035),
+    0 0 0 52px rgb(120 220 255 / 0.025) !important;
+  opacity: 0.7 !important;
+}
+
+.app-shell .dashboard .result-preview-top {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 12px !important;
+}
+
+.app-shell .dashboard .result-preview-mark {
+  background: linear-gradient(140deg, #2f8cff, #19c2b8) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 14px rgb(0 40 120 / 0.45) !important;
+}
+
+.app-shell .dashboard .result-preview-check {
+  background: rgb(42 190 150 / 0.2) !important;
+  color: #6ff0c8 !important;
+}
+
+.app-shell .dashboard .result-preview-top small {
+  color: rgb(190 214 250 / 0.82) !important;
+  font: 700 9.5px/1.25 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.075em !important;
+}
+
+.app-shell .dashboard .result-preview-top b {
+  color: #fff !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+}
+
+.app-shell .dashboard .result-preview-paper {
+  position: relative;
+  z-index: 1;
+  margin-top: 12px !important;
+  padding: 15px !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: linear-gradient(165deg, #ffffff, #eff6ff) !important;
+  box-shadow: 0 14px 28px -14px rgb(2 14 40 / 0.55) !important;
+}
+
+.app-shell .dashboard .result-preview-paper > small {
+  color: #7284a4 !important;
+  font: 700 9px/1.25 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.07em !important;
+}
+
+.app-shell .dashboard .result-preview-paper strong {
+  color: #16233d !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.32 !important;
+}
+
+.app-shell .dashboard .result-preview-paper > span {
+  background: linear-gradient(90deg, #b9d3f0 0 70%, transparent 70%) !important;
+}
+
+.app-shell .dashboard .result-preview-paper > div {
+  color: #1f7d6d !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+}
+
+.app-shell .dashboard .result-preview-paper i {
+  background: #def5ee !important;
+  color: #1c8d79 !important;
+}
+
+/* Pastel bento stat cards with icons, sparklines and animated counters. */
+.app-shell .dashboard .control-stats {
+  gap: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.app-shell .dashboard .control-stats article {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch !important;
+  min-height: 172px !important;
+  padding: 18px 20px 16px !important;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(147 197 253 / 0.34), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f2f8ff 100%) !important;
+  box-shadow:
+    0 18px 40px -24px rgb(28 78 158 / 0.32),
+    inset 0 1px 0 #fff !important;
+  cursor: default;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease !important;
+}
+
+.app-shell .dashboard .control-stats article.control-stat-link {
+  cursor: pointer;
+}
+
+.app-shell .dashboard .control-stats article:nth-child(2) {
+  border-top-width: 1px !important;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(180 186 255 / 0.36), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f4f4ff 100%) !important;
+}
+
+.app-shell .dashboard .control-stats article:nth-child(3) {
+  border-top-width: 1px !important;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(120 226 212 / 0.34), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #effbf9 100%) !important;
+}
+
+.app-shell .dashboard .control-stats article::before {
+  display: none !important;
+  content: none !important;
+}
+
+.app-shell .dashboard .control-stats article::after {
+  position: absolute;
+  top: -54px;
+  right: -42px;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.64), transparent 72%);
+  content: "";
+  pointer-events: none;
+}
+
+.app-shell .dashboard .control-stats article:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 26px 48px -24px rgb(28 78 158 / 0.4),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .control-stats .stat-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.app-shell .dashboard .control-stats .stat-icon {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 11px;
+  background: linear-gradient(140deg, #1a73e8, #3a9cff) !important;
+  box-shadow:
+    0 7px 14px -6px rgb(18 104 200 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+  color: #fff !important;
+  font-size: 0 !important;
+}
+
+.app-shell .dashboard .control-stats article:nth-child(2) .stat-icon {
+  background: linear-gradient(140deg, #5468e8, #7d8dff) !important;
+  box-shadow:
+    0 7px 14px -6px rgb(74 88 210 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.app-shell .dashboard .control-stats article:nth-child(3) .stat-icon {
+  background: linear-gradient(140deg, #0f9f9a, #36c9be) !important;
+  box-shadow:
+    0 7px 14px -6px rgb(12 135 132 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+}
+
+.app-shell .dashboard .control-stats .stat-icon svg {
+  color: #fff !important;
+}
+
+.app-shell .dashboard .control-stats .stat-top small {
+  flex: 1;
+  color: #5a6a86 !important;
+  font: 700 9.5px/1.25 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.085em !important;
+}
+
+.app-shell .dashboard .control-stats .stat-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  width: 58px;
+  height: 26px;
+  color: inherit !important;
+  font-size: 0 !important;
+}
+
+.app-shell .dashboard .control-stats .stat-spark i {
+  display: block;
+  flex: 1;
+  min-height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(26 115 232 / 0.82), rgb(26 115 232 / 0.26));
+  animation: stat-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: bottom;
+}
+
+.app-shell .dashboard .control-stats article:nth-child(2) .stat-spark i {
+  background: linear-gradient(180deg, rgb(98 112 240 / 0.82), rgb(98 112 240 / 0.26));
+}
+
+.app-shell .dashboard .control-stats article:nth-child(3) .stat-spark i {
+  background: linear-gradient(180deg, rgb(18 166 161 / 0.85), rgb(18 166 161 / 0.26));
+}
+
+@keyframes stat-bar {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0.3;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.app-shell .dashboard .control-stats b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin: 14px 0 2px !important;
+  color: #12203b !important;
+  font: 700 42px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.055em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .dashboard .control-stats .stat-caption {
+  position: relative;
+  z-index: 1;
+  display: block;
+  color: #62728d !important;
+  font: 500 12.5px/1.4 Manrope, Arial, sans-serif !important;
+  font-size: 12.5px !important;
+}
+
+.app-shell .dashboard .control-stats button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  margin-top: auto !important;
+  padding: 12px 0 0 !important;
+  border: 0;
+  background: none !important;
+  color: #1565d0 !important;
+  font: 600 12px/1 Manrope, Arial, sans-serif !important;
+  box-shadow: none !important;
+}
+
+.app-shell .dashboard .control-stats button:hover {
+  color: #0c4fb4 !important;
+}
+
+/* Route steps. */
+.app-shell .dashboard .user-route {
+  margin-bottom: 16px;
+  padding: 18px 22px 20px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.94), rgb(245 250 255 / 0.86)) !important;
+  box-shadow:
+    0 18px 40px -26px rgb(28 78 158 / 0.28),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .user-route-head small {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #2b62c4 !important;
+  font: 700 9.5px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.1em !important;
+}
+
+.app-shell .dashboard .user-route-head small::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a73e8, #12a6a1);
+  content: "";
+}
+
+.app-shell .dashboard .user-route h2 {
+  margin: 7px 0 16px !important;
+  color: #16233d !important;
+  font: 700 19px/1.28 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.025em !important;
+}
+
+.app-shell .dashboard .user-route ol {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.app-shell .dashboard .user-route li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 13px !important;
+  border: 1px solid rgb(26 115 232 / 0.09) !important;
+  border-radius: 16px !important;
+  background: rgb(255 255 255 / 0.78) !important;
+  box-shadow: inset 0 1px 0 #fff;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.25s ease;
+}
+
+.app-shell .dashboard .user-route li:hover {
+  transform: translateY(-2px);
+  border-color: rgb(26 115 232 / 0.22) !important;
+  box-shadow: 0 12px 24px -16px rgb(28 78 158 / 0.34);
+}
+
+.app-shell .dashboard .user-route li span {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 10px !important;
+  background: #eaf3ff !important;
+  color: #1a5fd0 !important;
+  font: 700 10px/1 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .user-route li.active {
+  border-color: rgb(26 115 232 / 0.22) !important;
+  background: linear-gradient(150deg, #f7fbff, #edf6ff) !important;
+  box-shadow:
+    0 12px 26px -18px rgb(28 78 158 / 0.4),
+    inset 0 1px 0 #fff;
+}
+
+.app-shell .dashboard .user-route li.active span {
+  background: linear-gradient(140deg, #1a73e8, #12a6a1) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 12px -4px rgb(18 104 200 / 0.55);
+}
+
+.app-shell .dashboard .user-route li b {
+  display: block;
+  overflow: hidden;
+  color: #1c2a45 !important;
+  font: 600 12px/1.3 Manrope, Arial, sans-serif !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-shell .dashboard .user-route li small {
+  display: block;
+  overflow: hidden;
+  margin-top: 2px;
+  color: #70809a !important;
+  font: 500 10.5px/1.3 Manrope, Arial, sans-serif !important;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Overview panels. */
+.app-shell .dashboard .control-grid {
+  gap: 14px !important;
+}
+
+.app-shell .dashboard .control-panel {
+  padding: 20px 22px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.95), rgb(245 250 255 / 0.86)) !important;
+  box-shadow:
+    0 18px 40px -26px rgb(28 78 158 / 0.28),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .panel-head {
+  margin-bottom: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid rgb(26 115 232 / 0.08) !important;
+}
+
+.app-shell .dashboard .panel-head small,
+.app-shell .dashboard .control-panel small {
+  color: #2b62c4 !important;
+  font: 700 9.5px/1.3 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.09em !important;
+}
+
+.app-shell .dashboard .panel-head h2 {
+  color: #16233d !important;
+  font: 700 18px/1.28 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.025em !important;
+}
+
+.app-shell .dashboard .panel-head button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 12px !important;
+  border: 1px solid rgb(26 115 232 / 0.14) !important;
+  border-radius: 999px !important;
+  background: rgb(255 255 255 / 0.8) !important;
+  color: #1565d0 !important;
+  font: 600 11.5px/1 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .panel-head button:hover {
+  background: #edf6ff !important;
+}
+
+.app-shell .dashboard .work-item {
+  padding: 13px 0 !important;
+  border-top-color: rgb(26 115 232 / 0.08) !important;
+}
+
+.app-shell .dashboard .work-item > span {
+  border-radius: 11px !important;
+  background: linear-gradient(140deg, #e8f2ff, #eef4ff) !important;
+  color: #1a5fd0 !important;
+}
+
+.app-shell .dashboard .work-item b {
+  color: #1c2a45 !important;
+  font-weight: 600 !important;
+}
+
+.app-shell .dashboard .work-item small {
+  color: #6d7d97 !important;
+}
+
+.app-shell .dashboard .work-item p {
+  color: #6b7a94 !important;
+}
+
+.app-shell .dashboard .work-item i {
+  border-radius: 999px;
+  background: #e4eefb !important;
+}
+
+.app-shell .dashboard .agent-line {
+  border-top-color: rgb(26 115 232 / 0.08) !important;
+}
+
+.app-shell .dashboard .agent-line > span {
+  border-radius: 10px !important;
+}
+
+.app-shell .dashboard .agent-line b {
+  color: #1c2a45 !important;
+}
+
+/* ---------- Shared surfaces across other workspace tabs ---------- */
+
+.app-shell .dashboard .queue-intro,
+.app-shell .dashboard .generated-plan-head,
+.app-shell .dashboard .publication-tracker-head,
+.app-shell .dashboard .agents-page > .agents-head,
+.app-shell .dashboard .workspace-settings-head,
+.app-shell .dashboard .analytics-head,
+.app-shell .dashboard .subscription-head,
+.app-shell .dashboard .new-material,
+.app-shell .dashboard .plan-builder > header,
+.app-shell .dashboard .requests-page > header {
+  position: relative;
+  margin-bottom: 18px !important;
+  padding: 24px 26px !important;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 26px !important;
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgb(160 205 255 / 0.4), transparent 58%),
+    radial-gradient(70% 110% at 0% 100%, rgb(170 240 232 / 0.32), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #f4f9ff 55%, #eefbfa 100%) !important;
+  box-shadow:
+    0 20px 46px -26px rgb(24 76 158 / 0.32),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .queue-intro h2,
+.app-shell .dashboard .generated-plan-head h2,
+.app-shell .dashboard .publication-tracker-head h2,
+.app-shell .dashboard .agents-head h2,
+.app-shell .dashboard .workspace-settings-head h2,
+.app-shell .dashboard .analytics-head h2,
+.app-shell .dashboard .subscription-head h2,
+.app-shell .dashboard .new-material h2 {
+  color: #12203b !important;
+  letter-spacing: -0.05em !important;
+}
+
+.app-shell .dashboard .queue-intro h2 em,
+.app-shell .dashboard .generated-plan-head h2 em,
+.app-shell .dashboard .publication-tracker-head h2 em,
+.app-shell .dashboard .agents-head h2 em,
+.app-shell .dashboard .workspace-settings-head h2 em,
+.app-shell .dashboard .analytics-head h2 em,
+.app-shell .dashboard .subscription-head h2 em {
+  background: linear-gradient(100deg, #1a73e8 0%, #1685e3 46%, #12a6a1 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+}
+
+.app-shell .dashboard .analytics-head::after,
+.app-shell .dashboard .queue-intro::after,
+.app-shell .dashboard .generated-plan-head::after,
+.app-shell .dashboard .publication-tracker-head::after,
+.app-shell .dashboard .agents-head::after,
+.app-shell .dashboard .workspace-settings-head::after,
+.app-shell .dashboard .new-material::after {
+  border-color: rgb(26 115 232 / 0.12) !important;
+  opacity: 0.45 !important;
+}
+
+.app-shell .dashboard .panel,
+.app-shell .dashboard .stats article,
+.app-shell .dashboard .request-list article,
+.app-shell .dashboard .queue-card,
+.app-shell .dashboard .content-plan,
+.app-shell .dashboard .table-wrap,
+.app-shell .dashboard .generated-plan,
+.app-shell .dashboard .brief-form,
+.app-shell .dashboard .publication-summary article,
+.app-shell .dashboard .publication-feed article,
+.app-shell .dashboard .workspace-card,
+.app-shell .dashboard .subscription-card,
+.app-shell .dashboard .subscription-plans,
+.app-shell .dashboard .subscription-next,
+.app-shell .dashboard .analytics-kpi,
+.app-shell .dashboard .analytics-panel,
+.app-shell .dashboard .agent-board article,
+.app-shell .dashboard .deep-grid article,
+.app-shell .dashboard .plan-builder .panel,
+.app-shell .dashboard .requests-page .panel {
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(155deg, rgb(255 255 255 / 0.95), rgb(245 250 255 / 0.86)) !important;
+  box-shadow:
+    0 18px 40px -26px rgb(28 78 158 / 0.28),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .analytics-kpi,
+.app-shell .dashboard .stats article {
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(147 197 253 / 0.3), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f2f8ff 100%) !important;
+}
+
+.app-shell .dashboard .analytics-kpi b,
+.app-shell .dashboard .stats b {
+  color: #12203b !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .dashboard .queue-note,
+.app-shell .dashboard .workspace-isolated,
+.app-shell .dashboard .subscription-notice,
+.app-shell .dashboard .workspace-settings-notice,
+.app-shell .dashboard .analytics-status-chip {
+  border: 1px solid rgb(26 115 232 / 0.12) !important;
+  border-radius: 16px !important;
+  background: rgb(255 255 255 / 0.7) !important;
+  color: #3f5a80 !important;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.app-shell .dashboard .publication-summary article::before,
+.app-shell .dashboard .analytics-kpi::before,
+.app-shell .dashboard .workspace-card::before,
+.app-shell .dashboard .agent-board article::before {
+  display: none !important;
+}
+
+.app-shell .dashboard .subscription-next {
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgb(160 205 255 / 0.36), transparent 60%),
+    linear-gradient(135deg, #ffffff 0%, #eef5ff 100%) !important;
+}
+
+.app-shell .dashboard .usage-meter {
+  height: 10px;
+  border-radius: 999px;
+  background: #e3edfb !important;
+}
+
+.app-shell .dashboard .usage-meter i {
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1a73e8, #12a6a1) !important;
+}
+
+.app-shell .dashboard .subscription-plan-options button,
+.app-shell .dashboard .agent-board article,
+.app-shell .dashboard .deep-grid article {
+  border-radius: 18px !important;
+}
+
+.app-shell .dashboard .subscription-plan-options button.selected {
+  border-color: rgb(26 115 232 / 0.38) !important;
+  background: linear-gradient(150deg, #f7fbff, #eaf4ff) !important;
+  box-shadow: 0 12px 26px -18px rgb(28 78 158 / 0.4);
+}
+
+.app-shell .dashboard .table-wrap th {
+  background: #f1f6fd !important;
+  color: #5f7090 !important;
+}
+
+/* ---------- Plan tab refinements ---------- */
+
+.app-shell .dashboard .generated-plan {
+  max-width: 1200px;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .dashboard .generated-plan-head {
+  margin-bottom: 14px !important;
+}
+
+.app-shell .dashboard .plan-usage {
+  gap: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.app-shell .dashboard .plan-usage > b {
+  display: flex !important;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 104px;
+  margin: 0 !important;
+  padding: 18px 20px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(147 197 253 / 0.3), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f2f8ff 100%) !important;
+  box-shadow:
+    0 16px 36px -24px rgb(28 78 158 / 0.3),
+    inset 0 1px 0 #fff !important;
+  color: #12203b !important;
+  font: 700 34px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.045em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .dashboard .plan-usage > b:nth-child(2) {
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(180 186 255 / 0.32), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f4f4ff 100%) !important;
+}
+
+.app-shell .dashboard .plan-usage > b:nth-child(3) {
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(120 226 212 / 0.32), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #effbf9 100%) !important;
+}
+
+.app-shell .dashboard .plan-usage > b span {
+  color: #62728d !important;
+  font: 500 12.5px/1.4 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0;
+}
+
+.app-shell .dashboard .generated-plan-list {
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.96), rgb(245 250 255 / 0.9)) !important;
+  box-shadow:
+    0 18px 40px -26px rgb(28 78 158 / 0.28),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .generated-plan-list article {
+  padding: 18px 22px !important;
+  border-color: rgb(26 115 232 / 0.08) !important;
+  transition: background 0.2s ease;
+}
+
+.app-shell .dashboard .generated-plan-list article:hover {
+  background: rgb(26 115 232 / 0.028);
+}
+
+.app-shell .dashboard .generated-plan-list .plan-order {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 12px !important;
+  background: #eaf3ff !important;
+  color: #1a5fd0 !important;
+  font: 700 11px/1 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .generated-plan-list h3 {
+  color: #16233d !important;
+  font-weight: 700 !important;
+}
+
+.app-shell .dashboard .generated-plan-list .plan-item-status {
+  border-radius: 999px !important;
+  background: #e6f8f2 !important;
+  color: #177f6c !important;
+  font: 700 9px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0.05em;
+  padding: 6px 9px !important;
+}
+
+.app-shell .dashboard .generated-plan-list .ghost {
+  border-radius: 999px !important;
+}
+
+/* ---------- Requests tab refinements ---------- */
+
+.app-shell .dashboard .requests-page .request-filter {
+  margin-bottom: 12px !important;
+  padding: 10px 12px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.94), rgb(244 249 255 / 0.84)) !important;
+  box-shadow:
+    0 14px 32px -22px rgb(28 78 158 / 0.32),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .requests-page .api-state:not(.error):not(.success) {
+  margin-bottom: 12px !important;
+  padding: 11px 16px !important;
+  border: 1px solid rgb(18 166 161 / 0.16) !important;
+  border-radius: 16px !important;
+  background: rgb(238 250 248 / 0.82) !important;
+  color: #3a6b70 !important;
+  font-size: 12px !important;
+  line-height: 1.45;
+}
+
+.app-shell .dashboard .requests-page .request-list article {
+  border-radius: 20px !important;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease !important;
+}
+
+.app-shell .dashboard .requests-page .request-list article:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 22px 42px -26px rgb(28 78 158 / 0.36),
+    inset 0 1px 0 #fff !important;
+}
+
+/* ---------- Queue tab refinements ---------- */
+
+.app-shell .dashboard .queue-page .queue-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px !important;
+  padding: 11px 14px 11px 18px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 20px !important;
+  background: rgb(255 255 255 / 0.84) !important;
+  box-shadow:
+    0 14px 32px -24px rgb(28 78 158 / 0.3),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .queue-page .queue-status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #3c5578 !important;
+  font: 600 12px/1.3 Manrope, Arial, sans-serif !important;
+}
+
+.app-shell .dashboard .queue-page .queue-status > span i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1a73e8, #12a6a1);
+  box-shadow: 0 0 0 3px rgb(26 115 232 / 0.12);
+}
+
+.app-shell .dashboard .queue-page .empty-queue {
+  min-height: 270px;
+  margin-bottom: 14px !important;
+  padding: 32px 22px !important;
+  border: 1.5px dashed rgb(26 115 232 / 0.24) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(80% 100% at 50% 0%, rgb(147 197 253 / 0.2), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(243 249 255 / 0.8)) !important;
+  box-shadow: inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .queue-page .empty-queue > svg {
+  box-sizing: content-box;
+  width: 28px;
+  height: 28px;
+  padding: 13px;
+  border-radius: 16px;
+  background: linear-gradient(140deg, #e8f2ff, #e6f8f6);
+  color: #1a73e8;
+}
+
+.app-shell .dashboard .queue-page .empty-queue h3 {
+  color: #16233d !important;
+  font-weight: 700 !important;
+}
+
+.app-shell .dashboard .queue-page .queue-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px !important;
+  padding: 14px 17px !important;
+  border: 1px solid rgb(26 115 232 / 0.12) !important;
+  border-radius: 18px !important;
+  background: rgb(255 255 255 / 0.72) !important;
+  color: #4c6285 !important;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.app-shell .dashboard .queue-page .queue-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: #1a73e8;
+}
+
+/* ---------- Shared notices + workspace/team settings ---------- */
+
+.app-shell .dashboard .api-state:not(.error):not(.success) {
+  margin-bottom: 12px !important;
+  padding: 11px 16px !important;
+  border: 1px solid rgb(26 115 232 / 0.1) !important;
+  border-radius: 16px !important;
+  background: rgb(255 255 255 / 0.74) !important;
+  color: #4a6185 !important;
+  font-size: 12px !important;
+  line-height: 1.45;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.app-shell .dashboard .published-empty {
+  border: 1.5px dashed rgb(26 115 232 / 0.22) !important;
+  border-radius: 24px !important;
+  background:
+    radial-gradient(80% 100% at 50% 0%, rgb(147 197 253 / 0.18), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.9), rgb(243 249 255 / 0.8)) !important;
+  box-shadow: inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .publication-summary article {
+  padding: 18px 20px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(147 197 253 / 0.3), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f2f8ff 100%) !important;
+  box-shadow:
+    0 16px 36px -24px rgb(28 78 158 / 0.3),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .publication-summary article b {
+  color: #12203b !important;
+  font: 700 34px/1 Manrope, Arial, sans-serif !important;
+  letter-spacing: -0.045em !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.app-shell .dashboard .workspace-settings {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .dashboard .workspace-settings .workspace-settings-head {
+  margin-bottom: 14px !important;
+}
+
+.app-shell .dashboard .workspace-settings .workspace-settings-intro {
+  margin: 0 0 14px !important;
+  padding: 16px 20px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 20px !important;
+  background: rgb(255 255 255 / 0.82) !important;
+  box-shadow:
+    0 14px 34px -24px rgb(28 78 158 / 0.26),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .workspace-settings .workspace-settings-grid {
+  gap: 14px !important;
+}
+
+/* ---------- Site integration page ---------- */
+
+.app-shell .dashboard .site-page.workspace-settings {
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.app-shell .dashboard .site-page .workspace-settings-head {
+  margin-bottom: 14px !important;
+}
+
+.app-shell .dashboard .site-page .workspace-settings-intro {
+  margin: 0 0 14px !important;
+  padding: 18px 22px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 22px !important;
+  background: rgb(255 255 255 / 0.82) !important;
+  box-shadow:
+    0 14px 34px -24px rgb(28 78 158 / 0.26),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .site-page .site-info-banner {
+  margin-bottom: 14px !important;
+  padding: 14px 18px !important;
+  border: 1px solid rgb(26 115 232 / 0.12) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(150deg, rgb(244 250 255 / 0.9), rgb(237 250 248 / 0.82)) !important;
+  color: #3f5a80 !important;
+  box-shadow: inset 0 1px 0 #fff;
+}
+
+.app-shell .dashboard .site-page .site-provider-grid {
+  gap: 14px !important;
+}
+
+.app-shell .dashboard .site-page .site-provider-card {
+  padding: 22px !important;
+  border: 1px solid rgb(255 255 255 / 0.94) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(90% 90% at 100% 0%, rgb(147 197 253 / 0.26), transparent 62%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.96), rgb(244 249 255 / 0.88)) !important;
+  box-shadow:
+    0 18px 40px -26px rgb(28 78 158 / 0.3),
+    inset 0 1px 0 #fff !important;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease !important;
+}
+
+.app-shell .dashboard .site-page .site-provider-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 24px 46px -26px rgb(28 78 158 / 0.4),
+    inset 0 1px 0 #fff !important;
+}
+
+.app-shell .dashboard .site-page .site-provider-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(140deg, #e7f2ff, #e5f8f6) !important;
+  color: #1a68d8 !important;
+}
+
+.app-shell .dashboard .site-page .site-provider-card h3 {
+  color: #16233d !important;
+  font-weight: 700 !important;
+}
+
+/* ---------- Analytics refinements ---------- */
+
+.app-shell .dashboard .analytics-page .analytics-kpis {
+  gap: 14px !important;
+  margin-bottom: 16px !important;
+}
+
+.app-shell .dashboard .analytics-page .analytics-kpi {
+  padding: 18px 20px !important;
+  border-radius: 22px !important;
+}
+
+.app-shell .dashboard .analytics-page .analytics-panel {
+  margin-bottom: 16px !important;
+  padding: 22px 24px !important;
+  border-radius: 24px !important;
+}
+
+.app-shell .dashboard .analytics-page .analytics-panel h3 {
+  color: #16233d !important;
+  font-weight: 700 !important;
+}
+
+/* ---------- Compact desktop rail (801–1100px): icon dock with hover labels ---------- */
+
+@media (min-width: 801px) and (max-width: 1100px) {
+  .app-shell {
+    grid-template-columns: 92px minmax(0, 1fr) !important;
+  }
+
+  .app-shell .app-nav {
+    align-items: center;
+    width: 64px !important;
+    padding: 16px 9px 12px !important;
+    overflow: visible !important;
+  }
+
+  .app-shell .app-nav .logo {
+    justify-content: center;
+    margin: 0 0 16px !important;
+    overflow: hidden;
+    width: 40px;
+    font-size: 0 !important;
+  }
+
+  .app-shell .app-nav .logo .logo-mark {
+    width: 38px !important;
+    height: 38px !important;
+  }
+
+  .app-shell .app-nav > small {
+    display: none !important;
+  }
+
+  .app-shell .app-nav > button {
+    position: relative;
+    justify-content: center !important;
+    width: 44px;
+    min-height: 44px !important;
+    margin: 3px 0 !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+
+  .app-shell .app-nav > button .nav-label {
+    display: none !important;
+  }
+
+  .app-shell .app-nav > button svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+
+  .app-shell .app-nav > button.selected::before {
+    top: 12px !important;
+    bottom: 12px !important;
+    left: -9px !important;
+  }
+
+  .app-shell .app-nav > button em {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    margin: 0 !important;
+    padding: 2px 5px !important;
+    font-size: 8px !important;
+  }
+
+  .app-shell .app-nav > button::after {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 12px);
+    z-index: 40;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: #101c36;
+    box-shadow: 0 10px 24px rgb(4 14 36 / 0.35);
+    color: #fff;
+    font: 600 12px/1 Manrope, Arial, sans-serif !important;
+    letter-spacing: 0;
+    white-space: nowrap;
+    content: attr(title);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) translateX(-4px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .app-shell .app-nav > button:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  .app-shell .app-nav .nav-bottom {
+    width: 44px;
+    justify-items: center;
+    padding-top: 10px;
+  }
+
+  .app-shell .app-nav .nav-bottom > button,
+  .app-shell .app-nav .nav-bottom .nav-tour {
+    justify-content: center;
+    width: 42px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 !important;
+    overflow: hidden;
+    font-size: 0 !important;
+    white-space: nowrap;
+  }
+
+  .app-shell .app-nav .nav-bottom .nav-tour svg:last-child,
+  .app-shell .app-nav .nav-bottom .nav-support {
+    display: none !important;
+  }
+
+  .app-shell .profile-wrap {
+    width: 44px;
+    margin: 4px 0 8px !important;
+  }
+
+  .app-shell .profile-trigger {
+    justify-content: center;
+    padding: 6px !important;
+  }
+
+  .app-shell .profile-trigger > span:last-child {
+    display: none;
+  }
+
+  .app-shell .profile-menu {
+    right: auto;
+    bottom: 0;
+    left: calc(100% + 12px);
+    width: 220px;
+  }
+
+  .app-shell .dashboard .control-intro {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .app-shell .dashboard .control-intro > p {
+    max-width: 100% !important;
+  }
+
+  .app-shell .dashboard .control-stats .stat-top {
+    gap: 7px;
+  }
+
+  .app-shell .dashboard .control-stats .stat-top small {
+    font-size: 8.5px !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .app-shell .dashboard .control-stats .stat-spark {
+    width: 40px;
+    height: 22px;
+  }
+
+  .app-shell .dashboard .first-result-card {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 0.9fr) !important;
+  }
+
+  .app-shell .dashboard .first-result-card > div {
+    padding: 24px 0 24px 24px !important;
+  }
+
+  .app-shell .dashboard .user-route ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ---------- Mobile: glass bottom tab bar ---------- */
+
+@media (max-width: 800px) {
+  .app-shell {
+    display: block !important;
+    padding-bottom: 98px !important;
+  }
+
+  .app-shell .app-nav {
+    position: fixed !important;
+    top: auto !important;
+    right: 10px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 10px !important;
+    z-index: 80 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: 2px !important;
+    width: auto !important;
+    height: 64px !important;
+    margin: 0 !important;
+    padding: 6px 7px !important;
+    overflow: hidden !important;
+    border: 1px solid rgb(255 255 255 / 0.88) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.82) 0%, rgb(238 246 255 / 0.68) 100%) !important;
+    box-shadow:
+      inset 0 1.5px 1.5px rgb(255 255 255 / 0.96),
+      inset 0 -1.5px 2px rgb(20 78 150 / 0.12),
+      0 16px 38px -10px rgb(9 48 110 / 0.38),
+      0 4px 12px rgb(9 48 110 / 0.14) !important;
+    backdrop-filter: blur(18px) saturate(1.6) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+    overflow-x: hidden !important;
+  }
+
+  .app-shell .app-nav .logo,
+  .app-shell .app-nav > small,
+  .app-shell .app-nav .nav-bottom {
+    display: none !important;
+  }
+
+  .app-shell .app-nav > button {
+    position: relative;
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 50px !important;
+    margin: 0 !important;
+    padding: 4px 2px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    color: #5b6d8c !important;
+    font: 600 9px/1 Manrope, Arial, sans-serif !important;
+    text-align: center !important;
+    white-space: nowrap;
+    box-shadow: none !important;
+  }
+
+  .app-shell .app-nav > button svg {
+    width: 20px !important;
+    height: 20px !important;
+    color: #64799c !important;
+  }
+
+  .app-shell .app-nav > button:nth-of-type(n + 6):not(.nav-more-trigger) {
+    display: none !important;
+  }
+
+  .app-shell .app-nav > button .nav-label {
+    max-width: 100%;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+  }
+
+  .app-shell .app-nav > .nav-more-trigger {
+    position: static !important;
+    right: auto !important;
+    flex: 1 1 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+
+  .app-shell .app-nav > button.selected {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.98) 0%, rgb(227 240 255 / 0.92) 100%) !important;
+    color: #155fd2 !important;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 5px 12px rgb(26 115 232 / 0.17),
+      0 0 0 1px rgb(26 115 232 / 0.08) !important;
+  }
+
+  .app-shell .app-nav > button.selected svg {
+    color: #1565d0 !important;
+  }
+
+  .app-shell .app-nav > button.selected::before {
+    display: none !important;
+    content: none !important;
+  }
+
+  .app-shell .app-nav > button em {
+    position: absolute !important;
+    top: 3px !important;
+    right: 8px !important;
+    min-width: 16px;
+    margin: 0 !important;
+    padding: 2px 5px !important;
+    font-size: 8px !important;
+    box-shadow: 0 2px 6px rgb(10 70 170 / 0.35) !important;
+  }
+
+  .app-shell .dashboard {
+    padding: 20px 14px 26px !important;
+  }
+
+  .app-shell .dashboard .dash-head {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+
+  .app-shell .dashboard .dash-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px !important;
+  }
+
+  .app-shell .dashboard .dash-actions .section-guide-trigger,
+  .app-shell .dashboard .dash-actions .cta {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+    padding: 0 10px !important;
+    font-size: 11.5px !important;
+    white-space: nowrap;
+  }
+
+  .app-shell .dashboard .workspace-context {
+    grid-template-columns: 40px minmax(0, 1fr) auto !important;
+    margin-bottom: 20px !important;
+    padding: 11px 13px !important;
+    border-radius: 18px !important;
+  }
+
+  .app-shell .dashboard .workspace-context p {
+    display: none;
+  }
+
+  .app-shell .dashboard .workspace-context .workspace-mode {
+    grid-column: 2 / -1;
+    width: fit-content;
+  }
+
+  .app-shell .dashboard .control-center {
+    padding-bottom: 28px !important;
+  }
+
+  .app-shell .dashboard .control-intro {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .app-shell .dashboard .control-intro h2 {
+    font-size: clamp(30px, 8.6vw, 38px) !important;
+  }
+
+  .app-shell .dashboard .control-intro > p {
+    max-width: 100% !important;
+    font-size: 13px !important;
+  }
+
+  .app-shell .dashboard .first-result-card {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 0;
+    border-radius: 24px !important;
+  }
+
+  .app-shell .dashboard .first-result-card > div {
+    padding: 22px 20px 12px !important;
+  }
+
+  .app-shell .dashboard .result-preview {
+    margin: 4px 14px 14px 14px !important;
+    border-radius: 18px !important;
+  }
+
+  .app-shell .dashboard .control-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .app-shell .dashboard .control-stats article {
+    min-height: 158px !important;
+    padding: 15px 15px 14px !important;
+    border-radius: 20px !important;
+  }
+
+  .app-shell .dashboard .control-stats article:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .app-shell .dashboard .control-stats .stat-spark {
+    width: 44px;
+    height: 22px;
+  }
+
+  .app-shell .dashboard .control-stats b {
+    font-size: 36px !important;
+  }
+
+  .app-shell .dashboard .user-route {
+    padding: 16px 16px 18px !important;
+    border-radius: 20px !important;
+  }
+
+  .app-shell .dashboard .user-route ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .app-shell .dashboard .user-route li {
+    padding: 10px 11px !important;
+  }
+
+  .app-shell .dashboard .control-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .app-shell .dashboard .control-panel {
+    padding: 17px 16px !important;
+    border-radius: 20px !important;
+  }
+
+  .app-shell .dashboard .queue-intro,
+  .app-shell .dashboard .generated-plan-head,
+  .app-shell .dashboard .publication-tracker-head,
+  .app-shell .dashboard .agents-page > .agents-head,
+  .app-shell .dashboard .workspace-settings-head,
+  .app-shell .dashboard .analytics-head,
+  .app-shell .dashboard .subscription-head,
+  .app-shell .dashboard .new-material {
+    padding: 20px 18px !important;
+    border-radius: 22px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell::before,
+  .app-shell .dashboard .control-stats .stat-spark i {
+    animation: none !important;
+  }
+
+  .app-shell .dashboard .control-stats article,
+  .app-shell .dashboard .user-route li {
+    transition: none !important;
+  }
+
+  .app-shell .dashboard .control-stats article:hover,
+  .app-shell .dashboard .user-route li:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .app-shell .app-nav {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

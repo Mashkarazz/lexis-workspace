@@ -860,3 +860,47 @@
     letter-spacing: 0.065em !important;
   }
 }
+
+/* ---------- Homepage pricing cards mirror the /pricing/ page cards ---------- */
+
+:root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  max-width: none;
+  margin: 0 0 22px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+:root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards article {
+  min-height: 485px;
+}
+
+/* The fourth paid card is the custom plan — give it the neutral top strip. */
+:root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards article:nth-child(4)::before {
+  background: #808ba4;
+}
+
+@media (max-width: 1000px) {
+  :root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  :root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    margin: 0 0 16px;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards article {
+    min-height: 0;
+    padding: 24px 20px;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-pricing .pricing-cards h2 {
+    white-space: normal;
+    font-size: 27px;
+  }
+}

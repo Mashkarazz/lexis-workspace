@@ -4,16 +4,19 @@ import {
   ArrowRight,
   ArrowUpRight,
   BarChart3,
+  BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
   CircleHelp,
   Clock3,
+  CreditCard,
   FileCheck2,
   FileText,
   Filter,
   Globe2,
+  House,
   Inbox,
   LayoutDashboard,
   Layers3,
@@ -47,6 +50,9 @@ import "./aw-home.css";
 import "./liquid-buttons.css";
 import "./workspace-extras.css";
 import "./site-polish.css";
+import "./liquid-glass.css";
+import "./dashboard-liquid.css";
+import "./pages-refresh.css";
 import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
 const Analytics = lazy(() => import("./analytics"));
 const SiteIntegration = lazy(() => import("./SiteIntegration"));
@@ -343,14 +349,141 @@ function Logo({ go }) {
     </button>
   );
 }
-function Header({ go, setMenu, sessionActive }) {
-  const nav = [["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"]];
+const PUBLIC_NAV = [["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"]];
+function GlassNav({ activeId, go }) {
+  const navRef = useRef(null);
+  const lensRef = useRef(null);
+  const dropsRef = useRef(null);
+  const [hoverIndex, setHoverIndex] = useState(null);
+  const activeIndex = PUBLIC_NAV.findIndex(([, id]) => id === activeId);
+  const targetIndex = hoverIndex !== null ? hoverIndex : activeIndex;
+
+  useEffect(() => {
+    const nav = navRef.current;
+    const lens = lensRef.current;
+    if (!nav || !lens) return undefined;
+    const update = () => {
+      const buttons = nav.querySelectorAll("button[data-nav-id]");
+      const button = buttons[targetIndex];
+      if (!button) {
+        lens.style.opacity = "0";
+        lens.dataset.rest = "true";
+        return;
+      }
+      const navRect = nav.getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      lens.style.width = `${rect.width}px`;
+      lens.style.transform = `translate3d(${rect.left - navRect.left - nav.clientLeft}px, 0, 0)`;
+      lens.style.opacity = hoverIndex === null ? "0.7" : "1";
+      lens.dataset.rest = hoverIndex === null ? "true" : "false";
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [targetIndex, hoverIndex, activeId]);
+
+  const spawnDrops = (count = 3) => {
+    const host = dropsRef.current;
+    if (!host || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < count; i += 1) {
+      const drop = document.createElement("i");
+      const size = 3.5 + Math.random() * 4.5;
+      drop.className = "nav-drop";
+      drop.style.setProperty("--s", `${size.toFixed(1)}px`);
+      drop.style.setProperty("--x", `${(8 + Math.random() * 84).toFixed(1)}%`);
+      drop.style.setProperty("--y", `${(4 + Math.random() * 86).toFixed(1)}%`);
+      drop.style.setProperty("--dx", `${(Math.random() * 12 - 6).toFixed(1)}px`);
+      drop.style.setProperty("--dy", `${(Math.random() * 10 - 2).toFixed(1)}px`);
+      drop.style.animationDelay = `${Math.round(Math.random() * 80)}ms`;
+      host.appendChild(drop);
+      const clean = () => drop.remove();
+      drop.addEventListener("animationend", clean, { once: true });
+      window.setTimeout(clean, 1800);
+    }
+  };
+
+  return (
+    <nav
+      ref={navRef}
+      className="site-nav"
+      aria-label="Разделы сайта"
+      onPointerLeave={() => setHoverIndex(null)}
+    >
+      <span className="nav-glass-lens" ref={lensRef} data-rest="true" aria-hidden="true">
+        <span className="nav-glass-drops" ref={dropsRef} />
+      </span>
+      {PUBLIC_NAV.map(([label, id], index) => (
+        <button
+          key={id}
+          type="button"
+          data-nav-id={id}
+          className={activeId === id ? "is-current" : ""}
+          aria-current={activeId === id ? "page" : undefined}
+          onPointerEnter={() => { if (hoverIndex !== index) { setHoverIndex(index); spawnDrops(3); } }}
+          onFocus={() => setHoverIndex(index)}
+          onBlur={() => setHoverIndex(null)}
+          onClick={() => { spawnDrops(2); go(id); }}
+        >
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+const MOBILE_DOCK_ITEMS = [
+  ["home", "Главная", House],
+  ["product", "Продукт", Layers3],
+  ["pricing", "Тарифы", CreditCard],
+  ["journal", "Журнал", BookOpen],
+];
+function MobileDock({ page, go, sessionActive, hidden = false }) {
+  const active = page === "home"
+    ? "home"
+    : ["product", "how", "quality"].includes(page)
+      ? "product"
+      : page === "pricing"
+        ? "pricing"
+        : typeof page === "string" && page.startsWith("journal")
+          ? "journal"
+          : "";
+  return (
+    <div className={"mobile-dock" + (hidden ? " is-hidden" : "")} role="navigation" aria-label="Быстрый переход">
+      <div className="mobile-dock-shell mobile-dock-glass">
+        <span className="mobile-dock-shine" aria-hidden="true" />
+        {MOBILE_DOCK_ITEMS.map(([id, label, Icon]) => (
+          <button
+            key={id}
+            type="button"
+            className={"mobile-dock-item" + (active === id ? " is-active" : "")}
+            aria-current={active === id ? "page" : undefined}
+            onClick={() => go(id)}
+          >
+            <Icon size={20} strokeWidth={active === id ? 2.3 : 1.9} aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="mobile-dock-fab"
+        aria-label={sessionActive ? "Открыть личный кабинет" : "Получить 10 статей бесплатно"}
+        onClick={() => go(sessionActive ? "app" : "signup")}
+      >
+        <ArrowUpRight size={23} strokeWidth={2.4} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+function Header({ go, setMenu, sessionActive, page }) {
   return (
     <header>
       <Logo go={go} />
-      <nav>
-        {nav.map(([label, id]) => <button key={id} onClick={() => go(id)}>{label}</button>)}
-      </nav>
+      <GlassNav activeId={page} go={go} />
       <div className="head-actions">
         {sessionActive ? (
           <button className="mini cta" onClick={() => go("app")}>
@@ -922,7 +1055,7 @@ function Landing({ go }) {
       </div>
     </section>
 
-    <section className={`aw-section aw-pricing${calculatorOpen || selectedPlan ? " dialog-open" : ""}`} id="pricing">
+    <section className={`aw-section aw-pricing public-pricing${calculatorOpen || selectedPlan ? " dialog-open" : ""}`} id="pricing">
       <div className="aw-shell">
         <div className="aw-head">
           <span className="aw-eyebrow">{en ? "06 – PRICING" : "06 – ТАРИФЫ"}</span>
@@ -955,29 +1088,24 @@ function Landing({ go }) {
           <button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight /></button>
         </article>
 
-        <div className="aw-plans">
+        <section className="pricing-cards reveal" aria-label={en ? "Askwise plans" : "Тарифы Askwise"}>
           {homePlans.filter((plan) => plan.id !== "explore").map((plan) => {
             const recommended = (pricingAudience === "site" && plan.id === "start") || (pricingAudience === "team" && plan.id === "growth") || (pricingAudience === "agency" && plan.id === "scale");
             return (
-              <article className={`aw-plan${plan.featured ? " is-featured" : ""}${recommended ? " is-recommended" : ""}${plan.custom ? " is-custom" : ""}`} key={plan.id}>
-                <div className="aw-plan-head">
-                  <span className="aw-plan-name">{plan.name}</span>
-                  {plan.featured && <b className="aw-plan-badge">{en ? "Most popular" : "Основной выбор"}</b>}
-                  {!plan.featured && recommended && <b className="aw-plan-badge subtle">{en ? "Fits your scenario" : "Подходит вам"}</b>}
-                </div>
-                <h3 className="aw-plan-price">{plan.price}{plan.id === "explore" ? "" : <em>{en ? "/ month" : "/ месяц"}</em>}</h3>
-                <strong className="aw-plan-volume">{plan.volume}</strong>
-                <p className="aw-plan-text">{plan.text}</p>
-                <ul>
-                  {plan.points.map((point) => <li key={point}><span><Check size={12} /></span>{point}</li>)}
-                </ul>
+              <article className={`plan-${plan.id} ${plan.featured ? "featured " : ""}${plan.custom ? "custom-plan " : ""}${recommended ? "recommended" : ""}`} key={plan.id}>
+                {plan.featured && <b className="pricing-badge">{en ? "MOST POPULAR" : "ОСНОВНОЙ ВЫБОР"}</b>}
+                <small>{plan.name.toUpperCase()}</small>
+                <h2>{plan.price}<em>{plan.id === "explore" ? "" : (en ? <>/<br />month</> : <><br />в месяц</>)}</em></h2>
+                <strong>{plan.volume}</strong>
+                <p>{plan.text}</p>
+                <ul>{plan.points.map((point) => <li key={point}><Check size={15} />{point}</li>)}</ul>
                 <button type="button" className={plan.featured ? "cta" : "ghost"} onClick={() => plan.custom ? setCalculatorOpen(true) : setSelectedPlan(plan)}>
-                  {plan.custom ? (en ? "Calculate plan" : "Рассчитать тариф") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={15} />
+                  {plan.custom ? (en ? "Calculate plan" : "Рассчитать тариф") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={16} />
                 </button>
               </article>
             );
           })}
-        </div>
+        </section>
 
         <p className="aw-pricing-note">{en ? "No recurring charges: you renew access yourself each month. Card and Faster Payments System payments through YooKassa will be available after the payment flow is launched." : "Без автосписаний: вы самостоятельно продлеваете доступ каждый месяц. Оплата картой и СБП через ЮKassa будет доступна после запуска платёжного контура."}</p>
 
@@ -1206,7 +1334,7 @@ const legalPages = {
   },
 };
 
-function LegalPage({ kind, go }) {
+function LegalPage({ kind, go, sessionActive = false }) {
   const { lang } = useLanguage();
   const page = legalPages[kind];
   const enContent = {
@@ -1238,6 +1366,7 @@ function LegalPage({ kind, go }) {
         ))}
       </article>
       </main>
+      <MobileDock page={kind} go={go} sessionActive={sessionActive} />
     </>
   );
 }
@@ -1400,7 +1529,7 @@ function PublicPage({ kind, go }) {
     }
   };
   return (
-    <main className={"public-page public-" + kind}>
+    <main className={"public-page public-" + kind + " apple-page"}>
       <section className="page-hero reveal">
         {kind === "product" ? (
           <div className="product-hero-eyebrow"><small>{p.eyebrow}</small></div>
@@ -1598,6 +1727,12 @@ function PublicPage({ kind, go }) {
         <section className="journal-grid reveal">
           {(en ? journalArticlesEn : journalArticles).map((article, i) => (
             <article key={article.title}>
+              <div className="journal-card-cover" aria-hidden="true">
+                <span className="journal-cover-index">{String(i + 1).padStart(2, "0")}</span>
+                <span className="journal-cover-tag">{article.label.split("·")[1]?.trim() || "JOURNAL"}</span>
+                <i /><i /><i className="short" />
+                <b>{en ? "ASKWISE JOURNAL" : "ЖУРНАЛ ASKWISE"}</b>
+              </div>
               <small>{article.label} · {en ? "EDITORIAL PRACTICE" : "ПРАКТИКА РЕДАКЦИИ"}</small>
               <h3>{article.title}</h3>
               <button className="ghost journal-read" onClick={() => go("journal/" + i)}>
@@ -2128,10 +2263,11 @@ function AppShell({ go }) {
           <button
             className={tab === id && !create && !selected ? "selected" : ""}
             key={id}
+            title={label}
             onClick={() => navigate(id)}
           >
-            <I size={16} />
-            {label}
+            <I size={17} />
+            <span className="nav-label">{label}</span>
             {id === "requests" && allRequests.length > 0 && <em>{allRequests.length}</em>}
           </button>
         ))}
@@ -2652,6 +2788,34 @@ const activeAgentFor = (row) =>
   agentStages.find((agent) =>
     agent.statuses.includes(row.rawStatus || row.raw?.status),
   );
+function CountUp({ value, pad = 0, duration = 800 }) {
+  const [shown, setShown] = useState(0);
+  const target = Number(value) || 0;
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return undefined;
+    let raf = 0;
+    let start = 0;
+    const step = (ts) => {
+      if (!start) start = ts;
+      const progress = Math.min(1, (ts - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setShown(target * eased);
+      if (progress < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  const reduced = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const text = String(Math.round(reduced ? target : shown));
+  return <>{pad ? text.padStart(pad, "0") : text}</>;
+}
+function StatSpark({ bars = [38, 68, 46, 82, 58, 92, 72] }) {
+  return (
+    <span className="stat-spark" aria-hidden="true">
+      {bars.map((height, index) => <i key={index} style={{ height: `${height}%` }} />)}
+    </span>
+  );
+}
 function Overview({ setTab, requests, loading, demoMode, tourOpen, setTourOpen, tourStep, setTourStep }) {
   const { lang } = useLanguage();
   const en = lang === "en";
@@ -2747,24 +2911,37 @@ function Overview({ setTab, requests, loading, demoMode, tourOpen, setTourOpen, 
       </section>
       <div className="control-stats">
         <article className="control-stat-link" onClick={() => setTab("requests", "", "in-progress")}>
-          <small>{en ? "IN PROGRESS" : "В РАБОТЕ"}</small>
-          <b>{loading ? "—" : String(inWork).padStart(2, "0")}</b>
-          <span>{en ? "materials in the workflow" : "материалов в конвейере"}</span>
+          <div className="stat-top">
+            <span className="stat-icon"><Clock3 size={17} /></span>
+            <small>{en ? "IN PROGRESS" : "В РАБОТЕ"}</small>
+            <StatSpark bars={[42, 66, 48, 84, 56, 94, 70]} />
+          </div>
+          <b>{loading ? "—" : <CountUp value={inWork} pad={2} />}</b>
+          <span className="stat-caption">{en ? "materials in the workflow" : "материалов в конвейере"}</span>
           <button onClick={() => setTab("requests")}>
             {en ? "View articles" : "Открыть статьи"} <ArrowRight size={14} />
           </button>
         </article>
         <article className="control-stat-link" onClick={() => setTab("requests", "", "ready")}>
-          <small>{en ? "READY TO PUBLISH" : "ГОТОВО К ВЫПУСКУ"}</small>
-          <b>{loading ? "—" : String(ready).padStart(2, "0")}</b>
-          <span>{en ? "passed every check" : "прошли все проверки"}</span>
+          <div className="stat-top">
+            <span className="stat-icon"><FileCheck2 size={17} /></span>
+            <small>{en ? "READY TO PUBLISH" : "ГОТОВО К ВЫПУСКУ"}</small>
+            <StatSpark bars={[34, 52, 74, 58, 88, 66, 96]} />
+          </div>
+          <b>{loading ? "—" : <CountUp value={ready} pad={2} />}</b>
+          <span className="stat-caption">{en ? "passed every check" : "прошли все проверки"}</span>
           <button onClick={() => setTab("requests")}>
             {en ? "View articles" : "Открыть статьи"} <ArrowRight size={14} />
           </button>
         </article>
         <article>
-          <small>{en ? "PUBLISHED" : "ОПУБЛИКОВАНО"}</small>
-          <b>{loading ? "—" : String(published).padStart(2, "0")}</b>
+          <div className="stat-top">
+            <span className="stat-icon"><Globe2 size={17} /></span>
+            <small>{en ? "PUBLISHED" : "ОПУБЛИКОВАНО"}</small>
+            <StatSpark bars={[48, 62, 44, 72, 64, 86, 100]} />
+          </div>
+          <b>{loading ? "—" : <CountUp value={published} pad={2} />}</b>
+          <span className="stat-caption">{en ? "released and under monitoring" : "выпущено и на мониторинге"}</span>
           <button onClick={() => setTab("published")}>
             {en ? "View publications" : "Открыть публикации"} <ArrowRight size={14} />
           </button>
@@ -7129,7 +7306,7 @@ export default function App() {
     <LanguageContext.Provider value={{ lang: "ru" }}><Onboarding go={go} /></LanguageContext.Provider>
   );
   if (legalPages[page]) return (
-    <LanguageContext.Provider value={{ lang: "ru" }}><LegalPage kind={page} go={go} /></LanguageContext.Provider>
+    <LanguageContext.Provider value={{ lang: "ru" }}><LegalPage kind={page} go={go} sessionActive={sessionActive} /></LanguageContext.Provider>
   );
   const articleMatch = page.match(/^journal\/(\d+)$/);
   const article = articleMatch ? journalArticles[Number(articleMatch[1])] : null;
@@ -7140,7 +7317,7 @@ export default function App() {
       <a className="skip-link" href="#main-content">Перейти к содержимому</a>
       <div className="ambient a" />
       <div className="ambient b" />
-      <Header go={go} setMenu={setMenu} sessionActive={sessionActive} />
+      <Header go={go} setMenu={setMenu} sessionActive={sessionActive} page={page} />
       {menu && (
         <div className="mobile-menu">
           {[["Главная", "home"], ["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"], ["Журнал", "journal"]].map(
@@ -7174,6 +7351,7 @@ export default function App() {
       ) : (
         <div id="main-content"><PublicPage kind={page} go={go} /></div>
       )}
+      <MobileDock page={page} go={go} sessionActive={sessionActive} hidden={menu} />
       <footer className="site-footer">
         <div className="site-footer-bg" aria-hidden="true"><i /><i /><i /></div>
         <div className="site-footer-main">
