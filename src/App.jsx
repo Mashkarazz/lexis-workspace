@@ -6293,7 +6293,6 @@ const calculatorSeatOptions = [
 ];
 const calculatorExtras = [
   { id: "sla", ru: "Приоритетная поддержка · SLA 4 часа", en: "Priority support · 4-hour SLA", price: 7900 },
-  { id: "white_label", ru: "White-label отчёты для клиентов", en: "White-label client reports", price: 4900 },
   { id: "strategy", ru: "Ежемесячная сессия по контент-стратегии", en: "Monthly content strategy session", price: 5900 },
 ];
 
