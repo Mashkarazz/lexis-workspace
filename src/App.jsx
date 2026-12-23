@@ -43,6 +43,7 @@ import "./pricing-calculator.css";
 import "./mobile-centering.css";
 import "./landing-refresh.css";
 import "./aw-hero.css";
+import "./aw-home.css";
 import "./liquid-buttons.css";
 import "./workspace-extras.css";
 import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
@@ -538,19 +539,10 @@ function Landing({ go }) {
     { id: "scale", name: "Масштаб", price: "19 900 ₽", volume: "до 150 статей в месяц", text: "Для команд и агентств, которые ведут несколько направлений.", points: ["Всё из тарифа «Рост»", "До 10 сайтов в одном кабинете", "Несколько контент-направлений", "Расширенные роли команды"] },
     { id: "custom", name: "По выбору", price: "от 44 900 ₽", volume: "300 / 500 / 1000 статей в месяц", text: "Для агентств и сетей: гибкий пакет с общим пулом статей и приоритетной очередью.", points: ["300 / 500 / 1000 статей в месяц", "До 10–20+ сайтов в одном кабинете", "Единый пул проектов и приоритетная очередь", "API, webhooks и расширенные отчёты"], custom: true },
   ];
-  const selectHomeFeature = (index) => {
-    setActiveFeature(index);
-    window.requestAnimationFrame(() => {
-      document.getElementById("home-product-detail")?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "center",
-      });
-    });
-  };
   const onHomeFeatureKey = (event, index) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      selectHomeFeature(index);
+      setActiveFeature(index);
     }
   };
   useEffect(() => {
@@ -575,8 +567,9 @@ function Landing({ go }) {
       window.removeEventListener("resize", updateProgress);
     };
   }, []);
-  return <main className="new-landing">
+  return <main className="new-landing aw-home">
     <div className="landing-progress" aria-hidden="true"><i style={{ width: `${readingProgress}%` }}/></div>
+
     <section className="aw-hero" aria-labelledby="hero-title">
       <div className="aw-hero-bg" aria-hidden="true">
         <i className="hero-grid" />
@@ -699,139 +692,347 @@ function Landing({ go }) {
       </div>
     </section>
 
-    <section className="landing-section landing-process reveal" id="process">
-      <small>{t.processLabel}</small>
-      <h2 className={en ? "" : "process-title-ru"}>{en ? typographic(t.process) : <><span>{typographic("От адреса сайта до готовой")}{"\u00A0"}—</span>{" "}<span>{typographic("статьи в понятном процессе")}</span></>}</h2>
-      <p className="section-lead">{t.processLead}</p>
-      <div className="step-grid">{t.steps.map(([title, text], i) => <article key={title} style={{ "--step": i }}><b>0{i + 1}</b><span>{i === 3 ? <FileCheck2/> : i === 2 ? <FileText/> : i === 1 ? <Layers3/> : <Globe2/>}</span><h3>{typographic(title)}</h3><p>{text}</p></article>)}</div>
-      <SecondaryLink onClick={() => go("how")} label={en ? "Explore the detailed route" : "Посмотреть подробный маршрут"}/>
+    <section className="aw-section aw-process reveal" id="process">
+      <div className="aw-shell">
+        <div className="aw-head reveal">
+          <span className="aw-eyebrow">{t.processLabel}</span>
+          <h2 className="aw-display">
+            {en ? <>From your website to a ready-to-review article — <span className="aw-grad">in one clear workflow</span></> : <>От адреса сайта до готовой статьи — <span className="aw-grad">в понятном процессе</span></>}
+          </h2>
+          <p className="aw-lead">{t.processLead}</p>
+        </div>
+
+        <div className="aw-steps">
+          {t.steps.map(([title, text], i) => {
+            const Icon = [Globe2, Layers3, FileText, FileCheck2][i];
+            return (
+              <article className="aw-step reveal" style={{ "--i": i }} key={title}>
+                <div className="aw-step-top">
+                  <span className="aw-step-num">0{i + 1}</span>
+                  <span className="aw-step-icon"><Icon size={20} /></span>
+                </div>
+                <h3>{typographic(title)}</h3>
+                <p>{text}</p>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="aw-center-action reveal">
+          <SecondaryLink onClick={() => go("how")} label={en ? "Explore the detailed route" : "Посмотреть подробный маршрут"} />
+        </div>
+      </div>
     </section>
 
-    <section className="landing-section value-section reveal" id="benefits">
-      <small>{t.getLabel}</small>
-      <h2 className={en ? "" : "value-title-ru"}>{en ? t.get : <><span>Не набор черновиков,</span><span>а{"\u00A0"}управляемая<br className="value-mobile-break"/>{" "}контент-система</span></>}</h2>
-      <div className="value-grid">{t.value.map(([title,text],i) => <article key={title} style={{ "--card": i }}><b>0{i+1}</b><h3>{typographic(title)}</h3><p>{text}</p></article>)}</div>
-      <SecondaryLink onClick={() => scroll("product")} label={en ? "Explore the product" : "Подробнее о продукте"}/>
+    <section className="aw-section aw-value reveal" id="benefits">
+      <div className="aw-shell">
+        <div className="aw-head aw-head-left reveal">
+          <span className="aw-eyebrow">{t.getLabel}</span>
+          <h2 className="aw-display">
+            {en ? t.get : <>Не набор черновиков,<br />а <span className="aw-grad">управляемая контент-система</span></>}
+          </h2>
+          <p className="aw-lead">
+            {en ? "Six connected pieces that turn separate articles into a clear editorial system." : "Шесть связанных элементов, которые превращают отдельные статьи в понятную редакционную систему."}
+          </p>
+        </div>
+
+        <div className="aw-bento">
+          {t.value.map(([title, text], i) => {
+            const Icon = [Layers3, FileText, Search, ShieldCheck, Check, PenTool][i];
+            return (
+              <article className={`aw-bento-card aw-value-card aw-value-card-${i} reveal`} key={title}>
+                <span className="aw-card-icon"><Icon size={20} /></span>
+                <div className="aw-value-copy">
+                  <h3>{typographic(title)}</h3>
+                  <p>{text}</p>
+                </div>
+                {i === 0 && (
+                  <div className="aw-plan-mini" aria-hidden="true">
+                    <div className="aw-plan-mini-head">
+                      <span>{en ? "Content plan" : "Контент-план"}</span>
+                      <b>{en ? "12 topics" : "12 тем"}</b>
+                    </div>
+                    {(en
+                      ? [["01", "CRM for the sales team", "Ready"], ["02", "Automating reports", "In progress"], ["03", "CRM rollout in 30 days", "Queued"]]
+                      : [["01", "CRM для отдела продаж", "Готово"], ["02", "Автоматизация отчётов", "В работе"], ["03", "Внедрение за 30 дней", "В очереди"]]
+                    ).map(([num, name, status], idx) => (
+                      <div className={idx === 0 ? "is-first" : ""} key={num}>
+                        <i>{idx === 0 ? <Check size={11} /> : num}</i>
+                        <span><b>{name}</b><em>{status}</em></span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {i === 5 && (
+                  <div className="aw-context-chips" aria-hidden="true">
+                    {(en ? ["Products", "Audience", "Tone of voice", "Restrictions", "Competitors"] : ["Продукты", "Аудитория", "Стиль", "Ограничения", "Конкуренты"]).map((chip) => (
+                      <span key={chip}>{chip}</span>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="aw-center-action reveal">
+          <SecondaryLink onClick={() => scroll("product")} label={en ? "Explore the product" : "Подробнее о продукте"} />
+        </div>
+      </div>
     </section>
 
-    <section className="landing-section home-product reveal" id="product">
-      <small>{en ? "03 — PRODUCT" : "03 — ПРОДУКТ"}</small>
-      <h2>{en ? <>AI workflow for SEO content <span>that grows your site.</span></> : <>ИИ-конвейер статей <span>{typographic("для роста сайта.")}</span></>}</h2>
-      <p className="section-lead">{en ? "Askwise helps you publish articles in series: an AI team researches topics, works with evidence, builds structure, writes the draft, and reviews it before publication. You see the entire process in one workspace." : "Askwise помогает выпускать статьи сериями: команда ИИ-агентов исследует темы, работает с фактами, строит структуру, пишет материал и проверяет его перед публикацией. Вы видите весь процесс в одном кабинете."}</p>
-      <div className="home-feature-grid" role="tablist" aria-label={en ? "Product capabilities" : "Возможности продукта"}>
-        {homeFeatures.map((item, i) => (
-          <article
-            className={"home-feature-card " + (activeFeature === i ? "active" : "")}
-            role="tab"
-            aria-selected={activeFeature === i}
-            aria-expanded={activeFeature === i}
-            aria-controls="home-product-detail"
-            tabIndex={0}
-            key={item.short}
-            onClick={() => selectHomeFeature(i)}
-            onKeyDown={(event) => onHomeFeatureKey(event, i)}
-          >
-            <span className="home-feature-num">0{i + 1}</span>
-            <h3>{typographic(item.short)}</h3>
-            <p>{item.card}</p>
-            <div className="home-feature-outcome"><small>{en ? "Result" : "Результат"}</small><strong>{item.outcome}</strong></div>
-            <ArrowUpRight aria-hidden="true" />
-          </article>
-        ))}
-      </div>
-      <div className="home-feature-detail" id="home-product-detail" role="tabpanel" aria-live="polite">
-        <div>
-          <small>{activeHomeFeature.label}</small>
-          <h3>{typographic(activeHomeFeature.title)}</h3>
-          <p>{activeHomeFeature.text}</p>
+    <section className="aw-section aw-product reveal" id="product">
+      <div className="aw-shell">
+        <div className="aw-head reveal">
+          <span className="aw-eyebrow">{en ? "03 — PRODUCT" : "03 — ПРОДУКТ"}</span>
+          <h2 className="aw-display">
+            {en ? <>AI workflow for SEO content <span className="aw-grad">that grows your site.</span></> : <>ИИ-конвейер статей <span className="aw-grad">для роста сайта.</span></>}
+          </h2>
+          <p className="aw-lead">
+            {en ? "Askwise helps you publish articles in series: an AI team researches topics, works with evidence, builds structure, writes the draft, and reviews it before publication. You see the entire process in one workspace." : "Askwise помогает выпускать статьи сериями: команда ИИ-агентов исследует темы, работает с фактами, строит структуру, пишет материал и проверяет его перед публикацией. Вы видите весь процесс в одном кабинете."}
+          </p>
         </div>
-        <ol>
-          {activeHomeFeature.steps.map((step, i) => <li key={step}><span>{String(i + 1).padStart(2, "0")}</span>{step}</li>)}
-        </ol>
-      </div>
-      <div className="home-product-workspace">
-        <div className="home-workspace-copy">
-          <span className="home-kicker">{en ? "PRODUCT WORKSPACE" : "РАБОЧЕЕ ПРОСТРАНСТВО"}</span>
-          <h3>{typographic(en ? "A workspace that keeps the editorial context visible." : "Рабочее пространство, где редакционный контекст всегда виден.")}</h3>
-          <p>{en ? "Askwise brings the plan, queue, material and review together so a team can see what is happening without reconstructing the story from messages." : "Askwise собирает план, очередь, материал и проверку в одном месте — команде не нужно восстанавливать историю из переписок."}</p>
-          <button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight size={16}/></button>
-        </div>
-        <div className="home-workspace-card">
-          <div className="home-workspace-tabs" role="tablist" aria-label={en ? "Workspace sections" : "Разделы рабочего пространства"}>
-            {homeWorkspaceLabels.map((label, i) => (
-              <button type="button" role="tab" aria-selected={activeWorkspaceTab === i} className={activeWorkspaceTab === i ? "active" : ""} onClick={() => setActiveWorkspaceTab(i)} key={label}>{label}</button>
+
+        <div className="aw-product-stage reveal">
+          <div className="aw-product-tabs" role="tablist" aria-label={en ? "Product capabilities" : "Возможности продукта"}>
+            {homeFeatures.map((item, i) => (
+              <button
+                type="button"
+                key={item.short}
+                id={`aw-feature-tab-${i}`}
+                role="tab"
+                aria-selected={activeFeature === i}
+                aria-controls="aw-product-panel"
+                tabIndex={activeFeature === i ? 0 : -1}
+                className={`aw-product-tab${activeFeature === i ? " is-active" : ""}`}
+                onClick={() => setActiveFeature(i)}
+                onKeyDown={(event) => onHomeFeatureKey(event, i)}
+              >
+                <span className="aw-product-tab-top">
+                  <i>0{i + 1}</i>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
+                <b>{typographic(item.short)}</b>
+                <span>{item.card}</span>
+              </button>
             ))}
           </div>
-          <div className="home-workspace-panel" key={activeWorkspaceTab} role="tabpanel">
-            <small>{en ? "PROJECT CONTEXT" : "КОНТЕКСТ ПРОЕКТА"}</small>
-            <h3>{homeWorkspaceLabels[activeWorkspaceTab]}</h3>
-            <p>{homeWorkspaceCopy[activeWorkspaceTab]}</p>
-            <div className="home-workspace-status"><Check size={15}/>{en ? "Ready for your approval" : "Готово к вашему утверждению"}</div>
-            <div className="home-workspace-next">{en ? "Next step" : "Следующий шаг"}<ArrowRight size={14}/></div>
+
+          <div className="aw-product-panel" id="aw-product-panel" role="tabpanel" aria-labelledby={`aw-feature-tab-${activeFeature}`} aria-live="polite" key={activeFeature}>
+            <div className="aw-product-panel-head">
+              <span className="aw-mini-label">{activeHomeFeature.label}</span>
+              <span className="aw-product-index">0{activeFeature + 1} / 03</span>
+            </div>
+            <h3>{typographic(activeHomeFeature.title)}</h3>
+            <p>{activeHomeFeature.text}</p>
+            <div className="aw-product-outcome">
+              <span>{en ? "Result" : "Результат"}</span>
+              <strong>{activeHomeFeature.outcome}</strong>
+            </div>
+            <ol className="aw-product-steps">
+              {activeHomeFeature.steps.map((step, i) => (
+                <li key={step}><span>0{i + 1}</span>{step}</li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
+        <div className="aw-workspace reveal">
+          <div className="aw-workspace-copy">
+            <span className="aw-eyebrow">{en ? "PRODUCT WORKSPACE" : "РАБОЧЕЕ ПРОСТРАНСТВО"}</span>
+            <h3>{typographic(en ? "A workspace that keeps the editorial context visible." : "Рабочее пространство, где редакционный контекст всегда виден.")}</h3>
+            <p>{en ? "Askwise brings the plan, queue, material and review together so a team can see what is happening without reconstructing the story from messages." : "Askwise собирает план, очередь, материал и проверку в одном месте — команде не нужно восстанавливать историю из переписок."}</p>
+            <button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight size={16} /></button>
+          </div>
+
+          <div className="aw-workspace-ui">
+            <div className="aw-ws-tabs" role="tablist" aria-label={en ? "Workspace sections" : "Разделы рабочего пространства"}>
+              {homeWorkspaceLabels.map((label, i) => (
+                <button
+                  type="button"
+                  key={label}
+                  role="tab"
+                  aria-selected={activeWorkspaceTab === i}
+                  className={activeWorkspaceTab === i ? "active" : ""}
+                  onClick={() => setActiveWorkspaceTab(i)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="aw-ws-panel" key={activeWorkspaceTab} role="tabpanel">
+              <span className="aw-ws-kicker">{en ? "PROJECT CONTEXT" : "КОНТЕКСТ ПРОЕКТА"}</span>
+              <h4>{homeWorkspaceLabels[activeWorkspaceTab]}</h4>
+              <p>{homeWorkspaceCopy[activeWorkspaceTab]}</p>
+              <div className="aw-ws-foot">
+                <span className="aw-ws-status"><Check size={14} />{en ? "Ready for your approval" : "Готово к вашему утверждению"}</span>
+                <span className="aw-ws-next">{en ? "Next step" : "Следующий шаг"}<ArrowRight size={14} /></span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section className="landing-section comparison reveal">
-      <div className="comparison-head"><small>{en ? "04 — THE DIFFERENCE" : "04 — В ЧЁМ РАЗНИЦА"}</small><h2 className={en ? "" : "comparison-title-ru"}>{en ? t.compare : <><span>Не просто написать текст.</span><span>Сначала понять,</span><span>{typographic("что и зачем писать.")}</span></>}</h2></div>
-      <div className="compare-grid">
-        <article className="generator-card">
-          <div className="compare-card-top"><small>{en ? "AN ORDINARY GENERATOR" : "ОБЫЧНЫЙ ГЕНЕРАТОР"}</small><span>{en ? "One prompt" : "Один запрос"}</span></div>
-          <div className="draft-sheet"><small>{en ? "TOPIC" : "ТЕМА"}</small><b>{en ? "A draft appears" : "Появляется черновик"}</b><i/><i/><i/></div>
-          <p>{en ? "Takes a topic, creates a draft, but does not know your site structure or show the reasoning behind the result." : "Получает тему и создаёт черновик, но не знает структуру сайта и не показывает логику решения."}</p>
-        </article>
-        <article className="askwise-card">
-          <div className="compare-card-top"><small>ASKWISE</small><span>{en ? "A connected system" : "Связанная система"}</span></div>
-          <div className="askwise-route" aria-label={en ? "Askwise workflow" : "Маршрут Askwise"}>{[["01", en ? "Site" : "Сайт", en ? "Context" : "Контекст"], ["02", en ? "Demand" : "Спрос", en ? "Reason" : "Основание"], ["03", en ? "Plan" : "План", en ? "Direction" : "Направление"], ["04", en ? "Review" : "Проверка", en ? "Decision" : "Решение"]].map(([number, title, detail]) => <div key={number}><b>{number}</b><strong>{title}</strong><span>{detail}</span></div>)}</div>
-          <p>{en ? "A connected route: site context, search demand, a plan, and review before the final decision." : "Связанный маршрут: контекст сайта, поисковый спрос, план и проверка перед финальным решением."}</p>
-        </article>
+    <section className="aw-section aw-compare reveal" id="difference">
+      <div className="aw-shell">
+        <div className="aw-head reveal">
+          <span className="aw-eyebrow">{en ? "04 — THE DIFFERENCE" : "04 — В ЧЁМ РАЗНИЦА"}</span>
+          <h2 className="aw-display">
+            {en ? <>Do more than write a draft.<br /><span className="aw-grad">Understand what to write — and why.</span></> : <>Не просто написать текст.<br /><span className="aw-grad">Сначала понять, что и зачем писать.</span></>}
+          </h2>
+        </div>
+
+        <div className="aw-compare-grid">
+          <article className="aw-compare-card aw-compare-old reveal">
+            <div className="aw-compare-top">
+              <span className="aw-compare-label">{en ? "ORDINARY GENERATOR" : "ОБЫЧНЫЙ ГЕНЕРАТОР"}</span>
+              <span className="aw-compare-tag">{en ? "One prompt" : "Один запрос"}</span>
+            </div>
+            <div className="aw-prompt-mock" aria-hidden="true">
+              <div className="aw-prompt-bubble">
+                <span>{en ? "PROMPT" : "ЗАПРОС"}</span>
+                <b>{en ? "“Write an article about CRM”" : "«Напиши статью про CRM»"}</b>
+              </div>
+              <div className="aw-draft-mock">
+                <div className="aw-draft-head"><i /><i /><i /></div>
+                <b>{en ? "A draft appears" : "Появляется черновик"}</b>
+                <span /><span /><span className="short" />
+              </div>
+            </div>
+            <p>{en ? "Takes a topic, creates a draft, but does not know your site structure or show the reasoning behind the result." : "Получает тему и создаёт черновик, но не знает структуру сайта и не показывает логику решения."}</p>
+          </article>
+
+          <article className="aw-compare-card aw-compare-new reveal">
+            <div className="aw-compare-top">
+              <span className="aw-compare-label aw-brand-label">ASKWISE</span>
+              <span className="aw-compare-tag">{en ? "A connected system" : "Связанная система"}</span>
+            </div>
+            <div className="aw-route" aria-hidden="true">
+              {(en
+                ? [["Site", "Context"], ["Demand", "Reason"], ["Plan", "Direction"], ["Review", "Decision"]]
+                : [["Сайт", "Контекст"], ["Спрос", "Основание"], ["План", "Направление"], ["Проверка", "Решение"]]
+              ).map(([title, detail], i) => (
+                <div className="aw-route-node" key={title}>
+                  <span className="aw-route-num">0{i + 1}</span>
+                  <b>{title}</b>
+                  <em>{detail}</em>
+                </div>
+              ))}
+            </div>
+            <p>{en ? "A connected route: site context, search demand, a plan, and review before the final decision." : "Связанный маршрут: контекст сайта, поисковый спрос, план и проверка перед финальным решением."}</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section className="landing-section quality-section" id="quality">
-      <small className="quality-eyebrow">{en ? "05 — CHECKS BEFORE PUBLISHING" : "05 — ПРОВЕРКА ДО ПУБЛИКАЦИИ"}</small>
-      <div className="quality-intro"><h2>{t.quality}</h2><SecondaryLink onClick={() => go("quality")} label={en ? "How quality control works" : "Как устроен контроль качества"}/></div>
-      <div className="quality-grid">{checks.map((x,i)=><article key={x}><ShieldCheck/><h3>{typographic(x)}</h3><p>{en ? ["Important claims need clear support.", "The article answers a reader’s question.", "Search logic and internal links are reviewed.", "Voice and sensitive wording stay in check."][i] : ["Важные утверждения должны иметь понятное основание.", "Статья отвечает на вопрос читателя, а не повторяет ключевые слова.", "Проверяются поисковая логика и внутренние ссылки.", "Учитываются тональность и чувствительные формулировки."][i]}</p></article>)}</div>
-      <div className="review-note"><small>{en ? "EXAMPLE REVIEW" : "ПРИМЕР AI-РЕВЬЮ"}</small><p>“{en ? "This claim needs a source" : "Утверждение требует источника"}”</p><p>“{en ? "Add a link to the service page" : "Добавьте ссылку на страницу услуги"}”</p><b>{en ? "Publication is a separate human decision." : "Публикация — отдельное решение человека."}</b></div>
+    <section className="aw-section aw-quality reveal" id="quality">
+      <div className="aw-shell aw-quality-grid">
+        <div className="aw-quality-copy reveal">
+          <span className="aw-eyebrow">{en ? "05 — CHECKS BEFORE PUBLISHING" : "05 — ПРОВЕРКА ДО ПУБЛИКАЦИИ"}</span>
+          <h2 className="aw-display">
+            {en ? <>Quality is checked before release — <span className="aw-grad">not after something goes wrong</span></> : <>Качество проверяется <span className="aw-grad">до публикации</span>, а не после проблем</>}
+          </h2>
+          <p className="aw-lead">
+            {en ? "Checks surface a useful next action while the material is still in progress — before it reaches your readers." : "Проверки подсказывают, что улучшить, пока материал ещё в работе — до того, как он попадёт к читателям."}
+          </p>
+          <SecondaryLink onClick={() => go("quality")} label={en ? "How quality control works" : "Как устроен контроль качества"} />
+        </div>
+
+        <div className="aw-quality-board reveal">
+          <div className="aw-checks-grid">
+            {checks.map((x, i) => {
+              const Icon = [FileCheck2, Search, Globe2, PenTool][i];
+              const description = en
+                ? ["Important claims need clear support.", "The article answers a reader’s question.", "Search logic and internal links are reviewed.", "Voice and sensitive wording stay in check."][i]
+                : ["Важные утверждения должны иметь понятное основание.", "Статья отвечает на вопрос читателя, а не повторяет ключевые слова.", "Проверяются поисковая логика и внутренние ссылки.", "Учитываются тональность и чувствительные формулировки."][i];
+              return (
+                <article className="aw-check-card" key={x}>
+                  <span className="aw-check-icon"><Icon size={19} /></span>
+                  <h3>{typographic(x)}</h3>
+                  <p>{description}</p>
+                </article>
+              );
+            })}
+          </div>
+
+          <article className="aw-review-card">
+            <div className="aw-review-head">
+              <span className="aw-review-label"><Sparkles size={13} />{en ? "EXAMPLE AI REVIEW" : "ПРИМЕР AI-РЕВЬЮ"}</span>
+              <span className="aw-review-count">04 / 04</span>
+            </div>
+            <div className="aw-review-quotes">
+              <p><i />“{en ? "This claim needs a source" : "Утверждение требует источника"}”</p>
+              <p><i />“{en ? "Add a link to the service page" : "Добавьте ссылку на страницу услуги"}”</p>
+            </div>
+            <div className="aw-review-foot">
+              <ShieldCheck size={15} />
+              <span>{en ? "Publication is a separate human decision." : "Публикация — отдельное решение человека."}</span>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section className={`landing-section landing-pricing home-pricing reveal${calculatorOpen || selectedPlan ? " dialog-open" : ""}`} id="pricing">
-      <small>{en ? "06 — PRICING" : "06 — ТАРИФЫ"}</small>
-      <h2 className={en ? "" : "pricing-title-ru"}>{en ? t.pricing.replace("10 articles", "10\u00A0articles") : <><span>Сначала попробуйте 10{"\u00A0"}статей.</span><span>Затем выберите нужный темп.</span></>}</h2>
-      <p className="section-lead">{en ? "Pricing depends on how many articles you need each month. Start free, then choose the pace that fits your team." : "Стоимость зависит от объёма статей в месяц. Сначала попробуйте бесплатно, затем выберите темп, который подходит вашей команде."}</p>
-      <div className="home-pricing-top">
-        <div className="home-pricing-intro">
-          <span>{en ? "EVERY PLAN INCLUDES NICHE SEO RESEARCH" : "ВСЕ ТАРИФЫ ВКЛЮЧАЮТ SEO-АНАЛИЗ НИШИ"}</span>
-          <p>{en ? "Topics, a content plan, AI-team work, quality control, and a workspace. The limit renews monthly after access is renewed." : "Темы, контент-план, работа команды ИИ-агентов, контроль качества и личный кабинет. Лимит обновляется каждый месяц после продления."}</p>
+    <section className={`aw-section aw-pricing${calculatorOpen || selectedPlan ? " dialog-open" : ""}`} id="pricing">
+      <div className="aw-shell">
+        <div className="aw-head">
+          <span className="aw-eyebrow">{en ? "06 — PRICING" : "06 — ТАРИФЫ"}</span>
+          <h2 className="aw-display">
+            {en ? t.pricing.replace("10 articles", "10\u00A0articles") : <>Сначала попробуйте 10{"\u00A0"}статей.<br /><span className="aw-grad">Затем выберите нужный темп.</span></>}
+          </h2>
+          <p className="aw-lead">{en ? "Pricing depends on how many articles you need each month. Start free, then choose the pace that fits your team." : "Стоимость зависит от объёма статей в месяц. Сначала попробуйте бесплатно, затем выберите темп, который подходит вашей команде."}</p>
         </div>
-        <div className="home-pricing-audience" role="group" aria-label={en ? "Choose a scenario" : "Выберите сценарий"}>
-          {(en ? [["site", "One site"], ["team", "Team"], ["agency", "Agency"]] : [["site", "Один сайт"], ["team", "Команда"], ["agency", "Агентство"]]).map(([id, label]) => <button type="button" key={id} className={pricingAudience === id ? "active" : ""} onClick={() => setPricingAudience(id)}>{label}</button>)}
+
+        <div className="aw-pricing-bar">
+          <div>
+            <span className="aw-pricing-include">{en ? "EVERY PLAN INCLUDES NICHE SEO RESEARCH" : "ВСЕ ТАРИФЫ ВКЛЮЧАЮТ SEO-АНАЛИЗ НИШИ"}</span>
+            <p>{en ? "Topics, a content plan, AI-team work, quality control, and a workspace. The limit renews monthly after access is renewed." : "Темы, контент-план, работа команды ИИ-агентов, контроль качества и личный кабинет. Лимит обновляется каждый месяц после продления."}</p>
+          </div>
+          <div className="aw-audience" role="group" aria-label={en ? "Choose a scenario" : "Выберите сценарий"}>
+            {(en ? [["site", "One site"], ["team", "Team"], ["agency", "Agency"]] : [["site", "Один сайт"], ["team", "Команда"], ["agency", "Агентство"]]).map(([id, label]) => (
+              <button type="button" key={id} className={pricingAudience === id ? "active" : ""} onClick={() => setPricingAudience(id)}>{label}</button>
+            ))}
+          </div>
         </div>
-      </div>
-      <article className="free-plan">
-        <small>{en ? "EXPLORE" : "ЗНАКОМСТВО"}</small>
-        <strong>{en ? "Free" : "0 ₽"}</strong>
-        <p>{en ? "10 articles · 2 websites · 7 days of access · no card required" : "10 статей · 2 сайта · 7 дней доступа · без привязки карты"}</p>
-        <button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight/></button>
-      </article>
-      <div className="home-plans-grid">
-        {homePlans.filter((plan) => plan.id !== "explore").map((plan) => {
-          const recommended = (pricingAudience === "site" && plan.id === "start") || (pricingAudience === "team" && plan.id === "growth") || (pricingAudience === "agency" && plan.id === "scale");
-          return <article className={`home-plan-card ${plan.featured ? "featured " : ""}${plan.custom ? "custom-plan " : ""}${recommended ? "recommended" : ""}`} key={plan.id}>
-            {plan.featured && <b className="pricing-badge">{en ? "MOST POPULAR" : "ОСНОВНОЙ ВЫБОР"}</b>}
-            <small>{plan.name.toUpperCase()}</small>
-            <h3>{plan.price}{plan.id === "explore" ? "" : <em>{en ? "per month" : "в месяц"}</em>}</h3>
-            <strong>{plan.volume}</strong>
-            <p>{plan.text}</p>
-            <ul>{plan.points.map((point) => <li key={point}><Check size={14}/>{point}</li>)}</ul>
-            <button type="button" className={plan.featured ? "cta" : "ghost"} onClick={() => plan.custom ? setCalculatorOpen(true) : setSelectedPlan(plan)}>
-              {plan.custom ? (en ? "Calculate plan" : "Рассчитать тариф") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={15} />
-            </button>
-          </article>;
-        })}
-      </div>
-      <p className="pricing-note">{en ? "No recurring charges: you renew access yourself each month. Card and Faster Payments System payments through YooKassa will be available after the payment flow is launched." : "Без автосписаний: вы самостоятельно продлеваете доступ каждый месяц. Оплата картой и СБП через ЮKassa будет доступна после запуска платёжного контура."}</p>
+
+        <article className="aw-free-plan">
+          <div className="aw-free-copy">
+            <span className="aw-mini-label">{en ? "EXPLORE" : "ЗНАКОМСТВО"}</span>
+            <div className="aw-free-price">
+              <strong>{en ? "Free" : "0 ₽"}</strong>
+              <span>{en ? "10 articles · 2 websites · 7 days of access · no card required" : "10 статей · 2 сайта · 7 дней доступа · без привязки карты"}</span>
+            </div>
+          </div>
+          <button className="cta" onClick={() => go("signup")}>{en ? "Get 10 articles free" : "Получить 10 статей бесплатно"}<ArrowRight /></button>
+        </article>
+
+        <div className="aw-plans">
+          {homePlans.filter((plan) => plan.id !== "explore").map((plan) => {
+            const recommended = (pricingAudience === "site" && plan.id === "start") || (pricingAudience === "team" && plan.id === "growth") || (pricingAudience === "agency" && plan.id === "scale");
+            return (
+              <article className={`aw-plan${plan.featured ? " is-featured" : ""}${recommended ? " is-recommended" : ""}${plan.custom ? " is-custom" : ""}`} key={plan.id}>
+                <div className="aw-plan-head">
+                  <span className="aw-plan-name">{plan.name}</span>
+                  {plan.featured && <b className="aw-plan-badge">{en ? "Most popular" : "Основной выбор"}</b>}
+                  {!plan.featured && recommended && <b className="aw-plan-badge subtle">{en ? "Fits your scenario" : "Подходит вам"}</b>}
+                </div>
+                <h3 className="aw-plan-price">{plan.price}{plan.id === "explore" ? "" : <em>{en ? "/ month" : "/ месяц"}</em>}</h3>
+                <strong className="aw-plan-volume">{plan.volume}</strong>
+                <p className="aw-plan-text">{plan.text}</p>
+                <ul>
+                  {plan.points.map((point) => <li key={point}><span><Check size={12} /></span>{point}</li>)}
+                </ul>
+                <button type="button" className={plan.featured ? "cta" : "ghost"} onClick={() => plan.custom ? setCalculatorOpen(true) : setSelectedPlan(plan)}>
+                  {plan.custom ? (en ? "Calculate plan" : "Рассчитать тариф") : (en ? "Choose plan" : "Выбрать тариф")} <ArrowRight size={15} />
+                </button>
+              </article>
+            );
+          })}
+        </div>
+
+        <p className="aw-pricing-note">{en ? "No recurring charges: you renew access yourself each month. Card and Faster Payments System payments through YooKassa will be available after the payment flow is launched." : "Без автосписаний: вы самостоятельно продлеваете доступ каждый месяц. Оплата картой и СБП через ЮKassa будет доступна после запуска платёжного контура."}</p>
+
       {selectedPlan && (
         <div className="pricing-dialog-backdrop" role="presentation" onMouseDown={() => setSelectedPlan(null)}>
           <section className="pricing-dialog" role="dialog" aria-modal="true" aria-labelledby="home-plan-dialog-title" onMouseDown={(event) => event.stopPropagation()}>
@@ -845,22 +1046,52 @@ function Landing({ go }) {
           </section>
         </div>
       )}
-      <PricingCalculator open={calculatorOpen} onClose={() => setCalculatorOpen(false)} go={go} en={en} />
+
+        <PricingCalculator open={calculatorOpen} onClose={() => setCalculatorOpen(false)} go={go} en={en} />
+      </div>
     </section>
 
-    <section className="landing-section faq">
-      <small>07 — FAQ</small>
-      <h2>{t.faq}</h2>
-      {faqs.map(([q,a]) => <details key={q}><summary>{q}<ChevronRight size={18}/></summary><p>{a}</p></details>)}
+    <section className="aw-section aw-faq" id="faq">
+      <div className="aw-shell aw-faq-grid">
+        <div className="aw-faq-intro reveal">
+          <span className="aw-eyebrow">07 — FAQ</span>
+          <h2 className="aw-display">{t.faq}</h2>
+          <p className="aw-lead">{en ? "Short answers about workflow, checks, and what stays under your control." : "Коротко о процессе, проверках и том, что остаётся под вашим контролем."}</p>
+          <a className="aw-faq-support" href="https://t.me/romrss" target="_blank" rel="noreferrer">
+            {en ? "Still have a question? Message support" : "Остались вопросы? Написать в поддержку"}<ArrowUpRight size={15} />
+          </a>
+        </div>
+
+        <div className="aw-faq-list reveal">
+          {faqs.map(([q, a], index) => (
+            <details key={q} className="aw-faq-item" open={index === 0}>
+              <summary><span>{q}</span><i><Plus size={16} /></i></summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
     </section>
 
-    <section className="final-cta">
-      <div className="final-cta-orbit" aria-hidden="true"><i/><i/><i/><i/><i/><i/><b>✦</b><span/><span/><span/></div>
-      <small>ASKWISE</small>
-      <h2>{en ? typographic(t.final) : <><span>{typographic("Начните с 10 бесплатных статей")}{"\u00A0"}—</span>{" "}<span>{typographic("увидите весь процесс на своей нише")}</span></>}</h2>
-      <p>{en ? "Start with your site and goal, then move through topic selection, the article, and review before publication." : "Сначала сайт и задача, затем тема, статья и проверка перед публикацией."}</p>
-      <button className="cta" onClick={() => go("signup")}>{t.cta}<ArrowRight/></button>
-      <em>{t.micro}</em>
+    <section className="aw-section aw-final-section">
+      <div className="aw-shell">
+        <div className="aw-final-card reveal">
+          <div className="aw-final-bg" aria-hidden="true"><i /><i /><i /></div>
+          <span className="aw-final-eyebrow">ASKWISE</span>
+          <h2>
+            {en ? (
+              <>Start with 10 free articles —<br /><span>see the whole workflow in your niche</span></>
+            ) : (
+              <>Начните с 10 бесплатных статей —<br /><span>увидите весь процесс на своей нише</span></>
+            )}
+          </h2>
+          <p>{en ? "Start with your site and goal, then move through topic selection, the article, and review before publication." : "Сначала сайт и задача, затем тема, статья и проверка перед публикацией."}</p>
+          <div className="aw-final-actions">
+            <button className="aw-final-cta" onClick={() => go("signup")}>{t.cta}<ArrowRight /></button>
+            <span className="aw-final-meta">{t.micro}</span>
+          </div>
+        </div>
+      </div>
     </section>
   </main>;
 }

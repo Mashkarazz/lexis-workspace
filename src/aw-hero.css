@@ -139,7 +139,7 @@
   color: #19233a;
   font-family: Manrope, Arial, sans-serif;
   font-size: clamp(44px, 5.05vw, 76px);
-  font-weight: 700;
+  font-weight: 700 !important;
   line-height: 1.01;
   letter-spacing: -0.058em;
   text-wrap: balance;

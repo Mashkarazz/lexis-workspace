@@ -17,7 +17,7 @@
   .pricing-audience button,
   .home-pricing-audience button,
   .calculator-pills button,
-  [role="tab"],
+  [role="tab"]:not(.aw-product-tab),
   .hamb
 ),
 :root body .auth-page.auth-page :is(
@@ -257,7 +257,7 @@
   .pricing-audience button,
   .home-pricing-audience button,
   .calculator-pills button,
-  [role="tab"]
+  [role="tab"]:not(.aw-product-tab)
 ) {
   min-height: 36px !important;
   padding: 0 14px !important;
@@ -282,7 +282,7 @@
   .home-workspace-tabs button:hover:not(.active),
   .pricing-audience button:hover:not(.active),
   .home-pricing-audience button:hover:not(.active),
-  [role="tab"]:hover:not(.active):not([aria-selected="true"])
+  [role="tab"]:not(.aw-product-tab):hover:not(.active):not([aria-selected="true"])
 ) {
   border-color: rgb(26 115 232 / 0.3) !important;
   background: linear-gradient(180deg, #fff, #f2f8ff) !important;
@@ -292,8 +292,8 @@
   .home-workspace-tabs button.active,
   .pricing-audience button.active,
   .home-pricing-audience button.active,
-  [role="tab"].active,
-  [role="tab"][aria-selected="true"]
+  [role="tab"]:not(.aw-product-tab).active,
+  [role="tab"]:not(.aw-product-tab)[aria-selected="true"]
 ) {
   border-color: transparent !important;
   background:
@@ -480,7 +480,7 @@
     .pricing-audience button,
     .home-pricing-audience button,
     .calculator-pills button,
-    [role="tab"],
+    [role="tab"]:not(.aw-product-tab),
     .hamb
   ),
   :root body .auth-page.auth-page :is(.cta, .ghost, .auth-text, .auth-back, .demo-workspace-button) {
