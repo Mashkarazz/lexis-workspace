@@ -1,0 +1,42 @@
+/* Mobile-only centering for the public landing page.
+   Keeps headings/subheadings left-aligned, while every section block spans
+   the viewport symmetrically instead of sticking to the left edge. */
+
+@media (max-width: 640px) {
+  :root .public-theme main.new-landing > .landing-section {
+    width: 100% !important;
+    max-width: none !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  :root .public-theme main.new-landing > .landing-section h2 {
+    width: auto !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  :root .public-theme main.new-landing .value-section > small {
+    width: max-content !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  :root .public-theme main.new-landing .value-section .secondary-page-link {
+    width: fit-content !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  :root .public-theme main.new-landing .comparison-head,
+  :root .public-theme main.new-landing .compare-grid,
+  :root .public-theme main.new-landing .value-grid {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+}

@@ -39,6 +39,7 @@ import "./dashboard-clarity.css";
 import "./dashboard-brand.css";
 import "./site-integration.css";
 import "./pricing-calculator.css";
+import "./mobile-centering.css";
 import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
 import Analytics from "./analytics";
 import SiteIntegration from "./SiteIntegration";
