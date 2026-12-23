@@ -63,13 +63,4 @@
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
-  <url><loc>https://askwise.ru/en/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://askwise.ru/en/product/</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://askwise.ru/en/how-it-works/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://askwise.ru/en/quality/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://askwise.ru/en/pricing/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://askwise.ru/en/journal/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://askwise.ru/en/privacy/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
-  <url><loc>https://askwise.ru/en/terms/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
-  <url><loc>https://askwise.ru/en/payments/</loc><changefreq>yearly</changefreq><priority>0.1</priority></url>
 </urlset>

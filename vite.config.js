@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import { cp, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
-const publicRoutes = ['product', 'how-it-works', 'quality', 'pricing', 'journal', 'privacy', 'terms', 'payments', 'en', 'en/product', 'en/how-it-works', 'en/quality', 'en/pricing', 'en/journal', 'en/privacy', 'en/terms', 'en/payments', 'journal/fakt-ne-ssylka-a-otvetstvennost', 'journal/kontent-plan-kak-vybirat-temy', 'journal/chto-proveryaet-ai-redakciya']
+const publicRoutes = ['product', 'how-it-works', 'quality', 'pricing', 'journal', 'privacy', 'terms', 'payments', 'journal/fakt-ne-ssylka-a-otvetstvennost', 'journal/kontent-plan-kak-vybirat-temy', 'journal/chto-proveryaet-ai-redakciya']
 const staticRoutePages = () => ({
   name: 'askwise-static-route-pages',
   async closeBundle() {

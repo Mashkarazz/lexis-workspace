@@ -46,6 +46,7 @@ import "./aw-hero.css";
 import "./aw-home.css";
 import "./liquid-buttons.css";
 import "./workspace-extras.css";
+import "./site-polish.css";
 import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
 const Analytics = lazy(() => import("./analytics"));
 const SiteIntegration = lazy(() => import("./SiteIntegration"));
@@ -126,35 +127,12 @@ const journalSlugs = [
   "chto-proveryaet-ai-redakciya",
 ];
 const siteOrigin = import.meta.env.VITE_SITE_URL || "https://askwise.ru";
-const LanguageContext = createContext({ lang: "ru", setLang: () => {} });
+const LanguageContext = createContext({ lang: "ru" });
 const useLanguage = () => useContext(LanguageContext);
-const savedLanguage = () => {
-  try {
-    return window.localStorage.getItem("askwise-language");
-  } catch {
-    return null;
-  }
-};
-const persistLanguage = (language) => {
-  try {
-    window.localStorage.setItem("askwise-language", language);
-  } catch {}
-};
 const isDemoWorkspace = () => {
   try { return window.sessionStorage.getItem("askwise-demo-workspace") === "true"; } catch { return false; }
 };
 
-const seoPagesEn = {
-  home: { title: "Askwise — AI-powered SEO content workflow for business", description: "Askwise helps businesses research topics, build content plans, and produce SEO articles with fact checking and quality control." },
-  product: { title: "AI workflow for creating SEO articles — Askwise", description: "See how Askwise turns demand research into a content plan and a series of SEO articles, from evidence to pre-publication review." },
-  how: { title: "How the AI content team works — Askwise", description: "Eight stages of producing an article in Askwise: topic, facts, structure, draft, visuals, validation, AI review, and publication." },
-  quality: { title: "SEO article quality control — Askwise", description: "Askwise checks facts, clarity, structure, SEO fields, and internal links so articles are useful to readers and clear to search engines." },
-  pricing: { title: "Askwise pricing — SEO articles for business", description: "Compare Askwise plans for producing SEO articles, from a first free article to a content workflow for teams and agencies." },
-  journal: { title: "Askwise Journal — SEO, content planning, and article quality", description: "Three Askwise editorial notes on working with facts, building a content plan, and checking article quality before publication." },
-  privacy: { title: "Privacy policy — Askwise", description: "Working version of the Askwise privacy policy: what data is processed and how a client workspace is protected." },
-  terms: { title: "Terms of use — Askwise", description: "Working version of Askwise terms of use ahead of the final offer and legal details." },
-  payments: { title: "Payment and refund policy — Askwise", description: "Working version of Askwise payment, cancellation, and refund rules before a payment provider is connected." },
-};
 const seoPages = {
   home: {
     title: "Askwise — SEO-контент для сайта: от спроса до готовой статьи",
@@ -185,17 +163,15 @@ const seoPages = {
   payments: { title: "Правила оплаты и возвратов — Askwise", description: "Рабочая версия правил оплаты, отмены и возвратов Askwise до подключения платёжного сервиса." },
 };
 function SeoMeta({ page }) {
-  const { lang } = useLanguage();
   useEffect(() => {
     const article = page.match(/^journal\/(\d+)$/);
-    const articles = lang === "en" ? journalArticlesEn : journalArticles;
     const base = article
       ? {
-          title: `${articles[Number(article[1])].title} — Askwise Journal`,
-          description: articles[Number(article[1])].lead,
+          title: `${journalArticles[Number(article[1])].title} — Askwise Journal`,
+          description: journalArticles[Number(article[1])].lead,
         }
-      : (lang === "en" ? seoPagesEn[page] : seoPages[page]) || (lang === "en" ? seoPagesEn.home : seoPages.home);
-    const url = new URL(urlForPage(page, lang), siteOrigin).toString();
+      : seoPages[page] || seoPages.home;
+    const url = new URL(urlForPage(page), siteOrigin).toString();
     document.title = base.title;
     const setMeta = (selector, content, attribute = "name") => {
       let element = document.head.querySelector(selector);
@@ -219,20 +195,8 @@ function SeoMeta({ page }) {
       document.head.append(canonical);
     }
     canonical.setAttribute("href", url);
-    document.documentElement.lang = lang === "en" ? "en" : "ru";
-    const alternatePages = ["home", "product", "how", "quality", "pricing", "journal", "privacy", "terms", "payments"];
-    if (alternatePages.includes(page) || article) {
-      ["ru", "en"].forEach((alternateLang) => {
-        let alternate = document.head.querySelector(`link[rel="alternate"][hreflang="${alternateLang}"]`);
-        if (!alternate) {
-          alternate = document.createElement("link");
-          alternate.rel = "alternate";
-          alternate.hreflang = alternateLang;
-          document.head.append(alternate);
-        }
-        alternate.href = new URL(urlForPage(page, alternateLang), siteOrigin).toString();
-      });
-    }
+    document.documentElement.lang = "ru";
+    document.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
     const schemaId = "askwise-structured-data";
     document.getElementById(schemaId)?.remove();
     const organization = {
@@ -247,7 +211,7 @@ function SeoMeta({ page }) {
       "@type": "WebSite",
       name: "Askwise",
       url: siteOrigin,
-      inLanguage: lang === "en" ? "en-US" : "ru-RU",
+      inLanguage: "ru-RU",
     };
     const articleIndex = article ? Number(article[1]) : -1;
     const structuredData = articleIndex >= 0
@@ -256,10 +220,10 @@ function SeoMeta({ page }) {
           {
             "@context": "https://schema.org",
             "@type": "BlogPosting",
-            headline: articles[articleIndex].title,
-            description: articles[articleIndex].lead,
+            headline: journalArticles[articleIndex].title,
+            description: journalArticles[articleIndex].lead,
             url,
-            inLanguage: lang === "en" ? "en-US" : "ru-RU",
+            inLanguage: "ru-RU",
             datePublished: "2026-11-18",
             dateModified: "2026-11-29",
             author: { "@type": "Organization", name: "Askwise Editorial" },
@@ -270,9 +234,9 @@ function SeoMeta({ page }) {
             "@context": "https://schema.org",
             "@type": "BreadcrumbList",
             itemListElement: [
-              { "@type": "ListItem", position: 1, name: lang === "en" ? "Home" : "Главная", item: siteOrigin },
-              { "@type": "ListItem", position: 2, name: lang === "en" ? "Journal" : "Журнал", item: new URL(urlForPage("journal", lang), siteOrigin).toString() },
-              { "@type": "ListItem", position: 3, name: articles[articleIndex].title, item: url },
+              { "@type": "ListItem", position: 1, name: "Главная", item: siteOrigin },
+              { "@type": "ListItem", position: 2, name: "Журнал", item: new URL(urlForPage("journal"), siteOrigin).toString() },
+              { "@type": "ListItem", position: 3, name: journalArticles[articleIndex].title, item: url },
             ],
           },
         ]
@@ -282,7 +246,7 @@ function SeoMeta({ page }) {
           name: "Askwise",
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web",
-          inLanguage: lang === "en" ? "en-US" : "ru-RU",
+          inLanguage: "ru-RU",
           description: base.description,
           url,
         }] : [])];
@@ -291,7 +255,7 @@ function SeoMeta({ page }) {
     script.type = "application/ld+json";
     script.text = JSON.stringify(structuredData);
     document.head.append(script);
-  }, [page, lang]);
+  }, [page]);
   return null;
 }
 const legacyPagePaths = {
@@ -320,26 +284,23 @@ function appLocation() {
 }
 function pageFromLocation() {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
-  const language = path === "/en" || path.startsWith("/en/") ? "en" : "ru";
-  const localizedPath = language === "en" ? (path.replace(/^\/en/, "") || "/") : path;
   const hash = decodeURIComponent(window.location.hash.slice(1));
   if (internalPages.includes(hash) || /^app(?:\/|$)/.test(hash) || /^invite\/.+/.test(hash) || /^reset-password\/.+/.test(hash))
-    return { page: hash.startsWith("app") ? "app" : hash, lang: language };
+    return { page: hash.startsWith("app") ? "app" : hash };
   const match = Object.entries(publicPaths).find(([, url]) =>
-    localizedPath === (url.replace(/\/+$/, "") || "/"),
+    path === (url.replace(/\/+$/, "") || "/"),
   );
-  if (match) return { page: match[0], lang: language };
-  const articleIndex = journalSlugs.findIndex((slug) => localizedPath === `/journal/${slug}`);
-  if (articleIndex >= 0) return { page: `journal/${articleIndex}`, lang: language };
-  return { page: legacyPagePaths[hash] || "home", lang: language };
+  if (match) return { page: match[0] };
+  const articleIndex = journalSlugs.findIndex((slug) => path === `/journal/${slug}`);
+  if (articleIndex >= 0) return { page: `journal/${articleIndex}` };
+  return { page: legacyPagePaths[hash] || "home" };
 }
-function urlForPage(page, lang = "ru") {
-  const prefix = lang === "en" ? "/en" : "";
-  if (publicPaths[page]) return `${prefix}${publicPaths[page]}`;
+function urlForPage(page) {
+  if (publicPaths[page]) return publicPaths[page];
   const article = page.match(/^journal\/(\d+)$/);
   if (article && journalSlugs[Number(article[1])])
-    return `${prefix}/journal/${journalSlugs[Number(article[1])]}/`;
-  return `${prefix}/#${page}`;
+    return `/journal/${journalSlugs[Number(article[1])]}/`;
+  return `/#${page}`;
 }
 const NON_BREAKING_WORDS = new Set([
   "в", "во", "на", "с", "со", "к", "ко", "по", "о", "об", "обо", "от", "ото",
@@ -382,19 +343,8 @@ function Logo({ go }) {
     </button>
   );
 }
-function LanguageSwitcher() {
-  const { lang, setLang } = useLanguage();
-  return (
-    <button className="lang" type="button" onClick={() => setLang(lang === "ru" ? "en" : "ru")} aria-label={lang === "ru" ? "Switch site language to English" : "Переключить сайт на русский язык"}>
-      {lang === "ru" ? "EN" : "RU"}
-    </button>
-  );
-}
 function Header({ go, setMenu, sessionActive }) {
-  const { lang } = useLanguage();
-  const nav = lang === "ru"
-    ? [["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"]]
-    : [["Product", "product"], ["How it works", "how"], ["Quality", "quality"], ["Pricing", "pricing"]];
+  const nav = [["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"]];
   return (
     <header>
       <Logo go={go} />
@@ -402,18 +352,15 @@ function Header({ go, setMenu, sessionActive }) {
         {nav.map(([label, id]) => <button key={id} onClick={() => go(id)}>{label}</button>)}
       </nav>
       <div className="head-actions">
-        <LanguageSwitcher />
         {sessionActive ? (
           <button className="mini cta" onClick={() => go("app")}>
-            {lang === "ru" ? "Открыть кабинет" : "Open workspace"} <ArrowRight size={14} />
+            Открыть кабинет <ArrowRight size={14} />
           </button>
         ) : (
           <>
-            <button className="login" onClick={() => go("login")}>
-              {lang === "ru" ? "Войти" : "Sign in"}
-            </button>
+            <button className="login" onClick={() => go("login")}>Войти</button>
             <button className="mini cta" onClick={() => go("signup")}>
-              {lang === "ru" ? "Получить 10 статей бесплатно" : "Get 10 articles free"} <ArrowRight size={14} />
+              Получить 10 статей бесплатно <ArrowRight size={14} />
             </button>
           </>
         )}
@@ -604,7 +551,6 @@ function Landing({ go }) {
             {t.example}<ArrowDownIcon />
           </a>
         </div>
-        <p className="hero-meta">{t.micro}</p>
       </div>
 
       <div
@@ -729,10 +675,10 @@ function Landing({ go }) {
         <div className="aw-head aw-head-left reveal">
           <span className="aw-eyebrow">{t.getLabel}</span>
           <h2 className="aw-display">
-            {en ? t.get : <>Не набор черновиков,<br />а <span className="aw-grad">управляемая контент-система</span></>}
+            Контент-система<br /><span className="aw-grad">вместо потока черновиков</span>
           </h2>
           <p className="aw-lead">
-            {en ? "Six connected pieces that turn separate articles into a clear editorial system." : "Шесть связанных элементов, которые превращают отдельные статьи в понятную редакционную систему."}
+            Шесть связанных элементов, которые превращают отдельные статьи в понятную редакционную систему.
           </p>
         </div>
 
@@ -930,8 +876,10 @@ function Landing({ go }) {
       <div className="aw-shell aw-quality-grid">
         <div className="aw-quality-copy reveal">
           <span className="aw-eyebrow">{en ? "05 — CHECKS BEFORE PUBLISHING" : "05 — ПРОВЕРКА ДО ПУБЛИКАЦИИ"}</span>
-          <h2 className="aw-display">
-            {en ? <>Quality is checked before release — <span className="aw-grad">not after something goes wrong</span></> : <>Качество проверяется <span className="aw-grad">до публикации</span>, а не после проблем</>}
+          <h2 className="aw-display aw-quality-title">
+            <span>Качество проверяется</span>
+            <span><span className="aw-grad">до публикации</span>,</span>
+            <span>а не после проблем</span>
           </h2>
           <p className="aw-lead">
             {en ? "Checks surface a useful next action while the material is still in progress — before it reaches your readers." : "Проверки подсказывают, что улучшить, пока материал ещё в работе — до того, как он попадёт к читателям."}
@@ -1057,9 +1005,19 @@ function Landing({ go }) {
           <span className="aw-eyebrow">07 — FAQ</span>
           <h2 className="aw-display">{t.faq}</h2>
           <p className="aw-lead">{en ? "Short answers about workflow, checks, and what stays under your control." : "Коротко о процессе, проверках и том, что остаётся под вашим контролем."}</p>
-          <a className="aw-faq-support" href="https://t.me/romrss" target="_blank" rel="noreferrer">
-            {en ? "Still have a question? Message support" : "Остались вопросы? Написать в поддержку"}<ArrowUpRight size={15} />
-          </a>
+          <div className="aw-glass-card">
+            <div className="aw-glass-card-head">
+              <span className="aw-glass-icon"><CircleHelp size={20} /></span>
+              <div>
+                <small>ПОДДЕРЖКА</small>
+                <b>Не нашли ответ?</b>
+              </div>
+            </div>
+            <p>Напишите нам в Telegram — подскажем по процессу, тарифам и подключению сайта.</p>
+            <a className="aw-glass-cta" href="https://t.me/romrss" target="_blank" rel="noreferrer">
+              Написать в поддержку <ArrowUpRight size={15} />
+            </a>
+          </div>
         </div>
 
         <div className="aw-faq-list reveal">
@@ -1259,7 +1217,7 @@ function LegalPage({ kind, go }) {
   const content = lang === "en" ? enContent[kind] : page;
   return (
     <>
-      <a className="skip-link" href="#main-content">{lang === "en" ? "Skip to content" : "Перейти к содержимому"}</a>
+      <a className="skip-link" href="#main-content">Перейти к содержимому</a>
       <main className="legal-page" id="main-content">
       <section className="legal-hero reveal">
         <button className="back-link" onClick={() => go("home")}>
@@ -7083,7 +7041,6 @@ function PricingCalculator({ open, onClose, en }) {
 export default function App() {
   const initialLocation = pageFromLocation();
   const [page, setPage] = useState(initialLocation.page),
-    [lang, setLangState] = useState(() => savedLanguage() || initialLocation.lang),
     [menu, setMenu] = useState(false),
     [sessionActive, setSessionActive] = useState(() => pipelineLiveEnabled && hasAuthSession()),
     [accessChecked, setAccessChecked] = useState(!pipelineLiveEnabled);
@@ -7102,7 +7059,6 @@ export default function App() {
       const nextLocation = pageFromLocation();
       if (pipelineLiveEnabled && nextLocation.page === "app") setAccessChecked(false);
       setPage(nextLocation.page);
-      setLangState(nextLocation.lang);
     };
     addEventListener("hashchange", onLocationChange);
     addEventListener("popstate", onLocationChange);
@@ -7111,19 +7067,14 @@ export default function App() {
       removeEventListener("popstate", onLocationChange);
     };
   }, []);
-  const go = (x, language = lang) => {
-    const targetUrl = urlForPage(x, language);
+  const go = (x) => {
+    const targetUrl = urlForPage(x);
     if (window.location.pathname + window.location.hash !== targetUrl)
       window.history.pushState({}, "", targetUrl);
     if (pipelineLiveEnabled && x === "app") setAccessChecked(false);
     setPage(x);
     setMenu(false);
     scrollTo({ top: 0, behavior: "smooth" });
-  };
-  const setLang = (nextLang) => {
-    persistLanguage(nextLang);
-    setLangState(nextLang);
-    go(page, nextLang);
   };
   useEffect(() => {
     if (!pipelineLiveEnabled) return;
@@ -7159,44 +7110,40 @@ export default function App() {
     return () => { active = false; };
   }, [page, accessChecked]);
   if (page === "app") return (
-    <LanguageContext.Provider value={{ lang, setLang }}>
+    <LanguageContext.Provider value={{ lang: "ru" }}>
       {(!pipelineLiveEnabled || isDemoWorkspace() || accessChecked) ? <AppShell go={go} /> : <main className="auth-page" />}
     </LanguageContext.Provider>
   );
   if (page === "login" || page === "signup") return (
-    <LanguageContext.Provider value={{ lang, setLang }}><Auth mode={page} go={go} /></LanguageContext.Provider>
+    <LanguageContext.Provider value={{ lang: "ru" }}><Auth mode={page} go={go} /></LanguageContext.Provider>
   );
   const invitation = page.match(/^invite\/(.+)$/);
   if (invitation) return (
-    <LanguageContext.Provider value={{ lang, setLang }}><InvitationAcceptance token={invitation[1]} go={go} /></LanguageContext.Provider>
+    <LanguageContext.Provider value={{ lang: "ru" }}><InvitationAcceptance token={invitation[1]} go={go} /></LanguageContext.Provider>
   );
   const passwordReset = page.match(/^reset-password\/(.+)$/);
   if (passwordReset) return (
-    <LanguageContext.Provider value={{ lang, setLang }}><PasswordReset token={passwordReset[1]} go={go} /></LanguageContext.Provider>
+    <LanguageContext.Provider value={{ lang: "ru" }}><PasswordReset token={passwordReset[1]} go={go} /></LanguageContext.Provider>
   );
   if (page === "onboarding") return (
-    <LanguageContext.Provider value={{ lang, setLang }}><Onboarding go={go} /></LanguageContext.Provider>
+    <LanguageContext.Provider value={{ lang: "ru" }}><Onboarding go={go} /></LanguageContext.Provider>
   );
   if (legalPages[page]) return (
-    <LanguageContext.Provider value={{ lang, setLang }}><LegalPage kind={page} go={go} /></LanguageContext.Provider>
+    <LanguageContext.Provider value={{ lang: "ru" }}><LegalPage kind={page} go={go} /></LanguageContext.Provider>
   );
   const articleMatch = page.match(/^journal\/(\d+)$/);
-  const article = articleMatch
-    ? (lang === "en" ? journalArticlesEn : journalArticles)[Number(articleMatch[1])]
-    : null;
+  const article = articleMatch ? journalArticles[Number(articleMatch[1])] : null;
   return (
-    <LanguageContext.Provider value={{ lang, setLang }}>
+    <LanguageContext.Provider value={{ lang: "ru" }}>
     <div className="public-theme">
       <SeoMeta page={page} />
-      <a className="skip-link" href="#main-content">{lang === "en" ? "Skip to content" : "Перейти к содержимому"}</a>
+      <a className="skip-link" href="#main-content">Перейти к содержимому</a>
       <div className="ambient a" />
       <div className="ambient b" />
       <Header go={go} setMenu={setMenu} sessionActive={sessionActive} />
       {menu && (
         <div className="mobile-menu">
-          {(lang === "en"
-            ? [["Home", "home"], ["Product", "product"], ["How it works", "how"], ["Quality", "quality"], ["Pricing", "pricing"], ["Journal", "journal"]]
-            : [["Главная", "home"], ["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"], ["Журнал", "journal"]]).map(
+          {[["Главная", "home"], ["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"], ["Журнал", "journal"]].map(
             ([n, id]) => (
               <button
                 key={n}
@@ -7208,28 +7155,16 @@ export default function App() {
           )}
           {sessionActive ? (
             <button className="cta" onClick={() => { setMenu(false); go("app"); }}>
-              {lang === "en" ? "Open workspace" : "Открыть кабинет"} <ArrowRight />
+              Открыть кабинет <ArrowRight />
             </button>
           ) : (
             <>
-              <button onClick={() => { setMenu(false); go("login"); }}>
-                {lang === "en" ? "Sign in" : "Войти"}
-              </button>
+              <button onClick={() => { setMenu(false); go("login"); }}>Войти</button>
               <button className="cta" onClick={() => { setMenu(false); go("signup"); }}>
-                {lang === "en" ? "Get 10 articles free" : "Получить 10 статей бесплатно"} <ArrowRight />
+                Получить 10 статей бесплатно <ArrowRight />
               </button>
             </>
           )}
-          <button
-            type="button"
-            className="mobile-lang"
-            onClick={() => {
-              setMenu(false);
-              setLang(lang === "ru" ? "en" : "ru");
-            }}
-          >
-            {lang === "ru" ? "English version" : "Русская версия"}
-          </button>
         </div>
       )}
       {article ? (
@@ -7239,32 +7174,45 @@ export default function App() {
       ) : (
         <div id="main-content"><PublicPage kind={page} go={go} /></div>
       )}
-      <footer>
-        <div className="footer-brand">
-          <Logo go={go} />
-          <p>{lang === "en" ? "A clear editorial workflow for regular SEO content." : "Понятный редакционный процесс для регулярного SEO-контента."}</p>
-          <button onClick={() => go(sessionActive ? "app" : "signup")}>
-            {sessionActive
-              ? (lang === "en" ? "Open workspace" : "Открыть кабинет")
-              : (lang === "en" ? "Get 10 articles free" : "Получить 10 статей бесплатно")}<ArrowRight size={15} />
-          </button>
+      <footer className="site-footer">
+        <div className="site-footer-bg" aria-hidden="true"><i /><i /><i /></div>
+        <div className="site-footer-main">
+          <div className="footer-brand sf-brand">
+            <Logo go={go} />
+            <p>Понятный редакционный процесс для регулярного SEO-контента: от анализа ниши до проверенной статьи.</p>
+            <button className="cta sf-cta" onClick={() => go(sessionActive ? "app" : "signup")}>
+              {sessionActive ? "Открыть кабинет" : "Получить 10 статей бесплатно"}<ArrowRight size={15} />
+            </button>
+          </div>
+
+          <nav className="footer-links sf-col" aria-label="Навигация">
+            <small>НАВИГАЦИЯ</small>
+            <button onClick={() => go("product")}>Продукт</button>
+            <button onClick={() => go("how")}>Как это работает</button>
+            <button onClick={() => go("quality")}>Качество</button>
+            <button onClick={() => go("pricing")}>Тарифы</button>
+            <button onClick={() => go("journal")}>Журнал</button>
+          </nav>
+
+          <nav className="footer-legal sf-col" aria-label="Документы">
+            <small>ДОКУМЕНТЫ</small>
+            <button onClick={() => go("privacy")}>Конфиденциальность</button>
+            <button onClick={() => go("terms")}>Условия использования</button>
+            <button onClick={() => go("payments")}>Правила оплаты</button>
+          </nav>
+
+          <div className="sf-support">
+            <small>ПОДДЕРЖКА</small>
+            <p>Ответим на вопросы о процессе, тарифах и подключении сайта.</p>
+            <a className="ghost sf-support-link" href="https://t.me/romrss" target="_blank" rel="noreferrer">
+              Telegram · Написать <ArrowUpRight size={14} />
+            </a>
+          </div>
         </div>
-        <nav className="footer-links" aria-label={lang === "en" ? "Navigation" : "Навигация"}>
-          <small>{lang === "en" ? "NAVIGATION" : "НАВИГАЦИЯ"}</small>
-          <button onClick={() => go("product")}>{lang === "en" ? "Product" : "Продукт"}</button>
-          <button onClick={() => go("how")}>{lang === "en" ? "How it works" : "Как это работает"}</button>
-          <button onClick={() => go("quality")}>{lang === "en" ? "Quality" : "Качество"}</button>
-          <button onClick={() => go("pricing")}>{lang === "en" ? "Pricing" : "Тарифы"}</button>
-          <button onClick={() => go("journal")}>{lang === "en" ? "Journal" : "Журнал"}</button>
-          <a href="https://t.me/romrss" target="_blank" rel="noreferrer">Telegram · Поддержка</a>
-        </nav>
-        <nav className="footer-legal" aria-label={lang === "en" ? "Legal information" : "Документы"}>
-          <small>{lang === "en" ? "DOCUMENTS" : "ДОКУМЕНТЫ"}</small>
-          <button onClick={() => go("privacy")}>{lang === "en" ? "Privacy" : "Конфиденциальность"}</button>
-          <button onClick={() => go("terms")}>{lang === "en" ? "Terms of use" : "Условия использования"}</button>
-          <button onClick={() => go("payments")}>{lang === "en" ? "Payment policy" : "Правила оплаты"}</button>
-        </nav>
-        <small>© 2026 Askwise · {lang === "en" ? "A person makes the final publishing decision" : "Публикацию утверждает человек"}</small>
+        <div className="site-footer-bottom">
+          <span>© 2026 Askwise</span>
+          <span>Публикацию утверждает человек</span>
+        </div>
       </footer>
     </div>
     </LanguageContext.Provider>
