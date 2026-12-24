@@ -110,6 +110,10 @@ export function initLiquidGlass() {
         backdrop-filter: url(#aw-lens-badge) blur(0.9px) saturate(1.4) brightness(1.04) !important;
         -webkit-backdrop-filter: url(#aw-lens-badge) blur(0.9px) saturate(1.4) brightness(1.04) !important;
       }
+      html.has-liquid-lens .aw-glass-toast {
+        backdrop-filter: url(#aw-lens-btn) blur(2px) saturate(1.5) brightness(1.05) !important;
+        -webkit-backdrop-filter: url(#aw-lens-btn) blur(2px) saturate(1.5) brightness(1.05) !important;
+      }
       html.has-liquid-lens .mobile-dock-glass {
         backdrop-filter: url(#aw-lens-strong) blur(2.5px) saturate(1.55) brightness(1.05) !important;
         -webkit-backdrop-filter: url(#aw-lens-strong) blur(2.5px) saturate(1.55) brightness(1.05) !important;

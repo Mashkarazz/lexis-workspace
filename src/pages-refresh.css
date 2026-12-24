@@ -580,18 +580,53 @@
 }
 
 :root body .public-theme.public-theme .apple-page .public-art-pills > span::after {
-  display: grid;
-  width: 24px;
-  height: 24px;
-  margin-left: auto;
-  place-items: center;
-  border: 1px solid rgb(18 166 161 / 0.18);
-  border-radius: 50%;
-  background: #e7f8f4;
-  color: #138a7d;
-  font-size: 11px;
-  line-height: 1;
+  display: grid !important;
+  flex: none !important;
+  width: 24px !important;
+  height: 24px !important;
+  margin-left: auto !important;
+  place-items: center !important;
+  padding: 0 !important;
+  border: 1px solid rgb(18 166 161 / 0.18) !important;
+  border-radius: 50% !important;
+  background: #e7f8f4 !important;
+  box-shadow: none !important;
+  color: #138a7d !important;
+  font-family: Manrope, Arial, sans-serif !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  opacity: 1 !important;
   content: "✓";
+}
+
+/* Quality page: the right-hand hint is a readable secondary note, not white-on-white. */
+:root body .public-theme.public-theme .apple-page.public-quality .public-art-pills > span::after {
+  display: inline-flex !important;
+  flex: 0 1 auto !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 64% !important;
+  margin-left: auto !important;
+  padding: 5px 10px !important;
+  border: 1px solid rgb(26 115 232 / 0.12) !important;
+  border-radius: 999px !important;
+  background: rgb(255 255 255 / 0.76) !important;
+  color: #3d5a8c !important;
+  font: 600 10px/1.35 Manrope, Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+  text-align: right !important;
+  white-space: nowrap !important;
+  opacity: 1 !important;
+}
+
+@media (max-width: 1100px) {
+  :root body .public-theme.public-theme .apple-page.public-quality .public-art-pills > span::after {
+    max-width: 60% !important;
+    white-space: normal !important;
+  }
 }
 
 :root body .public-theme.public-theme .apple-page .public-art-pills > span > b {
@@ -1847,4 +1882,238 @@
   background: #effbf9;
   color: #14776c !important;
   font: 600 12px/1.45 Manrope, Arial, sans-serif !important;
+}
+
+/* ---------- Liquid-glass success toast (inspired by Liquid Glass UI Toaster) ---------- */
+
+.aw-glass-toast-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  pointer-events: none;
+}
+
+.aw-glass-toast {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(392px, calc(100vw - 32px));
+  padding: 15px 44px 15px 15px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.94);
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(147 197 253 / 0.34), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.92), rgb(238 247 255 / 0.78));
+  box-shadow:
+    inset 0 1.5px 0 #fff,
+    inset 0 -1px 0 rgb(26 90 170 / 0.1),
+    0 24px 48px -18px rgb(20 70 148 / 0.42),
+    0 6px 14px rgb(20 70 148 / 0.16);
+  color: #14223f;
+  isolation: isolate;
+  pointer-events: auto;
+  backdrop-filter: blur(4px) saturate(1.45);
+  -webkit-backdrop-filter: blur(4px) saturate(1.45);
+  animation: aw-toast-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.aw-glass-toast::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 1.4px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 198deg,
+    rgb(255 255 255 / 0) 0deg,
+    rgb(162 226 255 / 0.8) 44deg,
+    rgb(132 184 255 / 0.5) 96deg,
+    rgb(255 255 255 / 0.45) 150deg,
+    rgb(154 255 232 / 0.6) 208deg,
+    rgb(188 172 255 / 0.46) 260deg,
+    rgb(255 234 196 / 0.42) 312deg,
+    rgb(255 255 255 / 0) 360deg
+  );
+  filter: blur(0.8px);
+  opacity: 0.62;
+  mix-blend-mode: screen;
+  content: "";
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.aw-glass-toast::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background:
+    radial-gradient(64% 68% at 18% 0%, rgb(255 255 255 / 0.66), transparent 64%),
+    linear-gradient(112deg, transparent 26%, rgb(255 255 255 / 0.22) 42%, transparent 56%),
+    radial-gradient(120% 80% at 50% 120%, rgb(118 212 255 / 0.22), transparent 62%);
+  mix-blend-mode: screen;
+  opacity: 0.84;
+  content: "";
+  pointer-events: none;
+}
+
+.aw-glass-toast-icon {
+  display: grid;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 13px;
+  background: linear-gradient(140deg, #1a73e8, #1685e3 50%, #12a6a1);
+  box-shadow:
+    0 8px 16px -6px rgb(18 104 200 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  color: #fff;
+  animation: aw-toast-icon-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+.aw-glass-toast-copy {
+  min-width: 0;
+}
+
+.aw-glass-toast-copy small {
+  display: block;
+  margin-bottom: 4px;
+  color: #2a5fc2;
+  font: 800 9px/1.2 Manrope, Arial, sans-serif;
+  letter-spacing: 0.09em;
+}
+
+.aw-glass-toast-copy b {
+  display: block;
+  color: #12203b;
+  font: 700 13.5px/1.32 Manrope, Arial, sans-serif;
+  letter-spacing: -0.015em;
+}
+
+.aw-glass-toast-copy p {
+  margin: 4px 0 0;
+  color: #5f7090;
+  font: 500 11.5px/1.46 Manrope, Arial, sans-serif;
+}
+
+.aw-glass-toast-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  min-height: 0;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(26 115 232 / 0.07);
+  color: #445c84;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    scale 0.2s ease;
+}
+
+.aw-glass-toast-close:hover {
+  background: rgb(26 115 232 / 0.14);
+  color: #1565d0;
+}
+
+.aw-glass-toast-close:active {
+  scale: 0.92;
+}
+
+.aw-toast-ripple {
+  position: fixed;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1.5px solid rgb(26 115 232 / 0.45);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 0 20px rgb(26 115 232 / 0.18);
+  opacity: 0;
+  pointer-events: none;
+  animation: aw-toast-ripple 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.aw-toast-ripple.is-second {
+  border-color: rgb(18 166 161 / 0.4);
+  animation-delay: 0.08s;
+}
+
+@keyframes aw-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.95);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes aw-toast-icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes aw-toast-ripple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(36);
+  }
+}
+
+@media (max-width: 640px) {
+  .aw-glass-toast {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    width: auto;
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aw-glass-toast {
+    animation: none;
+  }
+
+  .aw-glass-toast-icon {
+    animation: none;
+  }
+
+  .aw-toast-ripple {
+    display: none;
+  }
 }

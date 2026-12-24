@@ -382,7 +382,7 @@ function GlassNav({ activeId, go }) {
       const rect = button.getBoundingClientRect();
       const x = rect.left - navRect.left - nav.clientLeft;
       lens.style.width = `${rect.width}px`;
-      lens.style.transform = `translate3d(${x}px, 0, 0)`;
+      lens.style.transform = `translate3d(${x}px, 0, 0) scale(${hoverIndex === null ? 1 : 1.04})`;
       lens.style.opacity = hoverIndex === null ? "0.78" : "1";
       lens.dataset.rest = hoverIndex === null ? "true" : "false";
       if (dropLayer) {
@@ -401,23 +401,26 @@ function GlassNav({ activeId, go }) {
     };
   }, [targetIndex, hoverIndex, activeId]);
 
-  const spawnDrops = (count = 5) => {
+  const spawnDrops = (count = 3) => {
     const host = dropsRef.current;
     if (!host || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    host.replaceChildren();
+    const slots = [0.25, 0.52, 0.76];
     for (let i = 0; i < count; i += 1) {
       const drop = document.createElement("i");
-      const size = 5 + Math.random() * 5;
+      const size = i === 0 ? 10.4 + Math.random() * 1.6 : 7.6 + Math.random() * 2;
+      const slot = slots[i % slots.length] + (Math.random() * 0.1 - 0.05);
       drop.className = "nav-drop";
       drop.style.setProperty("--s", `${size.toFixed(1)}px`);
-      drop.style.setProperty("--x", `${(7 + Math.random() * 86).toFixed(1)}%`);
-      drop.style.setProperty("--y", `${(8 + Math.random() * 78).toFixed(1)}%`);
-      drop.style.setProperty("--dx", `${(Math.random() * 14 - 7).toFixed(1)}px`);
-      drop.style.setProperty("--dy", `${(9 + Math.random() * 10).toFixed(1)}px`);
-      drop.style.animationDelay = `${Math.round(Math.random() * 110)}ms`;
+      drop.style.setProperty("--x", `${(slot * 100).toFixed(1)}%`);
+      drop.style.setProperty("--y", `${(60 + Math.random() * 18).toFixed(1)}%`);
+      drop.style.setProperty("--dx", `${(Math.random() * 4 - 2).toFixed(1)}px`);
+      drop.style.setProperty("--dy", `${(7 + Math.random() * 6).toFixed(1)}px`);
+      drop.style.animationDelay = `${i * 90 + Math.round(Math.random() * 60)}ms`;
       host.appendChild(drop);
       const clean = () => drop.remove();
       drop.addEventListener("animationend", clean, { once: true });
-      window.setTimeout(clean, 2200);
+      window.setTimeout(clean, 2500);
     }
   };
 
@@ -437,7 +440,7 @@ function GlassNav({ activeId, go }) {
           data-fx={fx}
           className={[activeId === id ? "is-current" : "", hoverIndex === index ? "is-lens-target" : ""].filter(Boolean).join(" ")}
           aria-current={activeId === id ? "page" : undefined}
-          onPointerEnter={() => { if (hoverIndex !== index) { setHoverIndex(index); spawnDrops(5); } }}
+          onPointerEnter={() => { if (hoverIndex !== index) { setHoverIndex(index); spawnDrops(3); } }}
           onFocus={() => setHoverIndex(index)}
           onBlur={() => setHoverIndex(null)}
           onClick={() => { spawnDrops(2); go(id); }}
@@ -6851,13 +6854,23 @@ function PricingCalculator({ open, onClose, en }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [toastOpen, setToastOpen] = useState(false);
+  const [rippleAt, setRippleAt] = useState(null);
 
   const close = () => {
     setSubmitted(false);
     setError("");
     setSubmitting(false);
+    setToastOpen(false);
+    setRippleAt(null);
     onClose?.();
   };
+
+  useEffect(() => {
+    if (!toastOpen) return undefined;
+    const timer = window.setTimeout(() => setToastOpen(false), 6500);
+    return () => window.clearTimeout(timer);
+  }, [toastOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -6866,6 +6879,8 @@ function PricingCalculator({ open, onClose, en }) {
         setSubmitted(false);
         setError("");
         setSubmitting(false);
+        setToastOpen(false);
+        setRippleAt(null);
         onClose?.();
       }
     };
@@ -6923,6 +6938,11 @@ function PricingCalculator({ open, onClose, en }) {
       setError(t("Укажите корректный e-mail или Telegram.", "Enter a valid e-mail or Telegram."));
       return;
     }
+    const submitter = event.nativeEvent?.submitter || event.currentTarget?.querySelector?.('button[type="submit"]');
+    const submitterRect = submitter?.getBoundingClientRect?.();
+    if (submitterRect) {
+      setRippleAt({ x: submitterRect.left + submitterRect.width / 2, y: submitterRect.top + submitterRect.height / 2 });
+    }
     setSubmitting(true);
     setError("");
     try {
@@ -6951,6 +6971,7 @@ function PricingCalculator({ open, onClose, en }) {
         });
       }
       setSubmitted(true);
+      setToastOpen(true);
     } catch (reason) {
       setError(
         reason.message ||
@@ -6967,6 +6988,7 @@ function PricingCalculator({ open, onClose, en }) {
   if (!open) return null;
 
   return (
+    <>
     <div className="calculator-backdrop" role="presentation" onMouseDown={close}>
       <section
         className="calculator-dialog"
@@ -7268,6 +7290,28 @@ function PricingCalculator({ open, onClose, en }) {
         )}
       </section>
     </div>
+    {toastOpen && (
+      <div className="aw-glass-toast-layer" role="status" aria-live="polite">
+        {rippleAt && (
+          <>
+            <span className="aw-toast-ripple" style={{ left: `${rippleAt.x}px`, top: `${rippleAt.y}px` }} aria-hidden="true" />
+            <span className="aw-toast-ripple is-second" style={{ left: `${rippleAt.x}px`, top: `${rippleAt.y}px` }} aria-hidden="true" />
+          </>
+        )}
+        <div className="aw-glass-toast">
+          <span className="aw-glass-toast-icon"><Check size={18} /></span>
+          <div className="aw-glass-toast-copy">
+            <small>{t("ЗАЯВКА ОТПРАВЛЕНА", "REQUEST SENT")}</small>
+            <b>{t("Спасибо! Мы получили заявку.", "Thank you! We received your request.")}</b>
+            <p>{t("Свяжемся в течение рабочего дня и подтвердим расчёт.", "We will contact you within one business day to confirm the quote.")}</p>
+          </div>
+          <button type="button" className="aw-glass-toast-close" onClick={() => setToastOpen(false)} aria-label={t("Закрыть уведомление", "Dismiss notification")}>
+            <X size={14} />
+          </button>
+        </div>
+      </div>
+    )}
+    </>
   );
 }
 
