@@ -11,6 +11,7 @@ import {
   ChevronDown,
   CircleHelp,
   Clock3,
+  Compass,
   CreditCard,
   FileCheck2,
   FileText,
@@ -349,7 +350,12 @@ function Logo({ go }) {
     </button>
   );
 }
-const PUBLIC_NAV = [["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"]];
+const PUBLIC_NAV = [
+  ["Продукт", "product", Layers3, "glow"],
+  ["Как это работает", "how", Compass, "spin"],
+  ["Качество", "quality", ShieldCheck, "drop"],
+  ["Тарифы", "pricing", CreditCard, "wave"],
+];
 function GlassNav({ activeId, go }) {
   const navRef = useRef(null);
   const lensRef = useRef(null);
@@ -361,6 +367,7 @@ function GlassNav({ activeId, go }) {
   useEffect(() => {
     const nav = navRef.current;
     const lens = lensRef.current;
+    const dropLayer = dropsRef.current;
     if (!nav || !lens) return undefined;
     const update = () => {
       const buttons = nav.querySelectorAll("button[data-nav-id]");
@@ -368,14 +375,21 @@ function GlassNav({ activeId, go }) {
       if (!button) {
         lens.style.opacity = "0";
         lens.dataset.rest = "true";
+        if (dropLayer) dropLayer.style.opacity = "0";
         return;
       }
       const navRect = nav.getBoundingClientRect();
       const rect = button.getBoundingClientRect();
+      const x = rect.left - navRect.left - nav.clientLeft;
       lens.style.width = `${rect.width}px`;
-      lens.style.transform = `translate3d(${rect.left - navRect.left - nav.clientLeft}px, 0, 0)`;
-      lens.style.opacity = hoverIndex === null ? "0.7" : "1";
+      lens.style.transform = `translate3d(${x}px, 0, 0)`;
+      lens.style.opacity = hoverIndex === null ? "0.78" : "1";
       lens.dataset.rest = hoverIndex === null ? "true" : "false";
+      if (dropLayer) {
+        dropLayer.style.width = `${rect.width}px`;
+        dropLayer.style.transform = `translate3d(${x}px, 0, 0)`;
+        dropLayer.style.opacity = "1";
+      }
     };
     update();
     const observer = new ResizeObserver(update);
@@ -387,23 +401,23 @@ function GlassNav({ activeId, go }) {
     };
   }, [targetIndex, hoverIndex, activeId]);
 
-  const spawnDrops = (count = 3) => {
+  const spawnDrops = (count = 5) => {
     const host = dropsRef.current;
     if (!host || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     for (let i = 0; i < count; i += 1) {
       const drop = document.createElement("i");
-      const size = 3.5 + Math.random() * 4.5;
+      const size = 5 + Math.random() * 5;
       drop.className = "nav-drop";
       drop.style.setProperty("--s", `${size.toFixed(1)}px`);
-      drop.style.setProperty("--x", `${(8 + Math.random() * 84).toFixed(1)}%`);
-      drop.style.setProperty("--y", `${(4 + Math.random() * 86).toFixed(1)}%`);
-      drop.style.setProperty("--dx", `${(Math.random() * 12 - 6).toFixed(1)}px`);
-      drop.style.setProperty("--dy", `${(Math.random() * 10 - 2).toFixed(1)}px`);
-      drop.style.animationDelay = `${Math.round(Math.random() * 80)}ms`;
+      drop.style.setProperty("--x", `${(7 + Math.random() * 86).toFixed(1)}%`);
+      drop.style.setProperty("--y", `${(8 + Math.random() * 78).toFixed(1)}%`);
+      drop.style.setProperty("--dx", `${(Math.random() * 14 - 7).toFixed(1)}px`);
+      drop.style.setProperty("--dy", `${(9 + Math.random() * 10).toFixed(1)}px`);
+      drop.style.animationDelay = `${Math.round(Math.random() * 110)}ms`;
       host.appendChild(drop);
       const clean = () => drop.remove();
       drop.addEventListener("animationend", clean, { once: true });
-      window.setTimeout(clean, 1800);
+      window.setTimeout(clean, 2200);
     }
   };
 
@@ -414,24 +428,25 @@ function GlassNav({ activeId, go }) {
       aria-label="Разделы сайта"
       onPointerLeave={() => setHoverIndex(null)}
     >
-      <span className="nav-glass-lens" ref={lensRef} data-rest="true" aria-hidden="true">
-        <span className="nav-glass-drops" ref={dropsRef} />
-      </span>
-      {PUBLIC_NAV.map(([label, id], index) => (
+      <span className="nav-glass-lens" ref={lensRef} data-rest="true" aria-hidden="true" />
+      {PUBLIC_NAV.map(([label, id, Icon, fx], index) => (
         <button
           key={id}
           type="button"
           data-nav-id={id}
-          className={activeId === id ? "is-current" : ""}
+          data-fx={fx}
+          className={[activeId === id ? "is-current" : "", hoverIndex === index ? "is-lens-target" : ""].filter(Boolean).join(" ")}
           aria-current={activeId === id ? "page" : undefined}
-          onPointerEnter={() => { if (hoverIndex !== index) { setHoverIndex(index); spawnDrops(3); } }}
+          onPointerEnter={() => { if (hoverIndex !== index) { setHoverIndex(index); spawnDrops(5); } }}
           onFocus={() => setHoverIndex(index)}
           onBlur={() => setHoverIndex(null)}
           onClick={() => { spawnDrops(2); go(id); }}
         >
-          {label}
+          <Icon className="nav-icon" size={17} strokeWidth={1.9} aria-hidden="true" />
+          <span>{label}</span>
         </button>
       ))}
+      <span className="nav-glass-drops" ref={dropsRef} aria-hidden="true" />
     </nav>
   );
 }
@@ -825,6 +840,42 @@ function Landing({ go }) {
                   <h3>{typographic(title)}</h3>
                   <p>{text}</p>
                 </div>
+                {i === 1 && (
+                  <div className="aw-links-mini" aria-hidden="true">
+                    <div className="aw-links-hub">
+                      <i><FileText size={12} /></i>
+                      <span><small>{en ? "CLUSTER" : "КЛАСТЕР"}</small><b>{en ? "CRM for the sales team" : "CRM для отдела продаж"}</b></span>
+                      <em>{en ? "3 articles" : "3 статьи"}</em>
+                    </div>
+                    <div className="aw-links-branches"><i /><i /><i /></div>
+                    <div className="aw-links-chips">
+                      <span>{en ? "How to choose CRM" : "Как выбрать CRM"}</span>
+                      <span>{en ? "Rollout in 30 days" : "Внедрение за 30 дней"}</span>
+                      <span>{en ? "Report automation" : "Автоматизация отчётов"}</span>
+                    </div>
+                  </div>
+                )}
+                {i === 2 && (
+                  <div className="aw-flow-mini" aria-hidden="true">
+                    {(en ? [["01", "Brief"], ["02", "Structure"], ["03", "Draft"], ["04", "Review"]] : [["01", "Бриф"], ["02", "Структура"], ["03", "Текст"], ["04", "Проверка"]]).map(([num, label], idx) => (
+                      <span key={num} className={idx < 3 ? "is-done" : "is-live"}><i>{idx < 3 ? <Check size={10} /> : num}</i>{label}</span>
+                    ))}
+                  </div>
+                )}
+                {i === 3 && (
+                  <div className="aw-quality-mini" aria-hidden="true">
+                    {(en ? ["Facts", "Structure", "Sources"] : ["Факты", "Структура", "Источники"]).map((label) => (
+                      <span key={label}><i><Check size={9} /></i>{label}</span>
+                    ))}
+                    <b>4 / 4</b>
+                  </div>
+                )}
+                {i === 4 && (
+                  <div className="aw-approve-mini" aria-hidden="true">
+                    <span><i />{en ? "Waiting for your decision" : "Ждёт вашего решения"}</span>
+                    <b>{en ? "Approve" : "Утвердить"} <ArrowRight size={12} /></b>
+                  </div>
+                )}
                 {i === 0 && (
                   <div className="aw-plan-mini" aria-hidden="true">
                     <div className="aw-plan-mini-head">
@@ -1431,7 +1482,7 @@ function PublicPage({ kind, go }) {
   const details = {
     product: {
       label: "ЕДИНАЯ СИСТЕМА ПРОИЗВОДСТВА",
-      title: "От поиска темы до готовой статьи — с понятными ролями.",
+      title: "От поиска темы до готовой статьи —|с понятными ролями.",
       items: [
         [
           "01",

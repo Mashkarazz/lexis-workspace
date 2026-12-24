@@ -87,6 +87,8 @@ export function initLiquidGlass() {
   svg.innerHTML = `<defs>
     ${filterMarkup("aw-lens-btn", map, -58)}
     ${filterMarkup("aw-lens-strong", map, -112)}
+    ${filterMarkup("aw-lens-cta", map, -112)}
+    ${filterMarkup("aw-lens-badge", map, -34)}
   </defs>`;
   document.body.appendChild(svg);
 
@@ -97,16 +99,20 @@ export function initLiquidGlass() {
   style.textContent = `
     @media (prefers-reduced-transparency: no-preference) {
       html.has-liquid-lens .aw-final-cta {
-        backdrop-filter: url(#aw-lens-btn) blur(3px) saturate(1.55) brightness(1.06) !important;
-        -webkit-backdrop-filter: url(#aw-lens-btn) blur(3px) saturate(1.55) brightness(1.06) !important;
+        backdrop-filter: url(#aw-lens-cta) blur(0.9px) saturate(1.65) brightness(1.08) !important;
+        -webkit-backdrop-filter: url(#aw-lens-cta) blur(0.9px) saturate(1.65) brightness(1.08) !important;
       }
       html.has-liquid-lens .nav-glass-lens {
-        backdrop-filter: url(#aw-lens-strong) blur(3px) saturate(1.55) brightness(1.06) !important;
-        -webkit-backdrop-filter: url(#aw-lens-strong) blur(3px) saturate(1.55) brightness(1.06) !important;
+        backdrop-filter: url(#aw-lens-strong) blur(1.6px) saturate(1.5) brightness(1.05) !important;
+        -webkit-backdrop-filter: url(#aw-lens-strong) blur(1.6px) saturate(1.5) brightness(1.05) !important;
+      }
+      html.has-liquid-lens .hero-badge {
+        backdrop-filter: url(#aw-lens-badge) blur(0.9px) saturate(1.4) brightness(1.04) !important;
+        -webkit-backdrop-filter: url(#aw-lens-badge) blur(0.9px) saturate(1.4) brightness(1.04) !important;
       }
       html.has-liquid-lens .mobile-dock-glass {
-        backdrop-filter: url(#aw-lens-strong) blur(4px) saturate(1.6) brightness(1.05) !important;
-        -webkit-backdrop-filter: url(#aw-lens-strong) blur(4px) saturate(1.6) brightness(1.05) !important;
+        backdrop-filter: url(#aw-lens-strong) blur(2.5px) saturate(1.55) brightness(1.05) !important;
+        -webkit-backdrop-filter: url(#aw-lens-strong) blur(2.5px) saturate(1.55) brightness(1.05) !important;
       }
       html.has-liquid-lens .liquid-lens-probe {
         backdrop-filter: url(#aw-lens-btn) blur(2px) !important;

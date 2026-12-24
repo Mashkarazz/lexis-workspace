@@ -51,7 +51,7 @@
   z-index: 1;
 }
 
-/* ---------- Floating dark navy rail ---------- */
+/* ---------- Floating light brand rail ---------- */
 
 .app-shell .app-nav {
   position: sticky !important;
@@ -65,38 +65,42 @@
   margin: 14px 0 14px 14px !important;
   padding: 18px 12px 12px !important;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.1) !important;
+  border: 1px solid rgb(255 255 255 / 0.95) !important;
   border-radius: 26px !important;
-  background: linear-gradient(180deg, #141e38 0%, #0e162b 52%, #0b1222 100%) !important;
+  background:
+    radial-gradient(95% 55% at 100% 0%, rgb(170 210 255 / 0.34), transparent 62%),
+    radial-gradient(85% 50% at 0% 100%, rgb(170 240 232 / 0.28), transparent 64%),
+    linear-gradient(180deg, #ffffff 0%, #f3f8ff 58%, #eef8fc 100%) !important;
   box-shadow:
-    0 28px 60px -20px rgb(8 22 52 / 0.55),
-    inset 0 1px 0 rgb(255 255 255 / 0.14) !important;
+    0 26px 58px -28px rgb(20 70 148 / 0.34),
+    0 4px 12px rgb(20 70 148 / 0.06),
+    inset 0 1px 0 #fff !important;
 }
 
 .app-shell .app-nav .logo {
   margin: 2px 8px 18px !important;
-  color: #fff !important;
+  color: #13203b !important;
   font-size: 19px !important;
   letter-spacing: -0.03em !important;
 }
 
 .app-shell .app-nav .logo .logo-mark {
   box-shadow:
-    0 6px 16px rgb(0 0 0 / 0.3),
-    0 0 0 1px rgb(255 255 255 / 0.18);
+    0 6px 14px -5px rgb(18 104 200 / 0.42),
+    0 0 0 1px rgb(26 115 232 / 0.1);
   border-radius: 50%;
 }
 
 .app-shell .app-nav .logo-dot {
-  color: #6fe7df !important;
+  color: #1a73e8 !important;
 }
 
 .app-shell .app-nav > small {
   display: block !important;
   margin: 0 10px 10px !important;
-  color: rgb(154 178 219 / 0.58) !important;
+  color: #7b8aa4 !important;
   font: 700 9px/1 Manrope, Arial, sans-serif !important;
-  letter-spacing: 0.14em !important;
+  letter-spacing: 0.12em !important;
 }
 
 .app-shell .app-nav > button {
@@ -109,7 +113,7 @@
   border: 0 !important;
   border-radius: 14px !important;
   background: transparent !important;
-  color: rgb(206 220 243 / 0.68) !important;
+  color: #55657f !important;
   font: 600 13px/1.15 Manrope, Arial, sans-serif !important;
   box-shadow: none !important;
   transition:
@@ -127,33 +131,33 @@
 
 .app-shell .app-nav > button svg {
   flex: none;
-  color: rgb(153 180 224 / 0.72) !important;
+  color: #6b7d98 !important;
   transition:
     color 0.22s ease,
-    transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1) !important;
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .app-shell .app-nav > button:hover {
-  background: rgb(255 255 255 / 0.075) !important;
-  color: #fff !important;
+  background: #eef5ff !important;
+  color: #1565d0 !important;
 }
 
 .app-shell .app-nav > button:hover svg {
-  color: #b9d6ff !important;
+  color: #1a73e8 !important;
   transform: scale(1.06);
 }
 
 .app-shell .app-nav > button.selected {
-  background: linear-gradient(135deg, rgb(60 130 255 / 0.34), rgb(24 166 161 / 0.24)) !important;
-  color: #fff !important;
+  background: linear-gradient(135deg, #e8f2ff 0%, #e6f8f5 100%) !important;
+  color: #155fd2 !important;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    0 10px 22px -10px rgb(0 24 70 / 0.65) !important;
+    inset 0 1px 0 #fff,
+    inset 0 0 0 1px rgb(26 115 232 / 0.14),
+    0 10px 22px -12px rgb(20 80 170 / 0.35) !important;
 }
 
 .app-shell .app-nav > button.selected svg {
-  color: #9fdcff !important;
+  color: #1a73e8 !important;
 }
 
 .app-shell .app-nav > button.selected::before {
@@ -165,8 +169,8 @@
   width: 3px !important;
   border: 0 !important;
   border-radius: 0 4px 4px 0 !important;
-  background: linear-gradient(180deg, #6fc7ff, #38e0d2) !important;
-  box-shadow: 0 0 10px rgb(111 199 255 / 0.8);
+  background: linear-gradient(180deg, #1a73e8, #12a6a1) !important;
+  box-shadow: 0 0 10px rgb(26 115 232 / 0.35);
   content: "" !important;
 }
 
@@ -176,11 +180,11 @@
   padding: 3px 6px !important;
   border: 0 !important;
   border-radius: 999px !important;
-  background: linear-gradient(135deg, #2f8cff, #18b8b0) !important;
+  background: linear-gradient(135deg, #1a73e8, #12a6a1) !important;
   color: #fff !important;
   font: 700 9.5px/1 Manrope, Arial, sans-serif !important;
   text-align: center;
-  box-shadow: 0 4px 10px rgb(10 70 170 / 0.45) !important;
+  box-shadow: 0 4px 10px -3px rgb(18 104 200 / 0.45) !important;
 }
 
 .app-shell .app-nav .nav-bottom {
@@ -188,7 +192,7 @@
   gap: 2px !important;
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid rgb(255 255 255 / 0.09) !important;
+  border-top: 1px solid rgb(26 115 232 / 0.1) !important;
 }
 
 .app-shell .nav-bottom > button,
@@ -202,7 +206,7 @@
   border: 0 !important;
   border-radius: 12px !important;
   background: transparent !important;
-  color: rgb(200 215 240 / 0.66) !important;
+  color: #576a86 !important;
   font: 600 12px/1.2 Manrope, Arial, sans-serif !important;
   box-shadow: none !important;
   transition:
@@ -213,12 +217,12 @@
 .app-shell .nav-bottom > button:hover,
 .app-shell .nav-bottom .nav-tour:hover,
 .app-shell .nav-bottom .nav-support:hover {
-  background: rgb(255 255 255 / 0.075) !important;
-  color: #fff !important;
+  background: #edf5ff !important;
+  color: #1565d0 !important;
 }
 
 .app-shell .nav-bottom .nav-tour svg {
-  color: #8bcfee;
+  color: #1a73e8;
 }
 
 .app-shell .nav-bottom .nav-tour svg:last-child {
@@ -226,7 +230,7 @@
 }
 
 .app-shell .nav-bottom .nav-support {
-  color: #9be6e0 !important;
+  color: #0f8f8a !important;
 }
 
 .app-shell .profile-wrap {
@@ -237,63 +241,78 @@
 .app-shell .profile-trigger {
   width: 100%;
   padding: 8px 9px !important;
-  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border: 1px solid rgb(26 115 232 / 0.14) !important;
   border-radius: 16px !important;
-  background: rgb(255 255 255 / 0.065) !important;
-  color: #fff !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1) !important;
+  background: linear-gradient(180deg, #ffffff, #f2f8ff) !important;
+  color: #13203b !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 6px 16px -12px rgb(20 80 160 / 0.32) !important;
   transition:
     background 0.2s ease,
-    border-color 0.2s ease !important;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease !important;
 }
 
 .app-shell .profile-trigger:hover {
-  border-color: rgb(255 255 255 / 0.2) !important;
-  background: rgb(255 255 255 / 0.1) !important;
+  border-color: rgb(26 115 232 / 0.26) !important;
+  background: linear-gradient(180deg, #ffffff, #eaf4ff) !important;
 }
 
 .app-shell .profile-avatar {
-  border: 1px solid rgb(255 255 255 / 0.32) !important;
-  background: linear-gradient(140deg, #49a8ff, #19c2b8) !important;
+  border: 1px solid rgb(255 255 255 / 0.9) !important;
+  background: linear-gradient(140deg, #1a73e8, #12a6a1) !important;
   color: #fff !important;
-  box-shadow: 0 4px 10px rgb(0 30 90 / 0.4);
+  box-shadow: 0 4px 10px -4px rgb(18 104 200 / 0.45);
 }
 
 .app-shell .profile-trigger b {
-  color: #fff !important;
+  color: #13203b !important;
 }
 
 .app-shell .profile-trigger em {
-  color: rgb(180 200 235 / 0.68) !important;
+  color: #5f6d86 !important;
 }
 
 .app-shell .profile-menu {
-  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border: 1px solid rgb(26 115 232 / 0.14) !important;
   border-radius: 16px !important;
-  background: #121c34 !important;
-  box-shadow: 0 20px 44px rgb(2 10 28 / 0.55) !important;
+  background: #ffffff !important;
+  box-shadow: 0 20px 44px -18px rgb(20 60 120 / 0.28) !important;
+  animation: dash-menu-pop 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes dash-menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .app-shell .profile-menu > div {
-  border-bottom-color: rgb(255 255 255 / 0.1) !important;
+  border-bottom-color: rgb(26 115 232 / 0.1) !important;
 }
 
 .app-shell .profile-menu > div b {
-  color: #fff !important;
+  color: #13203b !important;
 }
 
 .app-shell .profile-menu > div small {
-  color: rgb(180 200 235 / 0.68) !important;
+  color: #64748e !important;
 }
 
 .app-shell .profile-menu button {
   border-radius: 10px !important;
-  color: rgb(220 232 250 / 0.85) !important;
+  color: #3f5372 !important;
 }
 
 .app-shell .profile-menu button:hover {
-  background: rgb(255 255 255 / 0.08) !important;
-  color: #fff !important;
+  background: #eef6ff !important;
+  color: #1565d0 !important;
 }
 
 /* ---------- Canvas + top bar ---------- */
@@ -605,50 +624,52 @@
   margin: 16px 16px 16px 0 !important;
   padding: 18px !important;
   overflow: hidden;
-  border: 1px solid rgb(255 255 255 / 0.12) !important;
+  border: 1px solid rgb(255 255 255 / 0.95) !important;
   border-radius: 22px !important;
   background:
-    radial-gradient(80% 90% at 100% 0%, rgb(58 104 214 / 0.45), transparent 60%),
-    linear-gradient(160deg, #17233f 0%, #0d1730 100%) !important;
+    radial-gradient(85% 95% at 100% 0%, rgb(147 197 253 / 0.4), transparent 60%),
+    radial-gradient(70% 85% at 0% 100%, rgb(153 246 228 / 0.32), transparent 62%),
+    linear-gradient(155deg, #ffffff 0%, #f2f9ff 100%) !important;
   box-shadow:
-    0 26px 44px -18px rgb(6 22 58 / 0.62),
-    inset 0 1px 0 rgb(255 255 255 / 0.16) !important;
-  color: #fff !important;
+    0 24px 48px -24px rgb(20 70 148 / 0.36),
+    inset 0 1px 0 #fff !important;
+  color: #13203b !important;
 }
 
 .app-shell .dashboard .result-preview::after {
-  border-color: rgb(255 255 255 / 0.14) !important;
+  border-color: rgb(26 115 232 / 0.12) !important;
   box-shadow:
-    0 0 0 26px rgb(255 255 255 / 0.035),
-    0 0 0 52px rgb(120 220 255 / 0.025) !important;
-  opacity: 0.7 !important;
+    0 0 0 26px rgb(26 115 232 / 0.035),
+    0 0 0 52px rgb(18 166 161 / 0.025) !important;
+  opacity: 0.55 !important;
 }
 
 .app-shell .dashboard .result-preview-top {
   position: relative;
   z-index: 1;
   padding-bottom: 12px !important;
+  border-bottom: 1px solid rgb(26 115 232 / 0.08);
 }
 
 .app-shell .dashboard .result-preview-mark {
-  background: linear-gradient(140deg, #2f8cff, #19c2b8) !important;
+  background: linear-gradient(140deg, #1a73e8, #12a6a1) !important;
   color: #fff !important;
-  box-shadow: 0 6px 14px rgb(0 40 120 / 0.45) !important;
+  box-shadow: 0 7px 14px -5px rgb(18 104 200 / 0.45) !important;
 }
 
 .app-shell .dashboard .result-preview-check {
-  background: rgb(42 190 150 / 0.2) !important;
-  color: #6ff0c8 !important;
+  background: #e6f8f2 !important;
+  color: #148673 !important;
 }
 
 .app-shell .dashboard .result-preview-top small {
-  color: rgb(190 214 250 / 0.82) !important;
+  color: #5f7393 !important;
   font: 700 9.5px/1.25 Manrope, Arial, sans-serif !important;
   letter-spacing: 0.075em !important;
 }
 
 .app-shell .dashboard .result-preview-top b {
-  color: #fff !important;
+  color: #13203b !important;
   font-size: 12.5px !important;
   font-weight: 700 !important;
 }
@@ -658,14 +679,14 @@
   z-index: 1;
   margin-top: 12px !important;
   padding: 15px !important;
-  border: 0 !important;
+  border: 1px solid #e2edf9 !important;
   border-radius: 16px !important;
-  background: linear-gradient(165deg, #ffffff, #eff6ff) !important;
-  box-shadow: 0 14px 28px -14px rgb(2 14 40 / 0.55) !important;
+  background: linear-gradient(165deg, #ffffff, #f7fbff) !important;
+  box-shadow: 0 14px 28px -18px rgb(20 70 148 / 0.32) !important;
 }
 
 .app-shell .dashboard .result-preview-paper > small {
-  color: #7284a4 !important;
+  color: #6d80a0 !important;
   font: 700 9px/1.25 Manrope, Arial, sans-serif !important;
   letter-spacing: 0.07em !important;
 }
@@ -678,7 +699,7 @@
 }
 
 .app-shell .dashboard .result-preview-paper > span {
-  background: linear-gradient(90deg, #b9d3f0 0 70%, transparent 70%) !important;
+  background: linear-gradient(90deg, #bcd4ef 0 70%, transparent 70%) !important;
 }
 
 .app-shell .dashboard .result-preview-paper > div {
@@ -688,8 +709,8 @@
 }
 
 .app-shell .dashboard .result-preview-paper i {
-  background: #def5ee !important;
-  color: #1c8d79 !important;
+  background: #e4f8f2 !important;
+  color: #148673 !important;
 }
 
 /* Pastel bento stat cards with icons, sparklines and animated counters. */
@@ -727,15 +748,15 @@
 .app-shell .dashboard .control-stats article:nth-child(2) {
   border-top-width: 1px !important;
   background:
-    radial-gradient(90% 90% at 100% 0%, rgb(180 186 255 / 0.36), transparent 62%),
-    linear-gradient(160deg, #ffffff 0%, #f4f4ff 100%) !important;
+    radial-gradient(90% 90% at 100% 0%, rgb(120 226 212 / 0.34), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #effbf9 100%) !important;
 }
 
 .app-shell .dashboard .control-stats article:nth-child(3) {
   border-top-width: 1px !important;
   background:
-    radial-gradient(90% 90% at 100% 0%, rgb(120 226 212 / 0.34), transparent 62%),
-    linear-gradient(160deg, #ffffff 0%, #effbf9 100%) !important;
+    radial-gradient(90% 90% at 100% 0%, rgb(86 188 230 / 0.28), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #eff9ff 100%) !important;
 }
 
 .app-shell .dashboard .control-stats article::before {
@@ -786,16 +807,16 @@
 }
 
 .app-shell .dashboard .control-stats article:nth-child(2) .stat-icon {
-  background: linear-gradient(140deg, #5468e8, #7d8dff) !important;
+  background: linear-gradient(140deg, #0f9f9a, #36c9be) !important;
   box-shadow:
-    0 7px 14px -6px rgb(74 88 210 / 0.5),
+    0 7px 14px -6px rgb(12 135 132 / 0.5),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 
 .app-shell .dashboard .control-stats article:nth-child(3) .stat-icon {
-  background: linear-gradient(140deg, #0f9f9a, #36c9be) !important;
+  background: linear-gradient(140deg, #1558b8, #1b9bd8) !important;
   box-shadow:
-    0 7px 14px -6px rgb(12 135 132 / 0.5),
+    0 7px 14px -6px rgb(18 95 160 / 0.5),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 
@@ -831,11 +852,11 @@
 }
 
 .app-shell .dashboard .control-stats article:nth-child(2) .stat-spark i {
-  background: linear-gradient(180deg, rgb(98 112 240 / 0.82), rgb(98 112 240 / 0.26));
+  background: linear-gradient(180deg, rgb(18 166 161 / 0.85), rgb(18 166 161 / 0.26));
 }
 
 .app-shell .dashboard .control-stats article:nth-child(3) .stat-spark i {
-  background: linear-gradient(180deg, rgb(18 166 161 / 0.85), rgb(18 166 161 / 0.26));
+  background: linear-gradient(180deg, rgb(27 155 216 / 0.82), rgb(27 155 216 / 0.24));
 }
 
 @keyframes stat-bar {
@@ -856,8 +877,7 @@
   margin: 14px 0 2px !important;
   color: #12203b !important;
   font: 700 42px/1 Manrope, Arial, sans-serif !important;
-  letter-spacing: -0.055em !important;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.045em !important;
 }
 
 .app-shell .dashboard .control-stats .stat-caption {
@@ -1195,7 +1215,7 @@
 .app-shell .dashboard .analytics-kpi b,
 .app-shell .dashboard .stats b {
   color: #12203b !important;
-  font-variant-numeric: tabular-nums;
+  font-family: Manrope, Arial, sans-serif !important;
 }
 
 .app-shell .dashboard .queue-note,
@@ -1290,19 +1310,18 @@
   color: #12203b !important;
   font: 700 34px/1 Manrope, Arial, sans-serif !important;
   letter-spacing: -0.045em !important;
-  font-variant-numeric: tabular-nums;
 }
 
 .app-shell .dashboard .plan-usage > b:nth-child(2) {
   background:
-    radial-gradient(90% 90% at 100% 0%, rgb(180 186 255 / 0.32), transparent 62%),
-    linear-gradient(160deg, #ffffff 0%, #f4f4ff 100%) !important;
+    radial-gradient(90% 90% at 100% 0%, rgb(120 226 212 / 0.32), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #effbf9 100%) !important;
 }
 
 .app-shell .dashboard .plan-usage > b:nth-child(3) {
   background:
-    radial-gradient(90% 90% at 100% 0%, rgb(120 226 212 / 0.32), transparent 62%),
-    linear-gradient(160deg, #ffffff 0%, #effbf9 100%) !important;
+    radial-gradient(90% 90% at 100% 0%, rgb(86 188 230 / 0.28), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #eff9ff 100%) !important;
 }
 
 .app-shell .dashboard .plan-usage > b span {
@@ -1516,7 +1535,6 @@
   color: #12203b !important;
   font: 700 34px/1 Manrope, Arial, sans-serif !important;
   letter-spacing: -0.045em !important;
-  font-variant-numeric: tabular-nums;
 }
 
 .app-shell .dashboard .workspace-settings {
@@ -1720,10 +1738,11 @@
     left: calc(100% + 12px);
     z-index: 40;
     padding: 8px 11px;
+    border: 1px solid rgb(26 115 232 / 0.16);
     border-radius: 10px;
-    background: #101c36;
-    box-shadow: 0 10px 24px rgb(4 14 36 / 0.35);
-    color: #fff;
+    background: #ffffff;
+    box-shadow: 0 12px 28px -10px rgb(20 70 148 / 0.28);
+    color: #1b2d4d;
     font: 600 12px/1 Manrope, Arial, sans-serif !important;
     letter-spacing: 0;
     white-space: nowrap;
@@ -2100,5 +2119,230 @@
   .app-shell .app-nav {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* ---------- Motion & usability polish (Apple motion + unslop pass) ---------- */
+
+@keyframes dash-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dash-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dash-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dash-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.app-shell .dashboard :is(
+  .control-center,
+  .generated-plan,
+  .requests-page,
+  .queue-page,
+  .subscription-page,
+  .publication-tracker,
+  .analytics-page,
+  .agents-page,
+  .workspace-settings
+) {
+  animation: dash-view-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.app-shell .dashboard :is(
+  .control-stats article,
+  .user-route li,
+  .control-panel,
+  .request-list article,
+  .generated-plan-list article,
+  .publication-summary article,
+  .publication-feed article,
+  .site-provider-card,
+  .analytics-kpi,
+  .analytics-panel,
+  .subscription-card,
+  .subscription-plans,
+  .subscription-next,
+  .workspace-card,
+  .agent-board article
+) {
+  animation: dash-item-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.app-shell .dashboard :is(
+  .control-stats article,
+  .request-list article,
+  .generated-plan-list article,
+  .site-provider-card,
+  .analytics-kpi,
+  .workspace-card
+):nth-child(2) {
+  animation-delay: 0.045s;
+}
+
+.app-shell .dashboard :is(
+  .control-stats article,
+  .request-list article,
+  .generated-plan-list article,
+  .site-provider-card,
+  .analytics-kpi,
+  .workspace-card
+):nth-child(3) {
+  animation-delay: 0.09s;
+}
+
+.app-shell .dashboard :is(
+  .request-list article,
+  .generated-plan-list article,
+  .site-provider-card,
+  .analytics-kpi,
+  .workspace-card
+):nth-child(4) {
+  animation-delay: 0.13s;
+}
+
+.app-shell .dashboard :is(
+  .request-list article,
+  .generated-plan-list article,
+  .site-provider-card,
+  .workspace-card
+):nth-child(n + 5) {
+  animation-delay: 0.17s;
+}
+
+.app-shell .dashboard :is(
+  .cta,
+  .ghost,
+  .section-guide-trigger,
+  .panel-head button,
+  .subscription-plan-options button
+) {
+  transition-property: transform, scale, box-shadow, background-color, border-color, color, opacity !important;
+  transition-duration: 0.24s !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.app-shell .dashboard :is(
+  .cta,
+  .ghost,
+  .section-guide-trigger,
+  .panel-head button,
+  .subscription-plan-options button
+):active {
+  scale: 0.975;
+}
+
+.app-shell .dashboard :is(.cta, .ghost, .section-guide-trigger) svg {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell .dashboard :is(.cta, .ghost, .panel-head button):hover svg {
+  transform: translateX(2px);
+}
+
+.app-shell .dashboard .usage-meter i,
+.app-shell .dashboard .work-item i::after {
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+.app-shell .dashboard .table-wrap tr,
+.app-shell .dashboard .request-list article,
+.app-shell .dashboard .publication-feed article,
+.app-shell .dashboard .workspace-card,
+.app-shell .dashboard .site-provider-card {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease !important;
+}
+
+.app-shell .mobile-nav-backdrop {
+  animation: dash-fade-in 0.2s ease both;
+}
+
+.app-shell .mobile-nav-sheet {
+  animation: dash-sheet-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (max-width: 800px) {
+  .app-shell .app-nav > button {
+    padding: 4px 1px !important;
+  }
+
+  .app-shell .app-nav > button .nav-label {
+    font-size: 8.5px !important;
+    letter-spacing: -0.01em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .dashboard :is(
+    .control-center,
+    .generated-plan,
+    .requests-page,
+    .queue-page,
+    .subscription-page,
+    .publication-tracker,
+    .analytics-page,
+    .agents-page,
+    .workspace-settings,
+    .control-stats article,
+    .user-route li,
+    .control-panel,
+    .request-list article,
+    .generated-plan-list article,
+    .publication-summary article,
+    .publication-feed article,
+    .site-provider-card,
+    .analytics-kpi,
+    .analytics-panel,
+    .subscription-card,
+    .subscription-plans,
+    .subscription-next,
+    .workspace-card,
+    .agent-board article
+  ),
+  .app-shell .profile-menu,
+  .app-shell .mobile-nav-sheet,
+  .app-shell .mobile-nav-backdrop {
+    animation: none !important;
+  }
+
+  .app-shell .dashboard :is(
+    .cta,
+    .ghost,
+    .section-guide-trigger,
+    .panel-head button,
+    .subscription-plan-options button
+  ):active {
+    scale: 1;
   }
 }
