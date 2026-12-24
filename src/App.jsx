@@ -54,6 +54,7 @@ import "./site-polish.css";
 import "./liquid-glass.css";
 import "./dashboard-liquid.css";
 import "./pages-refresh.css";
+import "./apple-mobile.css";
 import { pipelineApi, pipelineLiveEnabled, hasAuthSession, clearLocalSession } from "./pipeline-api";
 const Analytics = lazy(() => import("./analytics"));
 const SiteIntegration = lazy(() => import("./SiteIntegration"));
@@ -459,7 +460,15 @@ const MOBILE_DOCK_ITEMS = [
   ["pricing", "Тарифы", CreditCard],
   ["journal", "Журнал", BookOpen],
 ];
-function MobileDock({ page, go, sessionActive, hidden = false }) {
+const MOBILE_MENU_ITEMS = [
+  ["Главная", "home", House],
+  ["Продукт", "product", Layers3],
+  ["Как это работает", "how", Compass],
+  ["Качество", "quality", ShieldCheck],
+  ["Тарифы", "pricing", CreditCard],
+  ["Журнал", "journal", BookOpen],
+];
+function MobileDock({ page, go, hidden = false }) {
   const active = page === "home"
     ? "home"
     : ["product", "how", "quality"].includes(page)
@@ -486,18 +495,10 @@ function MobileDock({ page, go, sessionActive, hidden = false }) {
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        className="mobile-dock-fab"
-        aria-label={sessionActive ? "Открыть личный кабинет" : "Получить 10 статей бесплатно"}
-        onClick={() => go(sessionActive ? "app" : "signup")}
-      >
-        <ArrowUpRight size={23} strokeWidth={2.4} aria-hidden="true" />
-      </button>
     </div>
   );
 }
-function Header({ go, setMenu, sessionActive, page }) {
+function Header({ go, setMenu, menuOpen, sessionActive, page }) {
   return (
     <header>
       <Logo go={go} />
@@ -516,8 +517,15 @@ function Header({ go, setMenu, sessionActive, page }) {
           </>
         )}
       </div>
-      <button className="hamb" onClick={() => setMenu((x) => !x)}>
-        <Menu />
+      <button
+        type="button"
+        className="hamb"
+        onClick={() => setMenu((x) => !x)}
+        aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+        aria-expanded={menuOpen}
+        aria-controls="mobile-menu"
+      >
+        {menuOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
       </button>
     </header>
   );
@@ -2317,6 +2325,7 @@ function AppShell({ go }) {
           <button
             className={tab === id && !create && !selected ? "selected" : ""}
             key={id}
+            data-nav={id}
             title={label}
             onClick={() => navigate(id)}
           >
@@ -7336,6 +7345,7 @@ export default function App() {
       const nextLocation = pageFromLocation();
       if (pipelineLiveEnabled && nextLocation.page === "app") setAccessChecked(false);
       setPage(nextLocation.page);
+      setMenu(false);
     };
     addEventListener("hashchange", onLocationChange);
     addEventListener("popstate", onLocationChange);
@@ -7344,6 +7354,47 @@ export default function App() {
       removeEventListener("popstate", onLocationChange);
     };
   }, []);
+  useEffect(() => {
+    if (!menu) return undefined;
+    const panel = document.getElementById("mobile-menu");
+    const previous = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panel?.querySelector("button:not([disabled]), a[href]")?.focus({ preventScroll: true });
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenu(false);
+        return;
+      }
+      if (event.key !== "Tab" || !panel) return;
+      const items = [...panel.querySelectorAll('button:not([disabled]), a[href]')].filter(
+        (el) => el.offsetParent !== null,
+      );
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    const desktop = window.matchMedia("(min-width: 801px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener?.("change", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener?.("change", closeOnDesktop);
+      document.body.style.overflow = previousOverflow;
+      if (previous instanceof HTMLElement) previous.focus?.({ preventScroll: true });
+    };
+  }, [menu]);
   const go = (x) => {
     const targetUrl = urlForPage(x);
     if (window.location.pathname + window.location.hash !== targetUrl)
@@ -7410,6 +7461,13 @@ export default function App() {
   );
   const articleMatch = page.match(/^journal\/(\d+)$/);
   const article = articleMatch ? journalArticles[Number(articleMatch[1])] : null;
+  const menuActiveId = page === "home"
+    ? "home"
+    : ["product", "how", "quality", "pricing"].includes(page)
+      ? page
+      : typeof page === "string" && page.startsWith("journal")
+        ? "journal"
+        : "";
   return (
     <LanguageContext.Provider value={{ lang: "ru" }}>
     <div className="public-theme">
@@ -7417,32 +7475,67 @@ export default function App() {
       <a className="skip-link" href="#main-content">Перейти к содержимому</a>
       <div className="ambient a" />
       <div className="ambient b" />
-      <Header go={go} setMenu={setMenu} sessionActive={sessionActive} page={page} />
+      <Header go={go} setMenu={setMenu} menuOpen={menu} sessionActive={sessionActive} page={page} />
       {menu && (
-        <div className="mobile-menu">
-          {[["Главная", "home"], ["Продукт", "product"], ["Как это работает", "how"], ["Качество", "quality"], ["Тарифы", "pricing"], ["Журнал", "journal"]].map(
-            ([n, id]) => (
+        <>
+          <div className="mobile-menu-backdrop" onClick={() => setMenu(false)} aria-hidden="true" />
+          <div
+            className="mobile-menu"
+            id="mobile-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="mobile-menu-title"
+          >
+            <span className="mobile-menu-grabber" aria-hidden="true" />
+            <div className="mobile-menu-head">
+              <b id="mobile-menu-title">Меню</b>
               <button
-                key={n}
-                onClick={() => { setMenu(false); go(id); }}
+                type="button"
+                className="mobile-menu-close"
+                onClick={() => setMenu(false)}
+                aria-label="Закрыть меню"
               >
-                {n}
+                <X size={18} aria-hidden="true" />
               </button>
-            ),
-          )}
-          {sessionActive ? (
-            <button className="cta" onClick={() => { setMenu(false); go("app"); }}>
-              Открыть кабинет <ArrowRight />
-            </button>
-          ) : (
-            <>
-              <button onClick={() => { setMenu(false); go("login"); }}>Войти</button>
-              <button className="cta" onClick={() => { setMenu(false); go("signup"); }}>
-                Получить 10 статей бесплатно <ArrowRight />
-              </button>
-            </>
-          )}
-        </div>
+            </div>
+            <div className="mobile-menu-list">
+              {MOBILE_MENU_ITEMS.map(([label, id, Icon]) => {
+                const active = menuActiveId === id;
+                return (
+                  <button
+                    type="button"
+                    key={id}
+                    className={"mobile-menu-item" + (active ? " is-active" : "")}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => { setMenu(false); go(id); }}
+                  >
+                    <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+                    <span>{label}</span>
+                    {active
+                      ? <span className="mobile-menu-current">Вы здесь</span>
+                      : <ChevronRight size={17} aria-hidden="true" />}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mobile-menu-actions">
+              {sessionActive ? (
+                <button type="button" className="cta" onClick={() => { setMenu(false); go("app"); }}>
+                  Открыть кабинет <ArrowRight size={16} aria-hidden="true" />
+                </button>
+              ) : (
+                <>
+                  <button type="button" className="cta" onClick={() => { setMenu(false); go("signup"); }}>
+                    Получить 10 статей бесплатно <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="mobile-menu-login" onClick={() => { setMenu(false); go("login"); }}>
+                    Войти
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        </>
       )}
       {article ? (
         <div id="main-content"><JournalArticle article={article} go={go} /></div>
@@ -7451,7 +7544,7 @@ export default function App() {
       ) : (
         <div id="main-content"><PublicPage kind={page} go={go} /></div>
       )}
-      <MobileDock page={page} go={go} sessionActive={sessionActive} hidden={menu} />
+      <MobileDock page={page} go={go} hidden={menu} />
       <footer className="site-footer">
         <div className="site-footer-bg" aria-hidden="true"><i /><i /><i /></div>
         <div className="site-footer-main">

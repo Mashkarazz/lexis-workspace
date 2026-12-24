@@ -1,0 +1,1248 @@
+/* ==========================================================================
+   Askwise · compact-width adaptation (mobile web, <= 800 px)
+   Apple Human Interface Guidelines principles for an iOS-like narrow layout.
+   Sources analysed on GitHub:
+     • dickwu/apple-design-skill — SKILL.md, references/tokens.md,
+       references/web-build.md, references/cross-platform.md
+     • justinwetch/HIGAgentSkills — SKILL.md
+   Applied floors: 44 px hit regions, 17 px body / 11 px caption minimum,
+   4.5:1 text contrast, safe areas, a 4-tab bar without overlapping actions,
+   a modal sheet with Escape/backdrop/close and focus return, short motion
+   with reduced-motion / reduced-transparency fallbacks.
+   ========================================================================== */
+
+@media (min-width: 801px) {
+  .mobile-menu,
+  .mobile-menu-backdrop {
+    display: none !important;
+  }
+}
+
+@media (max-width: 800px) {
+  :root {
+    --aw-m-touch: 44px;
+    --aw-m-cta: 48px;
+    --aw-m-ink: #15213a;
+    --aw-m-ink-2: #43546f;
+    --aw-m-blue: #0b57d0;
+    --aw-m-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  .skip-link {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  /* ---------- Header & safe areas ---------- */
+
+  :root body .public-theme.public-theme > header {
+    padding-left: max(16px, env(safe-area-inset-left)) !important;
+    padding-right: max(16px, env(safe-area-inset-right)) !important;
+  }
+
+  :root body .public-theme.public-theme > header .logo {
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  :root body .public-theme.public-theme > header .hamb {
+    width: var(--aw-m-touch) !important;
+    height: var(--aw-m-touch) !important;
+    min-width: var(--aw-m-touch) !important;
+    min-height: var(--aw-m-touch) !important;
+    border-radius: 50% !important;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      scale 0.16s ease !important;
+  }
+
+  :root body .public-theme.public-theme > header .hamb:active {
+    scale: 0.94;
+  }
+
+  :root body .public-theme.public-theme > header .hamb[aria-expanded="true"] {
+    background: #eaf2ff !important;
+    color: var(--aw-m-blue) !important;
+  }
+
+  :root body .public-theme.public-theme > header .hamb:focus-visible,
+  :root body .public-theme.public-theme .mobile-dock-item:focus-visible,
+  :root body .public-theme.public-theme .mobile-menu button:focus-visible {
+    outline: 3px solid rgb(26 115 232 / 0.55) !important;
+    outline-offset: 2px !important;
+  }
+
+  :root body .public-theme.public-theme > header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  /* ---------- Mobile tab bar: 4 tabs, no action bubble over the bar ---------- */
+
+  .mobile-dock {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    width: min(360px, 92vw) !important;
+  }
+
+  .mobile-dock-shell {
+    gap: 4px !important;
+    height: 64px !important;
+    padding: 4px !important;
+    border-radius: 28px !important;
+  }
+
+  .mobile-dock-item {
+    min-width: 44px !important;
+    min-height: 56px !important;
+    gap: 2px !important;
+    padding: 6px 2px 5px !important;
+    border-radius: 24px !important;
+    color: #43526b !important;
+    font: 500 0.6875rem/1 Manrope, Arial, sans-serif !important;
+    letter-spacing: 0 !important;
+    transition:
+      color 0.2s ease,
+      background 0.24s ease,
+      box-shadow 0.24s ease,
+      scale 0.16s ease !important;
+  }
+
+  .mobile-dock-item.is-active {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(232 243 255 / 0.94)) !important;
+    color: var(--aw-m-blue) !important;
+    font-weight: 600 !important;
+  }
+
+  .mobile-dock-item:active {
+    opacity: 0.86;
+    scale: 0.96;
+  }
+
+  .mobile-dock-fab {
+    display: none !important;
+  }
+
+  :root body .public-theme.public-theme footer.site-footer {
+    padding-left: max(16px, env(safe-area-inset-left)) !important;
+    padding-right: max(16px, env(safe-area-inset-right)) !important;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .legal-page {
+    padding-left: max(14px, env(safe-area-inset-left)) !important;
+    padding-right: max(14px, env(safe-area-inset-right)) !important;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ---------- Mobile menu: bottom sheet with grabber, close and focus return ---------- */
+
+  .mobile-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: block;
+    background: rgb(9 22 44 / 0.4);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: aw-m-fade 0.24s ease both;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu {
+    position: fixed !important;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 1001 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    width: 100% !important;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)) !important;
+    margin: 0 !important;
+    padding:
+      8px
+      max(16px, env(safe-area-inset-right, 0px))
+      calc(16px + env(safe-area-inset-bottom, 0px))
+      max(16px, env(safe-area-inset-left, 0px)) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    border: 0 !important;
+    border-radius: 22px 22px 0 0 !important;
+    background: #fff !important;
+    box-shadow: 0 -18px 50px rgb(10 36 76 / 0.24) !important;
+    animation: aw-m-sheet-in 0.34s var(--aw-m-ease) both;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobile-menu-grabber {
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 5px;
+    margin: 2px auto 6px;
+    border-radius: 999px;
+    background: rgb(60 60 67 / 0.2);
+  }
+
+  .mobile-menu-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px 4px 6px;
+  }
+
+  .mobile-menu-head b {
+    color: var(--aw-m-ink);
+    font: 700 1rem/1.2 Manrope, Arial, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  .mobile-menu-close {
+    display: grid !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    place-items: center;
+    border: 0 !important;
+    border-radius: 50% !important;
+    background: rgb(26 115 232 / 0.08) !important;
+    color: #33496e !important;
+  }
+
+  .mobile-menu-list {
+    display: grid;
+    gap: 2px;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-height: 50px !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    color: #1e2d48 !important;
+    font: 600 1rem/1.2 Manrope, Arial, sans-serif !important;
+    letter-spacing: -0.015em !important;
+    text-align: left !important;
+    transition:
+      background 0.16s ease,
+      color 0.16s ease,
+      scale 0.16s ease !important;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-item svg {
+    flex: none;
+    color: #5a6e90;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-item > svg:last-child {
+    margin-left: auto;
+    color: #8c9bb5;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-item.is-active {
+    background: rgb(26 115 232 / 0.08) !important;
+    color: var(--aw-m-blue) !important;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-item.is-active svg {
+    color: var(--aw-m-blue);
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-item:active {
+    background: rgb(26 115 232 / 0.13) !important;
+    scale: 0.985;
+  }
+
+  .mobile-menu-current {
+    margin-left: auto;
+    color: var(--aw-m-blue);
+    font: 700 0.6875rem/1 Manrope, Arial, sans-serif;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .mobile-menu-actions {
+    display: grid;
+    gap: 4px;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgb(26 115 232 / 0.1);
+  }
+
+  :root body .public-theme.public-theme.public-theme .mobile-menu .mobile-menu-actions .cta {
+    width: 100% !important;
+    height: auto !important;
+    min-height: 52px !important;
+    margin: 0 !important;
+    padding: 0 18px !important;
+    font-size: 0.9375rem !important;
+  }
+
+  :root body .public-theme.public-theme .mobile-menu .mobile-menu-login {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100% !important;
+    min-height: 48px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border: 1px solid rgb(26 115 232 / 0.16) !important;
+    border-radius: 999px !important;
+    background: #fff !important;
+    color: #1b4fae !important;
+    font-size: 0.9375rem !important;
+    font-weight: 700 !important;
+  }
+
+  /* ---------- Typography: iOS-like compact scale ---------- */
+
+  :root body .public-theme.public-theme .new-landing .aw-hero .hero-title {
+    margin-top: 14px !important;
+    font-size: clamp(2rem, 8.8vw, 2.25rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.04em !important;
+    text-wrap: balance;
+  }
+
+  :root body .public-theme.public-theme .new-landing .aw-hero .hero-title .hero-grad {
+    white-space: nowrap !important;
+  }
+
+  :root body .public-theme.public-theme .page-hero h1,
+  :root body .public-theme.public-theme .article-hero h1,
+  :root body .public-theme.public-theme .legal-hero h1 {
+    font-size: clamp(1.9375rem, 8.4vw, 2.3125rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.035em !important;
+    text-wrap: balance;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-display {
+    font-size: clamp(1.6875rem, 7.4vw, 1.875rem) !important;
+    line-height: 1.16 !important;
+    letter-spacing: -0.035em !important;
+    text-wrap: balance;
+  }
+
+  :root body .auth-page .auth-card h1 {
+    font-size: clamp(1.875rem, 8vw, 2rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -0.03em !important;
+  }
+
+  :root body .public-theme.public-theme .new-landing .aw-hero .hero-lead {
+    margin-top: 12px !important;
+    color: #3f506e !important;
+    font-size: 1.0625rem !important;
+    line-height: 1.5 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-lead,
+  :root body .public-theme.public-theme .public-page .page-hero p,
+  :root body .public-theme.public-theme .public-page .article-hero p,
+  :root body .public-theme.public-theme .public-page .legal-hero p,
+  :root body .public-theme.public-theme .article-hero > p,
+  :root body .public-theme.public-theme .legal-hero > p {
+    color: var(--aw-m-ink-2) !important;
+    font-size: 1rem !important;
+    line-height: 1.56 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-workspace-copy > p,
+  :root body .public-theme.public-theme .aw-home .aw-product-panel > p,
+  :root body .public-theme.public-theme .aw-home .aw-step p,
+  :root body .public-theme.public-theme .aw-home .aw-value-copy p,
+  :root body .public-theme.public-theme .aw-home .aw-compare-card > p,
+  :root body .public-theme.public-theme .aw-home .aw-check-card p,
+  :root body .public-theme.public-theme .aw-home .aw-review-quotes p,
+  :root body .public-theme.public-theme .aw-home .aw-faq-item p,
+  :root body .public-theme.public-theme .aw-home .aw-glass-card p,
+  :root body .public-theme.public-theme .aw-home .aw-final-card > p,
+  :root body .public-theme.public-theme .aw-home .aw-final-card p,
+  :root body .public-theme.public-theme .public-page .pricing-cards article > p,
+  :root body .public-theme.public-theme .public-page .public-art-copy p,
+  :root body .public-theme.public-theme .public-page .feature-card p,
+  :root body .public-theme.public-theme .public-page .deep-grid p,
+  :root body .public-theme.public-theme .public-page .page-deep-dive p,
+  :root body .public-theme.public-theme .public-page .checks p,
+  :root body .public-theme.public-theme .public-page .journal-grid article p,
+  :root body .public-theme.public-theme .article-body p {
+    color: #43546f;
+    font-size: 0.9375rem !important;
+    line-height: 1.56 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-step p,
+  :root body .public-theme.public-theme .public-page .feature-card p,
+  :root body .public-theme.public-theme .public-page .deep-grid p,
+  :root body .public-theme.public-theme .public-page .page-deep-dive p {
+    font-size: 1rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-pricing-note {
+    color: #4d607e !important;
+    font-size: 0.8125rem !important;
+    line-height: 1.5 !important;
+  }
+
+  :root body .public-theme.public-theme .legal-page .legal-paper > div p,
+  :root body .public-theme.public-theme .legal-page .legal-paper p:not(.legal-status) {
+    font-size: 1rem !important;
+    line-height: 1.65 !important;
+  }
+
+  /* Captions: Apple's 11 pt floor for mobile text. */
+  :root body .public-theme.public-theme small,
+  :root body .auth-page small {
+    font-size: 0.6875rem !important;
+    line-height: 1.35 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home :is(.hero-eyebrow, .aw-eyebrow, .aw-mini-label),
+  :root body .public-theme.public-theme :is(
+    .page-hero > small,
+    .product-hero-eyebrow > small,
+    .detail-module > div > small,
+    .timeline-module > small,
+    .quality-detail-module > div > small,
+    .feature-detail > div > small,
+    .page-deep-dive .deep-head > small,
+    .page-cta small,
+    .pricing-intro > span,
+    .article-hero > small,
+    .legal-hero > small
+  ),
+  :root body .auth-page.auth-page .auth-card > small,
+  :root body .legal-hero > small {
+    min-height: 28px !important;
+    padding: 0 11px 0 9px !important;
+    font-size: 0.6875rem !important;
+    line-height: 1 !important;
+    letter-spacing: 0.07em !important;
+  }
+
+  :root body .public-theme.public-theme .hero-eyebrow,
+  :root body .public-theme.public-theme .aw-eyebrow {
+    font-size: 0.6875rem !important;
+    line-height: 1 !important;
+    letter-spacing: 0.075em !important;
+  }
+
+  :root body .public-theme.public-theme .aw-product-index,
+  :root body .public-theme.public-theme .aw-mini-label,
+  :root body .public-theme.public-theme .aw-ws-kicker,
+  :root body .public-theme.public-theme .aw-compare-label,
+  :root body .public-theme.public-theme .aw-review-label,
+  :root body .public-theme.public-theme .aw-review-count,
+  :root body .public-theme.public-theme .aw-pricing-include,
+  :root body .public-theme.public-theme .aw-route-num,
+  :root body .public-theme.public-theme .aw-route-step span,
+  :root body .public-theme.public-theme .aw-product-tab-top i,
+  :root body .public-theme.public-theme .aw-product-step > span,
+  :root body .public-theme.public-theme .aw-product-steps span,
+  :root body .public-theme.public-theme .pricing-badge,
+  :root body .public-theme.public-theme .workspace-sticker,
+  :root body .public-theme.public-theme .journal-cover-index,
+  :root body .public-theme.public-theme .journal-cover-tag,
+  :root body .public-theme.public-theme .journal-card-cover b,
+  :root body .public-theme.public-theme .review-stack em,
+  :root body .public-theme.public-theme .review-stack header span,
+  :root body .public-theme.public-theme .review-stack header b,
+  :root body .public-theme.public-theme .feature-card > span,
+  :root body .public-theme.public-theme .feature-card-outcome small,
+  :root body .public-theme.public-theme .feature-detail ol span,
+  :root body .public-theme.public-theme .deep-grid article span,
+  :root body .public-theme.public-theme .deep-head small,
+  :root body .public-theme.public-theme .page-cta small,
+  :root body .public-theme.public-theme .how-hero-board small,
+  :root body .public-theme.public-theme .how-hero-board b,
+  :root body .public-theme.public-theme .how-hero-board-steps span,
+  :root body .public-theme.public-theme .hero-route b,
+  :root body .public-theme.public-theme .pricing-hero-meter-top small,
+  :root body .public-theme.public-theme .pricing-hero-meter-top span,
+  :root body .public-theme.public-theme .pricing-intro > span,
+  :root body .public-theme.public-theme .public-art-pills b,
+  :root body .public-theme.public-theme .public-art-pills > span::after,
+  :root body .public-theme.public-theme .article-meta span,
+  :root body .public-theme.public-theme .article-hero small {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  /* Remaining compact UI labels: keep every visible caption at 11 px or more. */
+  :root body .public-theme.public-theme.public-theme.public-theme small,
+  :root body .auth-page.auth-page.auth-page.auth-page small {
+    font-size: 0.6875rem !important;
+    line-height: 1.35 !important;
+  }
+
+  :root body .public-theme.public-theme.public-theme.public-theme .apple-page .public-art > div:first-child > small,
+  :root body .public-theme.public-theme.public-theme.public-theme .public-art small,
+  :root body .public-theme.public-theme.public-theme.public-theme .public-art-pills > span > b,
+  :root body .public-theme.public-theme.public-theme.public-theme .public-art-pills > span::after,
+  :root body .public-theme.public-theme.public-theme.public-theme .apple-page .feature-grid .feature-card > span,
+  :root body .public-theme.public-theme.public-theme.public-theme .apple-page .feature-grid .feature-card-outcome small,
+  :root body .public-theme.public-theme.public-theme.public-theme .feature-detail ol span,
+  :root body .public-theme.public-theme.public-theme.public-theme .deep-head small,
+  :root body .public-theme.public-theme.public-theme.public-theme .deep-grid article span,
+  :root body .public-theme.public-theme.public-theme.public-theme .journal-grid article > small,
+  :root body .public-theme.public-theme.public-theme.public-theme .workspace-sticker,
+  :root body .public-theme.public-theme.public-theme.public-theme .workspace-sticker i,
+  :root body .public-theme.public-theme.public-theme.public-theme .page-cta small,
+  :root body .public-theme.public-theme.public-theme.public-theme .pricing-intro > span,
+  :root body .public-theme.public-theme.public-theme.public-theme .public-page .page-hero > small,
+  :root body .public-theme.public-theme.public-theme .how-hero-board-steps i,
+  :root body .public-theme.public-theme .public-how .how-hero-board-steps span,
+  :root body .public-theme.public-theme.public-theme .how-hero-board-steps span,
+  :root body .public-theme.public-theme.public-theme.public-theme .how-hero-board small,
+  :root body .public-theme.public-theme.public-theme.public-theme .how-hero-board b,
+  :root body .public-theme.public-theme.public-theme.public-theme .journal-article .journal-paper section > span,
+  :root body .legal-page.legal-page .legal-paper section > span {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .public-theme.public-theme.public-theme :is(
+    .aw-plan-mini,
+    .aw-links-mini,
+    .aw-flow-mini,
+    .aw-quality-mini,
+    .aw-approve-mini,
+    .aw-product-outcome,
+    .aw-prompt-bubble,
+    .aw-route-node
+  ) :is(span, b, em, i, strong) {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .public-theme.public-theme.public-theme .aw-context-chips span,
+  :root body .public-theme.public-theme.public-theme .aw-final-eyebrow {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .public-theme.public-theme .skip-link,
+  :root body .auth-page.auth-page .skip-link {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  /* Hero mockup: simplify, remove floating badges and keep readable copy. */
+  :root body .public-theme.public-theme .aw-home .hero-badge {
+    display: none !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .hero-article-title {
+    font-size: 1.0625rem !important;
+    line-height: 1.25 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .hero-article p {
+    font-size: 0.78125rem !important;
+    line-height: 1.5 !important;
+    color: #4d5f7c !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .hero-article-state,
+  :root body .public-theme.public-theme .aw-home .hero-article-time,
+  :root body .public-theme.public-theme .aw-home .hero-await,
+  :root body .public-theme.public-theme .aw-home .hero-ui-btn,
+  :root body .public-theme.public-theme .aw-home .hero-article-tags span,
+  :root body .public-theme.public-theme .aw-home .hero-app-brand span,
+  :root body .public-theme.public-theme .aw-home .hero-plan-foot {
+    font-size: 0.6875rem !important;
+    line-height: 1.25 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .hero-article-tags span {
+    padding: 4px 8px !important;
+  }
+
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-app-live,
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-plan small,
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-panel-head span,
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-plan-dot,
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-plan li b,
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-plan li em,
+  :root body .public-theme.public-theme.public-theme .aw-home .hero-plan-foot {
+    font-size: 0.6875rem !important;
+    line-height: 1.25 !important;
+  }
+
+  /* Home content: labels, steps and cards */
+  :root body .public-theme.public-theme .aw-home .aw-step > span,
+  :root body .public-theme.public-theme .aw-home .aw-step b {
+    font-size: 0.75rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-product-panel h3 {
+    font-size: 1.375rem !important;
+    line-height: 1.2 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-product-steps li,
+  :root body .public-theme.public-theme .aw-home .aw-product-outcome strong {
+    font-size: 0.875rem !important;
+    line-height: 1.45 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-product-steps li > span {
+    width: 24px !important;
+    height: 24px !important;
+    font-size: 0.6875rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-ws-panel h4 {
+    font-size: 1.3125rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-ws-panel p {
+    font-size: 0.875rem !important;
+    line-height: 1.55 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-ws-status,
+  :root body .public-theme.public-theme .aw-home .aw-ws-next {
+    font-size: 0.75rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-ws-tabs,
+  :root body .public-theme.public-theme .workspace-surface > div[role="tablist"] {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 4px !important;
+    overflow: visible !important;
+    border-radius: 14px !important;
+    background: rgb(118 118 128 / 0.12) !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-ws-tabs button,
+  :root body .public-theme.public-theme .workspace-surface > div[role="tablist"] button {
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 44px !important;
+    padding: 0 4px !important;
+    border-radius: 10px !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    color: #3d4c66 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-ws-tabs button.active,
+  :root body .public-theme.public-theme .workspace-surface > div[role="tablist"] button.active {
+    background: #fff !important;
+    color: var(--aw-m-blue) !important;
+    box-shadow: 0 1px 4px rgb(18 50 100 / 0.14) !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-compare-tag {
+    font-size: 0.75rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-route-step b {
+    font-size: 0.875rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-route-step em {
+    font-size: 0.75rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-route p {
+    font-size: 0.875rem !important;
+    line-height: 1.5 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-check-card h3 {
+    font-size: 0.9375rem !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-faq-item summary {
+    min-height: 56px !important;
+    font-size: 0.9375rem !important;
+    line-height: 1.35 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-final-card h2 {
+    font-size: clamp(1.625rem, 7vw, 1.875rem) !important;
+    line-height: 1.18 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-final-card p {
+    font-size: 0.9375rem !important;
+    line-height: 1.55 !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-final-meta {
+    font-size: 0.75rem !important;
+    line-height: 1.4 !important;
+  }
+
+  /* Subpages: cards, labels, pills */
+  :root body .public-theme.public-theme .public-art-pills > span {
+    font-size: 0.9375rem !important;
+    line-height: 1.35 !important;
+  }
+
+  :root body .public-theme.public-theme .public-art-pills > span::after {
+    max-width: 62% !important;
+    padding: 6px 10px !important;
+    font-size: 0.6875rem !important;
+    line-height: 1.35 !important;
+  }
+
+  :root body .public-theme.public-theme .feature-card h3,
+  :root body .public-theme.public-theme .deep-grid h3 {
+    font-size: 1.0625rem !important;
+    line-height: 1.25 !important;
+  }
+
+  :root body .public-theme.public-theme .feature-detail ol li {
+    font-size: 0.9375rem !important;
+    line-height: 1.45 !important;
+  }
+
+  :root body .public-theme.public-theme .workspace-panel h3,
+  :root body .public-theme.public-theme .workspace-panel h2 {
+    line-height: 1.2 !important;
+  }
+
+  :root body .public-theme.public-theme .deep-grid p,
+  :root body .public-theme.public-theme .page-cta p {
+    font-size: 0.9375rem !important;
+    line-height: 1.55 !important;
+  }
+
+  :root body .public-theme.public-theme .public-page .plan-card small,
+  :root body .public-theme.public-theme .pricing-cards small {
+    font-size: 0.6875rem !important;
+  }
+
+  :root body .public-theme.public-theme .pricing-cards .ghost,
+  :root body .public-theme.public-theme .pricing-cards .cta {
+    font-size: 0.9375rem !important;
+  }
+
+  :root body .public-theme.public-theme .journal-grid article h3 {
+    line-height: 1.22 !important;
+  }
+
+  :root body .public-theme.public-theme .journal-card-cover b,
+  :root body .public-theme.public-theme .journal-cover-tag,
+  :root body .public-theme.public-theme .journal-cover-index {
+    letter-spacing: 0.07em !important;
+  }
+
+  :root body .public-theme.public-theme .article-hero .article-meta span,
+  :root body .public-theme.public-theme .article-hero small {
+    font-size: 0.6875rem !important;
+  }
+
+  :root body .public-theme.public-theme .article-body p,
+  :root body .public-theme.public-theme .article-content p {
+    font-size: 1.0625rem !important;
+    line-height: 1.65 !important;
+  }
+
+  /* ---------- Touch targets: 44 px minimum, 48 px primary ---------- */
+
+  :root body .public-theme.public-theme .cta,
+  :root body .public-theme.public-theme button.cta,
+  :root body .public-theme.public-theme a.cta {
+    min-height: var(--aw-m-cta) !important;
+    font-size: 0.9375rem !important;
+  }
+
+  :root body .public-theme.public-theme .ghost,
+  :root body .public-theme.public-theme .secondary-page-link,
+  :root body .public-theme.public-theme .hero-text-link,
+  :root body .public-theme.public-theme .aw-glass-cta,
+  :root body .public-theme.public-theme .back-link,
+  :root body .public-theme.public-theme .journal-read,
+  :root body .public-theme.public-theme .sf-support-link,
+  :root body .public-theme.public-theme .aw-faq-item summary {
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  :root body .public-theme.public-theme .hero-text-link {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+    padding: 0 10px !important;
+    font-size: 0.9375rem !important;
+  }
+
+  :root body .public-theme.public-theme .public-page button:not(.hamb):not(.mobile-dock-item),
+  :root body .public-theme.public-theme .aw-home button:not(.hamb):not(.mobile-dock-item):not(.aw-product-tab):not(.aw-ws-tabs button),
+  :root body .public-theme.public-theme .site-footer button,
+  :root body .public-theme.public-theme .site-footer a.ghost {
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  :root body .public-theme.public-theme .site-footer button:not(.cta):not(.logo) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: auto !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+
+  :root body .public-theme.public-theme .site-footer .logo {
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  :root body .public-theme.public-theme .secondary-page-link {
+    padding: 0 18px !important;
+  }
+
+  :root body .public-theme.public-theme .aw-glass-cta {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 18px !important;
+  }
+
+  :root body .public-theme.public-theme .footer-links,
+  :root body .public-theme.public-theme .footer-legal {
+    gap: 2px !important;
+  }
+
+  :root body .public-theme.public-theme .footer-brand p {
+    font-size: 0.9375rem !important;
+    line-height: 1.55 !important;
+  }
+
+  /* Home horizontal feature collection: snap so a swipe lands on a card. */
+  :root body .public-theme.public-theme .aw-home .aw-product-tabs {
+    gap: 10px !important;
+    margin: 0 -16px !important;
+    padding: 2px 16px 10px !important;
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 16px;
+    scroll-padding-right: 16px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-product-tab {
+    flex: 0 0 min(72vw, 280px) !important;
+    scroll-snap-align: start;
+    min-height: 104px !important;
+    border-radius: 20px !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .aw-product-tab b {
+    font-size: 1rem !important;
+  }
+
+  /* ---------- Auth screens ---------- */
+
+  :root body .auth-page.auth-page {
+    padding:
+      max(12px, env(safe-area-inset-top, 0px))
+      max(12px, env(safe-area-inset-right, 0px))
+      max(18px, env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  :root body .auth-page.auth-page button,
+  :root body .auth-page.auth-page a.auth-support {
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  :root body .auth-page.auth-page .cta {
+    min-height: var(--aw-m-cta) !important;
+    font-size: 0.9375rem !important;
+  }
+
+  :root body .auth-page.auth-page .auth-card {
+    border-radius: 22px !important;
+  }
+
+  :root body .auth-page.auth-page .auth-card > p {
+    color: #43546f !important;
+    font-size: 0.9375rem !important;
+    line-height: 1.55 !important;
+  }
+
+  :root body .auth-page.auth-page .auth-form label > span {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .auth-page.auth-page .auth-form input {
+    min-height: 48px !important;
+    font-size: 1rem !important;
+  }
+
+  :root body .auth-page.auth-page .auth-switch {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 2px 6px;
+    font-size: 0.8125rem !important;
+    line-height: 1.45 !important;
+  }
+
+  :root body .auth-page.auth-page .auth-switch > span,
+  :root body .auth-page.auth-page .auth-switch button,
+  :root body .auth-page.auth-page .auth-switch a,
+  :root body .auth-page.auth-page .auth-support {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: var(--aw-m-touch) !important;
+    font-size: 0.8125rem !important;
+    line-height: 1.35 !important;
+  }
+
+  :root body .auth-page.auth-page .auth-switch button,
+  :root body .auth-page.auth-page .auth-switch a,
+  :root body .auth-page.auth-page .auth-support {
+    padding: 0 4px !important;
+  }
+
+  :root body .auth-page.auth-page .auth-text,
+  :root body .auth-page.auth-page .auth-back,
+  :root body .auth-page.auth-page .demo-workspace-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 44px !important;
+    font-size: 0.875rem !important;
+  }
+
+  :root body .auth-page.auth-page .auth-text {
+    padding: 0 14px !important;
+  }
+
+  :root body .auth-page.auth-page .auth-back {
+    padding: 0 14px !important;
+  }
+
+  :root body .auth-page.auth-page .demo-workspace-button {
+    padding: 0 18px !important;
+  }
+
+  :root body .auth-page.auth-page .auth-recovery button {
+    min-height: 44px !important;
+  }
+
+  /* ---------- Pricing calculator: mobile sheet + 44 px controls ---------- */
+
+  .calculator-backdrop {
+    padding:
+      max(8px, env(safe-area-inset-top, 0px))
+      max(8px, env(safe-area-inset-right, 0px))
+      max(8px, env(safe-area-inset-bottom, 0px))
+      max(8px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  .calculator-dialog {
+    width: 100% !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    padding: 20px 16px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 22px !important;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .calculator-dialog button {
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  .calculator-dialog .pricing-dialog-close {
+    top: 10px !important;
+    right: 10px !important;
+    width: var(--aw-m-touch) !important;
+    height: var(--aw-m-touch) !important;
+    min-width: var(--aw-m-touch) !important;
+    min-height: var(--aw-m-touch) !important;
+  }
+
+  .calculator-head {
+    padding-right: 44px !important;
+  }
+
+  .calculator-head small,
+  .calculator-form-head small,
+  .calculator-summary > small,
+  .calculator-included > small,
+  .calculator-success > small {
+    font-size: 0.6875rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .calculator-head p,
+  .calculator-controls legend,
+  .calculator-summary p,
+  .calculator-form-actions small {
+    font-size: 0.8125rem !important;
+    line-height: 1.5 !important;
+  }
+
+  .calculator-pills button {
+    min-height: var(--aw-m-touch) !important;
+    padding: 0 14px !important;
+    font-size: 0.8125rem !important;
+  }
+
+  .calculator-extras label {
+    min-height: 48px !important;
+    padding: 10px 12px !important;
+    font-size: 0.875rem !important;
+  }
+
+  .calculator-extras input[type="checkbox"] {
+    width: 20px !important;
+    height: 20px !important;
+    accent-color: var(--aw-m-blue);
+  }
+
+  .calculator-form {
+    scroll-margin-top: 12px;
+  }
+
+  .calculator-form-grid input:not([type="checkbox"]),
+  .calculator-form-grid textarea,
+  .calculator-form-grid select {
+    min-height: var(--aw-m-touch) !important;
+    font-size: 1rem !important;
+  }
+
+  :root body .public-theme.public-theme.public-theme .calculator-dialog .calculator-form-actions .cta {
+    height: auto !important;
+    min-height: 52px !important;
+    font-size: 0.9375rem !important;
+  }
+
+  .calculator-success-actions a,
+  .calculator-success-actions button {
+    min-height: var(--aw-m-touch) !important;
+    font-size: 0.875rem !important;
+  }
+
+  .aw-glass-toast {
+    right: max(12px, env(safe-area-inset-right, 0px)) !important;
+    left: max(12px, env(safe-area-inset-left, 0px)) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* ---------- Cabinet (demo/live workspace): compact iOS-like controls ---------- */
+
+  :root body .app-shell.app-shell button,
+  :root body .app-shell.app-shell [role="button"] {
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  :root body .app-shell.app-shell .dashboard.dashboard small,
+  :root body .app-shell.app-shell .app-nav > small,
+  :root body .app-shell.app-shell .app-nav .nav-label,
+  :root body .app-shell.app-shell .app-nav .nav-more-trigger,
+  :root body .app-shell.app-shell .dashboard .workspace-mode,
+  :root body .app-shell.app-shell .dashboard .user-route ol span,
+  :root body .app-shell.app-shell .dashboard .week-panel ol span,
+  :root body .app-shell.app-shell .dashboard .agent-line > span,
+  :root body .app-shell.app-shell .dashboard .result-preview-paper > div {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .app-shell.app-shell .app-nav .nav-label {
+    line-height: 1.1 !important;
+    letter-spacing: 0 !important;
+  }
+
+  :root body .app-shell.app-shell .app-nav button[data-nav="plan"] .nav-label {
+    font-size: 0 !important;
+  }
+
+  :root body .app-shell.app-shell .app-nav button[data-nav="plan"] .nav-label::after {
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    letter-spacing: 0;
+    content: "План";
+  }
+
+  :root body .app-shell.app-shell .dashboard.dashboard .cta {
+    min-height: 44px !important;
+  }
+
+  :root body .app-shell.app-shell .dashboard.dashboard :is(
+    .demo-plan-note,
+    .plan-item-status,
+    .req-status,
+    .topic-status,
+    .analytics-eyebrow,
+    .analytics-status-chip,
+    .analytics-bar-label,
+    .analytics-chart-y span,
+    .workflow-legend span,
+    .workspace-isolated,
+    .workspace-user em,
+    .agent-top span,
+    .agent-top em,
+    .agent-top b,
+    .analytics-article-meta span,
+    .analytics-status-pill,
+    .analytics-row-actions button
+  ),
+  :root body .app-shell.app-shell .dashboard.dashboard article[class^="phase-"] strong {
+    font-size: 0.6875rem !important;
+    line-height: 1.3 !important;
+  }
+
+  :root body .app-shell.app-shell:has(.tour-layer) .app-nav {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  :root body .app-shell .tour-layer {
+    padding:
+      12px
+      max(12px, env(safe-area-inset-right, 0px))
+      calc(12px + env(safe-area-inset-bottom, 0px))
+      max(12px, env(safe-area-inset-left, 0px)) !important;
+  }
+
+  :root body .app-shell .tour-card {
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    padding: 22px 18px 18px !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    border-radius: 22px !important;
+  }
+
+  :root body .app-shell .tour-close {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  :root body .app-shell .tour-layer .cta,
+  :root body .app-shell .tour-layer .ghost {
+    min-height: 48px !important;
+    font-size: 0.9375rem !important;
+  }
+
+  /* ---------- Motion ---------- */
+
+  @keyframes aw-m-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes aw-m-sheet-in {
+    from {
+      opacity: 0.6;
+      transform: translate3d(0, 24px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+}
+
+/* Small tablets (portrait iPad mini / large phones): keep the hero preview simple. */
+@media (min-width: 801px) and (max-width: 900px) {
+  :root body .public-theme.public-theme .aw-home .hero-badge,
+  :root body .public-theme.public-theme .aw-home .hero-plan,
+  :root body .public-theme.public-theme .aw-home .hero-app-live {
+    display: none !important;
+  }
+
+  :root body .public-theme.public-theme .aw-home .hero-app-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ---------- System accessibility settings ---------- */
+
+@media (max-width: 800px) and (prefers-reduced-motion: reduce) {
+  .mobile-menu,
+  .mobile-menu-backdrop {
+    animation: none !important;
+  }
+
+  .mobile-dock,
+  .mobile-dock-item,
+  .mobile-dock-item svg,
+  .mobile-menu-item,
+  .hamb {
+    transition: opacity 0.15s ease !important;
+  }
+
+  .mobile-dock-item:active,
+  .mobile-menu-item:active,
+  .hamb:active {
+    scale: 1 !important;
+  }
+}
+
+@media (max-width: 800px) and (prefers-reduced-transparency: reduce) {
+  .mobile-menu-backdrop {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgb(9 22 44 / 0.55);
+  }
+
+  :root body .public-theme.public-theme.public-theme.public-theme > header,
+  :root body .public-theme.public-theme.public-theme.public-theme .mobile-dock-shell {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  :root body .public-theme.public-theme.public-theme.public-theme .mobile-menu,
+  :root body .public-theme.public-theme.public-theme.public-theme .mobile-menu .cta {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 800px) and (prefers-contrast: more) {
+  :root body .public-theme.public-theme .mobile-dock-shell {
+    background: #fff !important;
+    border-color: #1a4fa8 !important;
+  }
+
+  :root body .public-theme.public-theme .mobile-dock-item {
+    color: #1f2c44 !important;
+  }
+
+  :root body .public-theme.public-theme .mobile-dock-item.is-active {
+    color: #0a47b4 !important;
+  }
+}
