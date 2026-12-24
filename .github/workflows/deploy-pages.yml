@@ -21,7 +21,9 @@ jobs:
     # administrator credentials exclusively on the VPS.
     env:
       VITE_PIPELINE_LIVE: ${{ vars.VITE_PIPELINE_LIVE || 'true' }}
-      VITE_PIPELINE_API_URL: ${{ vars.VITE_PIPELINE_API_URL || 'https://api.askwise.ru/api' }}
+      # api.askwise.ru currently resolves to the retired proxy IP; the HTTPS
+      # gateway on the active server is the working public API endpoint.
+      VITE_PIPELINE_API_URL: ${{ vars.VITE_PIPELINE_API_URL || 'https://151-243-198-9.sslip.io/api' }}
     steps:
       - name: Check out the site
         uses: actions/checkout@v4
