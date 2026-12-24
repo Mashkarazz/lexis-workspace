@@ -6865,6 +6865,7 @@ function PricingCalculator({ open, onClose, en }) {
   const [submitted, setSubmitted] = useState(false);
   const [toastOpen, setToastOpen] = useState(false);
   const [rippleAt, setRippleAt] = useState(null);
+  const backdropRef = useRef(null);
 
   const close = () => {
     setSubmitted(false);
@@ -6882,7 +6883,7 @@ function PricingCalculator({ open, onClose, en }) {
   }, [toastOpen]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) return undefined;
     const onKey = (event) => {
       if (event.key === "Escape") {
         setSubmitted(false);
@@ -6896,6 +6897,57 @@ function PricingCalculator({ open, onClose, en }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+
+  // Mobile browsers shrink the visual viewport when the keyboard opens or the
+  // address bar collapses. Pin the calculator sheet to that visible box and
+  // lock the page behind it, so the sheet never slides or clips.
+  useEffect(() => {
+    if (!open) return undefined;
+    const vv = window.visualViewport;
+    const syncViewport = () => {
+      const node = backdropRef.current;
+      if (!node) return;
+      const width = vv?.width || window.innerWidth;
+      const height = vv?.height || window.innerHeight;
+      const left = vv?.offsetLeft || 0;
+      const top = vv?.offsetTop || 0;
+      node.style.setProperty("--aw-calc-vv-width", `${Math.round(width)}px`);
+      node.style.setProperty("--aw-calc-vv-height", `${Math.round(height)}px`);
+      node.style.setProperty("--aw-calc-vv-left", `${Math.round(left)}px`);
+      node.style.setProperty("--aw-calc-vv-top", `${Math.round(top)}px`);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    syncViewport();
+    const backdrop = backdropRef.current;
+    const onFocusIn = (event) => {
+      const target = event.target;
+      if (
+        !(target instanceof HTMLElement) ||
+        !target.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select')
+      ) {
+        return;
+      }
+      window.setTimeout(() => {
+        if (document.contains(target)) {
+          target.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+      }, 300);
+    };
+    window.addEventListener("resize", syncViewport);
+    window.addEventListener("orientationchange", syncViewport);
+    vv?.addEventListener("resize", syncViewport);
+    vv?.addEventListener("scroll", syncViewport);
+    backdrop?.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("resize", syncViewport);
+      window.removeEventListener("orientationchange", syncViewport);
+      vv?.removeEventListener("resize", syncViewport);
+      vv?.removeEventListener("scroll", syncViewport);
+      backdrop?.removeEventListener("focusin", onFocusIn);
+    };
+  }, [open]);
 
   const articleOption =
     calculatorArticleOptions.find((item) => item.id === articleId) ||
@@ -6998,14 +7050,15 @@ function PricingCalculator({ open, onClose, en }) {
 
   return (
     <>
-    <div className="calculator-backdrop" role="presentation" onMouseDown={close}>
+    <div className="calculator-backdrop" role="presentation" ref={backdropRef} onMouseDown={close}>
       <section
-        className="calculator-dialog"
+        className={"calculator-dialog" + (submitted ? " is-success" : "") + (toastOpen ? " has-toast" : "")}
         role="dialog"
         aria-modal="true"
         aria-labelledby="calculator-title"
         onMouseDown={(event) => event.stopPropagation()}
       >
+        <span className="calculator-grabber" aria-hidden="true" />
         <button
           type="button"
           className="pricing-dialog-close"
@@ -7014,7 +7067,7 @@ function PricingCalculator({ open, onClose, en }) {
         >
           <X size={18} />
         </button>
-
+        <div className="calculator-scroll">
         {submitted ? (
           <div className="calculator-success">
             <span>
@@ -7240,7 +7293,7 @@ function PricingCalculator({ open, onClose, en }) {
                     required
                     value={form.contact}
                     onChange={(event) => setForm({ ...form, contact: event.target.value })}
-                    placeholder="name@company.com / @username"
+                    placeholder={t("E-mail или @username", "E-mail or @username")}
                   />
                 </label>
                 <label>
@@ -7249,7 +7302,7 @@ function PricingCalculator({ open, onClose, en }) {
                     value={form.company}
                     autoComplete="organization"
                     onChange={(event) => setForm({ ...form, company: event.target.value })}
-                    placeholder={t("Название агентства или компании", "Agency or company name")}
+                    placeholder={t("Компания или агентство", "Company or agency")}
                   />
                 </label>
                 <label>
@@ -7297,6 +7350,7 @@ function PricingCalculator({ open, onClose, en }) {
             </form>
           </>
         )}
+        </div>
       </section>
     </div>
     {toastOpen && (
